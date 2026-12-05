@@ -34,6 +34,13 @@ public class ProtocolTest {
         return r;
     }
 
+    /** Builds a synthetic TLV file: {fid, type, length} with zero-filled content. */
+    static byte[] tlv(int[][] blocks) {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        for (int[] b : blocks) { o.write(b[0] >> 8); o.write(b[0] & 0xFF); o.write(b[1]); o.write(b[2] >> 8); o.write(b[2] & 0xFF); o.write(new byte[b[2]], 0, b[2]); }
+        return o.toByteArray();
+    }
+
     static class FakeLink implements CardDownload.Link {
         final List<byte[]> sent = new ArrayList<byte[]>();
         final List<Integer> credits = new ArrayList<Integer>();
@@ -81,11 +88,9 @@ public class ProtocolTest {
         int[] blk = new int[255]; blk[0] = 0x76; blk[1] = 0x06; blk[3] = 1;
         cd.onFrame(vu(blk));
         ck("ack for block 2 sent", h(L.sent.get(L.sent.size() - 1)), "0101" + h(Kwp.ackSubMessage(2)));
-        // last block carries a minimal valid TLV tail is not needed here: exact-multiple edge -> VU rejects ack
         cd.onFrame(vu(0x7F, 0x83, 0x31));
-        ck("negative on ack after data = end of transfer", cd.state(), CardDownload.State.EXIT);
-        cd.onFrame(vu(0x77)); cd.onFrame(vu(0xC2));
-        ck("synthetic garbage data fails validation, not crash", L.error != null && L.error.startsWith("файл повреждён"), true);
+        ck("0.4.3: negative answer mid-data is a failure, never end of file", cd.state() + "/" + (L.error != null && L.error.contains("неполный")), "FAILED/true");
+        ck("no file delivered after a negative answer", L.result == null, true);
 
         FakeLink L2 = new FakeLink(); CardDownload c2 = new CardDownload(L2, 1); c2.start();
         c2.onFrame(vu(0xC2)); c2.onFrame(vu(0xC1, 0xEA, 0x8F)); c2.onFrame(vu(0x50, 0x81)); c2.onFrame(vu(0x75, 0, 0xFF));
@@ -112,6 +117,18 @@ public class ProtocolTest {
         ck("negative answer to a retry fails cleanly (not treated as end)", c4.state() + "/" + L4.stop, "FAILED/true");
         String firstErr = L4.error; c4.timeout(); c4.transportError("x"); c4.cancel();
         ck("failure reported only once", L4.error, firstErr);
+
+        System.out.println("== 0.4.3: DDD integrity (synthetic TLV) ==");
+        byte[] ok = tlv(new int[][]{{0x0002, 0, 4}, {0x0501, 0, 8}, {0x0501, 1, 128}, {0xC100, 0, 16}, {0x0504, 2, 40}, {0x0504, 3, 64}});
+        ck("complete file with signature pairs passes", Ddd.validate(ok), null);
+        byte[] cutPair = java.util.Arrays.copyOf(ok, ok.length - (5 + 64));      // cut between 0504 data and its signature
+        ck("cut between data and signature is rejected", Ddd.validate(cutPair) != null, true);
+        byte[] noSig = tlv(new int[][]{{0x0501, 0, 8}, {0x0504, 0, 40}, {0x0504, 1, 128}});
+        ck("signed EF without signature is rejected", Ddd.validate(noSig) != null, true);
+        byte[] orphan = tlv(new int[][]{{0x0504, 1, 128}});
+        ck("signature without data is rejected", Ddd.validate(orphan) != null, true);
+        byte[] cutByte = java.util.Arrays.copyOf(ok, ok.length - 7);
+        ck("file cut mid-block is rejected", Ddd.validate(cutByte) != null, true);
 
         if (a.length >= 2) replay(a[0], a[1]);
         System.out.println(fail == 0 ? "RESULT: all passed (" + pass + ")" : "RESULT: " + fail + " failed");
@@ -148,6 +165,7 @@ public class ProtocolTest {
         ck("credit budget never exhausted", minBudget >= 0, true);
         ck("download finished", cd.state(), CardDownload.State.DONE);
         byte[] exp = java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(expectedDdd));
+        ck("real capture: integrity check passes", Ddd.validate(L.result), null);
         ck("DDD identical to file rebuilt from capture", L.result != null && java.util.Arrays.equals(L.result, exp), true);
         ck("blocks", cd.blocks(), 489);
         List<Integer> refCredits = new ArrayList<Integer>();

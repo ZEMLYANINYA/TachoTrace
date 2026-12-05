@@ -47,8 +47,17 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
     /** Reference app paces one block per ~270 ms; a faster phone made the SE5000 stall mid-transfer. */
     static final long ACK_PERIOD_MS = 265, ACK_MIN_DELAY_MS = 40, STALL_RETRY_MS = 3000,
             SETTLE_AFTER_CONNECT_MS = 8000, WRITE_RESPONSE_TIMEOUT_MS = 8000;
+    static final int MAX_RECONNECTS = 2;
     long connectedAt, writeIssuedAt;
     long lastAckAt;
+    /** KWP timer: only VU data resets it (not write callbacks, credits or UI). */
+    long lastRxAt;
+    int reconnects;
+    boolean linkProblem, userCancelled;
+    /** Diagnostic trace without card payload: timings, SIDs, block numbers, statuses. */
+    final StringBuilder diag = new StringBuilder();
+    long diagT0;
+    int opSeq;
 
     final Handler ui = new Handler(Looper.getMainLooper());
     final ArrayDeque<Runnable> ops = new ArrayDeque<Runnable>();
@@ -70,26 +79,35 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
     private final Runnable watchdog = new Runnable() {
         @Override public void run() {
             if (gatt == null) return;
+            long now = SystemClock.elapsedRealtime();
             long limit = cd == null ? SETUP_TIMEOUT
                     : (cd.state() == CardDownload.State.TRANSFER && cd.blocks() == 0 ? CARD_READ_TIMEOUT : STEP_TIMEOUT);
-            long silence = SystemClock.elapsedRealtime() - lastActivity;
-            if (opBusy && writeIssuedAt > 0 && SystemClock.elapsedRealtime() - writeIssuedAt > WRITE_RESPONSE_TIMEOUT_MS) {
+            // Setup phase: any progress counts. KWP phase: only data from the VU counts.
+            long silence = now - (cd == null ? lastActivity : lastRxAt);
+            if (opBusy && writeIssuedAt > 0 && now - writeIssuedAt > WRITE_RESPONSE_TIMEOUT_MS) {
                 // Field test: the VU's Bluetooth stack can hang completely (no ATT response, link drops 0x22 later).
                 String why = "связь с ВУ потеряна: нет ответа на запись " + (WRITE_RESPONSE_TIMEOUT_MS / 1000) + " с";
+                trace("WATCHDOG write-response timeout op#" + opSeq + " q=" + ops.size());
+                linkProblem = true;
                 if (cd != null) cd.transportError(why); else failed(why, false);
                 return;
             }
+            // Retry only when the request really went out (nothing queued or in flight).
             if (cd != null && cd.state() == CardDownload.State.TRANSFER && cd.blocks() > 0
-                    && silence > STALL_RETRY_MS && cd.retryStall()) {
-                touch();
-                ui.postDelayed(this, 1000);
+                    && silence > STALL_RETRY_MS && !opBusy && ops.isEmpty() && cd.retryStall()) {
+                trace("RETRY after " + silence + "ms silence, block " + cd.blocks());
+                lastRxAt = now;
+                ui.postDelayed(this, 500);
                 return;
             }
             if (silence > limit) {
-                if (cd != null) cd.timeout(); else failed("таймаут подключения", false);
+                trace("WATCHDOG silence " + silence + "ms state=" + (cd == null ? "SETUP" : cd.state()));
+                // A stall in the middle of the data phase after retries: the link is the suspect.
+                if (cd != null && cd.state() == CardDownload.State.TRANSFER && cd.blocks() > 0) linkProblem = true;
+                if (cd != null) cd.timeout(); else { linkProblem = true; failed("таймаут подключения", false); }
                 return;
             }
-            ui.postDelayed(this, 1000);
+            ui.postDelayed(this, 500);
         }
     };
 
@@ -123,7 +141,11 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         startBtn = button("Скачать карту", new View.OnClickListener() { @Override public void onClick(View v) { startDownload(); } });
-        cancelBtn = button("Отмена", new View.OnClickListener() { @Override public void onClick(View v) { if (cd != null) cd.cancel(); else failed("отменено", false); } });
+        cancelBtn = button("Отмена", new View.OnClickListener() { @Override public void onClick(View v) {
+            userCancelled = true;
+            ui.removeCallbacks(restart);
+            if (cd != null && !cd.ended()) cd.cancel(); else failed("отменено", false);
+        } });
         row.addView(startBtn); row.addView(cancelBtn);
         root.addView(row);
         LinearLayout row2 = new LinearLayout(this);
@@ -132,6 +154,13 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
         saveBtn = button("Сохранить DDD…", new View.OnClickListener() { @Override public void onClick(View v) { saveAs(); } });
         row2.addView(openBtn); row2.addView(saveBtn);
         root.addView(row2);
+        root.addView(button("Копировать диагностику", new View.OnClickListener() { @Override public void onClick(View v) {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("TachoLab diag", diag.toString()));
+                android.widget.Toast.makeText(DownloadActivity.this, "Диагностика скопирована (без данных карты)", android.widget.Toast.LENGTH_SHORT).show();
+            }
+        } }));
         logView = new TextView(this);
         logView.setTextIsSelectable(true);
         logView.setTextSize(12);
@@ -159,9 +188,27 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
 
     // ---------------- GATT ----------------
 
+    /** Restart from block 1 after a link-level failure (resume mid-file is not supported by the protocol as observed). */
+    private final Runnable restart = new Runnable() { @Override public void run() { if (!userCancelled) connect(); } };
+
+    void trace(String ev) {
+        long now = SystemClock.elapsedRealtime();
+        if (diagT0 == 0) diagT0 = now;
+        diag.append(String.format(Locale.ROOT, "%8d %s%n", now - diagT0, ev));
+    }
+
     void startDownload() {
+        reconnects = 0; userCancelled = false;
+        diag.setLength(0); diagT0 = 0;
+        trace("SESSION app=0.4.3 api=" + android.os.Build.VERSION.SDK_INT + " model=" + android.os.Build.MODEL);
+        connect();
+    }
+
+    void connect() {
         if (device == null) return;
         closeGatt();
+        linkProblem = false;
+        trace("CONNECT attempt " + (reconnects + 1));
         cd = null; result = null; saved = null; re = new Kwp.Reassembler(); lastAckAt = 0; writeIssuedAt = 0;
         startBtn.setEnabled(false); cancelBtn.setEnabled(true); openBtn.setEnabled(false); saveBtn.setEnabled(false);
         setStatus("Подключение к ВУ…");
@@ -183,6 +230,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
             ui.post(new Runnable() { @Override public void run() {
                 if (g != gatt) { safeClose(g); return; }
                 touch();
+                trace("CONN status=" + st + " state=" + state);
                 if (st == 0 && state == BluetoothGatt.STATE_CONNECTED) {
                     connectedAt = SystemClock.elapsedRealtime();
                     add("Подключено. Запрос MTU…");
@@ -194,7 +242,8 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
                     if (cd != null && cd.state() == CardDownload.State.DONE) { closeGatt(); return; }
                     add(why);
                     gatt = null; safeClose(g);
-                    if (cd != null) cd.timeout(); // reports failure; no stop possible without link
+                    linkProblem = true;
+                    if (cd != null) cd.transportError(why); // reported once; no stop possible without link
                     else failed(why, false);
                 }
             }});
@@ -205,6 +254,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
                 if (g != gatt) return;
                 touch();
                 add("MTU " + mtu + (mtu < 247 ? " (меньше ожидаемого 247, продолжаю)" : ""));
+                trace("MTU " + mtu + " status=" + st);
                 discover(g);
             }});
         }
@@ -249,6 +299,8 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
                     if (g != gatt || cd != null) return;
                     touch();
                     add("Старт сессии Appendix 7.");
+                    trace("KWP start");
+                    lastRxAt = SystemClock.elapsedRealtime();
                     cd = new CardDownload(DownloadActivity.this, 1);
                     cd.start();
                 }}, wait);
@@ -260,7 +312,12 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
                 if (g != gatt) return;
                 touch();
                 opBusy = false;
-                if (st != 0) { if (cd != null) cd.timeout(); add("запись отклонена: " + BleActivity.statusHint(st)); return; }
+                trace("WR done op#" + opSeq + " st=" + st + " dt=" + (SystemClock.elapsedRealtime() - writeIssuedAt) + "ms q=" + ops.size());
+                if (st != 0) {
+                    add("запись отклонена: " + BleActivity.statusHint(st));
+                    if (cd != null) cd.transportError("запись отклонена: " + BleActivity.statusHint(st));
+                    return;
+                }
                 runNext();
             }});
         }
@@ -274,10 +331,11 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
             ui.post(new Runnable() { @Override public void run() {
                 if (g != gatt || cd == null || v == null || cd.ended()) return; // after an error: ignore leftovers
                 touch();
+                lastRxAt = SystemClock.elapsedRealtime();
                 cd.onIndication();
                 try {
                     byte[] frame = re.feed(v);
-                    if (frame != null) cd.onFrame(frame);
+                    if (frame != null) { trace("RX " + describe(frame)); cd.onFrame(frame); }
                 } catch (Kwp.ProtocolException e) {
                     re.reset();
                     cd.transportError("сегменты: " + e.getMessage());
@@ -301,6 +359,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
         if (r == null) return;
         opBusy = true;
         writeIssuedAt = SystemClock.elapsedRealtime();
+        opSeq++;
         r.run();
     }
 
@@ -316,7 +375,9 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
             if (!ok) {
                 opBusy = false;
                 add("стек не принял запись");
-                if (cd != null) cd.timeout();
+                trace("WR rejected by stack op#" + opSeq);
+                linkProblem = true;
+                if (cd != null) cd.transportError("стек Bluetooth не принял запись");
             }
         }});
     }
@@ -325,16 +386,34 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
 
     @Override public void send(final byte[] segment) {
         boolean ack = segment.length == 10 && (segment[2] & 0xFF) == 0x80 && (segment[6] & 0xFF) == Kwp.SID_ACK_SUB;
-        if (!ack) { write(dataChar, segment); return; }
+        if (!ack) { trace("TX " + describeRequest(segment)); write(dataChar, segment); return; }
         long now = SystemClock.uptimeMillis();
         long at = Math.max(now + ACK_MIN_DELAY_MS, lastAckAt + ACK_PERIOD_MS);
         lastAckAt = at;
+        trace("TX " + describeRequest(segment) + " delay=" + (at - now) + "ms");
         ui.postAtTime(new Runnable() { @Override public void run() {
             if (cd != null && !cd.ended() && gatt != null) write(dataChar, segment); // never after Stop/failure
         }}, at);
     }
 
-    @Override public void credit(int n) { write(creditChar, new byte[]{(byte) n}); }
+    @Override public void credit(int n) { trace("CREDIT " + n); write(creditChar, new byte[]{(byte) n}); }
+
+    /** SID / block counter / NRC only — never payload. */
+    static String describe(byte[] frame) {
+        try {
+            byte[] d = Kwp.parse(frame);
+            int sid = d[0] & 0xFF;
+            if (sid == 0x76 && d.length >= 4) return "sid=76 blk=" + (((d[2] & 0xFF) << 8) | (d[3] & 0xFF)) + " len=" + d.length;
+            if (sid == 0x7F && d.length >= 3) return String.format(Locale.ROOT, "sid=7F req=%02X nrc=%02X", d[1] & 0xFF, d[2] & 0xFF);
+            return String.format(Locale.ROOT, "sid=%02X len=%d", sid, d.length);
+        } catch (Kwp.ProtocolException e) { return "bad frame: " + e.getMessage(); }
+    }
+
+    static String describeRequest(byte[] seg) {
+        int fmt = seg[2] & 0xFF, sid = fmt == 0x80 ? seg[6] & 0xFF : seg[5] & 0xFF;
+        if (sid == Kwp.SID_ACK_SUB) return "sid=83 ack=" + (((seg[8] & 0xFF) << 8) | (seg[9] & 0xFF));
+        return String.format(Locale.ROOT, "sid=%02X", sid);
+    }
 
     @Override public void progress(String s) { setStatus(s); add(s); }
 
@@ -350,7 +429,9 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
             saved = null;
             add("не удалось сохранить во внутреннюю память: " + e.getMessage());
         }
-        add("Готово: " + cd.blocks() + " блоков, " + ddd.length + " байт, " + Ddd.blockCount(ddd) + " разделов. Ожиданий ВУ: " + cd.pendingResponses());
+        add("Готово: " + cd.blocks() + " блоков, " + ddd.length + " байт, " + Ddd.blockCount(ddd) + " разделов. Ожиданий ВУ: " + cd.pendingResponses()
+                + ", повторов: " + cd.retries() + ", переподключений: " + reconnects);
+        trace("DONE blocks=" + cd.blocks() + " bytes=" + ddd.length + " retries=" + cd.retries() + " reconnects=" + reconnects);
         setStatus("Карта скачана: " + (ddd.length / 1024) + " КБ.\nОткрой в TachoLab для анализа или сохрани файл DDD.");
         startBtn.setText("Скачать ещё раз");
         startBtn.setEnabled(true); cancelBtn.setEnabled(false);
@@ -360,6 +441,22 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
 
     @Override public void failed(String reason, boolean sendStop) {
         add("ОШИБКА: " + reason);
+        trace("FAIL " + reason + (cd != null ? " blocks=" + cd.blocks() + " retries=" + cd.retries() : "") + " link=" + linkProblem);
+        if (linkProblem && !userCancelled && reconnects < MAX_RECONNECTS) {
+            // VU Bluetooth hang / dropped link: reconnect and start over from block 1 (partial data is discarded).
+            reconnects++;
+            ops.clear();
+            boolean writeHung = opBusy;
+            if (sendStop && gatt != null && dataChar != null && !writeHung) write(dataChar, Kwp.segment(Kwp.stopCommunication()));
+            add("Переподключение " + reconnects + "/" + MAX_RECONNECTS + " через 4 с — выкачка начнётся заново с блока 1");
+            setStatus("Связь с ВУ прервалась. Переподключение " + reconnects + "/" + MAX_RECONNECTS + "…");
+            trace("RECONNECT " + reconnects + " in 4000ms (writeHung=" + writeHung + ")");
+            ui.postDelayed(new Runnable() { @Override public void run() { closeGatt(); } }, 1500);
+            ui.postDelayed(restart, 4000);
+            return;
+        }
+        if (linkProblem && reconnects >= MAX_RECONNECTS)
+            reason += "\n\nЕсли повторяется: выключи и включи зажигание (сброс Bluetooth тахографа) и попробуй снова.";
         setStatus("Не получилось: " + reason + "\n\nПроверь карту в слоте 1, зажигание и что другое приложение не подключено к тахографу. Журнал ниже можно скопировать.");
         startBtn.setText("Повторить");
         startBtn.setEnabled(true); cancelBtn.setEnabled(false);

@@ -161,7 +161,7 @@ public class BleActivity extends ListActivity {
         readQueue.clear();
         address = d.getAddress();
         addSecret(safeName(d));
-        add("TachoLab 0.4.2 BLE probe, только чтение");
+        add("TachoLab 0.4.3 BLE probe, только чтение");
         add("Время: " + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT).format(new Date()));
         add("Android API " + Build.VERSION.SDK_INT + ", " + Build.MANUFACTURER + " " + Build.MODEL);
         add("Устройство: " + safeName(d) + " / " + d.getAddress());

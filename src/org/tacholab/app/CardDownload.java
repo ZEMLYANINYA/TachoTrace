@@ -32,7 +32,7 @@ final class CardDownload {
     private State state = State.IDLE;
     private int expected = 1, consumed = 0, pendingCount = 0;
     private final ByteArrayOutputStream data = new ByteArrayOutputStream();
-    private boolean endedByNegative, retrying;
+    private boolean retrying, eofSeen;
     private int retries, retriedBlock = -1, duplicates;
     private byte[] lastAck;
 
@@ -132,6 +132,7 @@ final class CardDownload {
             link.send(lastAck);
             if (blocks() % 10 == 0) link.progress("Блок " + blocks() + ", " + (data.size() / 1024) + " КБ…");
         } else {
+            eofSeen = true;                             // Appendix 7: short block = last block
             endTransfer();
         }
     }
@@ -159,17 +160,14 @@ final class CardDownload {
             fail(String.format("ВУ отклонил повтор подтверждения: код 0x%02X (%s)", code, nrc(code)), true);
             return;
         }
-        // Edge case not seen in the capture: data length was an exact multiple of a full block
-        // and the VU rejects the ack for a non-existing next block. Treat as end of data.
-        if (state == State.TRANSFER && blocks() > 0 && (req == Kwp.SID_ACK_SUB || req == Kwp.SID_TRANSFER) && !endedByNegative) {
-            endedByNegative = true;
-            endTransfer();
-            return;
-        }
-        fail(String.format("отказ ВУ: запрос 0x%02X, код 0x%02X (%s)", req, code, nrc(code)), true);
+        // 0.4.3: a negative answer is never treated as end of data. Only a short final block
+        // (Appendix 7 EOF) leads to success; anything else is a failure, never a "complete" file.
+        fail(String.format("отказ ВУ: запрос 0x%02X, код 0x%02X (%s)%s", req, code, nrc(code),
+                state == State.TRANSFER && blocks() > 0 ? " — файл неполный, не сохранён" : ""), true);
     }
 
     private void finish() {
+        if (!eofSeen) { fail("нет штатного конца передачи — файл не сохранён", false); return; }
         state = State.DONE;
         byte[] ddd = data.toByteArray();
         String err = Ddd.validate(ddd);

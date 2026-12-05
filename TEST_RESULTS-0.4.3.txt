@@ -1,0 +1,18 @@
+TachoLab 0.4.3-review — offline verification (2026-12-04)
+
+engine.js (Node)            18/18 PASS
+legal.js (Node, Warsaw TZ)  17/17 PASS
+UI smoke (jsdom)            11/11 PASS
+BleLogicTest (JVM)           5/5  PASS (whitelist, masking)
+ProtocolTest (JVM)          43/43 PASS
+  - KWP frames == Appendix 7 / reference bytes
+  - whitelist: 0x27, 0x2E, 0x31, TREP 01, non-0x81 session rejected
+  - stall retry, duplicate block skip, negative-to-retry -> FAILED
+  - negative answer mid-data -> FAILED, no file (was "end of file" before)
+  - DDD integrity: cut between data/signature, orphan signature, unsigned EF, cut mid-block -> rejected
+  - REPLAY of real reference session (local fixture, not in repo):
+    495/495 requests byte-identical, DDD identical, integrity PASS,
+    credit top-ups == reference ±1
+
+NOT verified (needs the VU): reconnect path, real BLE timing, Android 17 GATT behaviour,
+whether 8 s settle / 40 ms ack delay prevent stalls. No hardware PASS is claimed.
