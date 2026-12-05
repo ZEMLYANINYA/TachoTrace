@@ -65,6 +65,9 @@ final class CardDownload {
         }
     }
 
+    /** The transport discarded an unfinished message because the VU re-sent it from segment 1. (0.4.6: hook, no logic yet.) */
+    void onPartialDropped() { }
+
     /** A complete, reassembled VU frame. */
     void onFrame(byte[] frame) {
         if (state == State.DONE || state == State.FAILED) return;
