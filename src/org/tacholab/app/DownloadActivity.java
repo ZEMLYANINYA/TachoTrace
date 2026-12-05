@@ -48,6 +48,10 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
     static final long ACK_PERIOD_MS = 265, ACK_MIN_DELAY_MS = 40, STALL_RETRY_MS = 3000,
             SETTLE_AFTER_CONNECT_MS = 8000, WRITE_RESPONSE_TIMEOUT_MS = 8000;
     static final int MAX_RECONNECTS = 2;
+    /** CORTE transport spec 4.6.2: after our credit write the VU answers with its credits for us. */
+    static final long CREDIT_HANDSHAKE_MS = 2500;
+    FlowControl flow = new FlowControl();
+    boolean handshakeTimerStarted, flowClosing, creditCccdPending;
     long connectedAt, writeIssuedAt;
     long lastAckAt;
     /** KWP timer: only VU data resets it (not write callbacks, credits or UI). */
@@ -60,7 +64,12 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
     int opSeq;
 
     final Handler ui = new Handler(Looper.getMainLooper());
-    final ArrayDeque<Runnable> ops = new ArrayDeque<Runnable>();
+    /** A queued GATT write. FIFO writes are gated by the VU's credits (spec flow control). */
+    static final class Op {
+        final Runnable run; final boolean fifo, closing;
+        Op(Runnable run, boolean fifo, boolean closing) { this.run = run; this.fifo = fifo; this.closing = closing; }
+    }
+    final ArrayDeque<Op> ops = new ArrayDeque<Op>();
     final StringBuilder log = new StringBuilder();
     boolean opBusy;
     long lastActivity;
@@ -114,7 +123,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        setTitle("Скачать карту • SE5000");
+        setTitle("Скачать карту • Smart Tacho V2");
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         buildUi();
         String addr = getIntent().getStringExtra(EXTRA_ADDRESS);
@@ -200,7 +209,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
     void startDownload() {
         reconnects = 0; userCancelled = false;
         diag.setLength(0); diagT0 = 0;
-        trace("SESSION app=0.4.3 api=" + android.os.Build.VERSION.SDK_INT + " model=" + android.os.Build.MODEL);
+        trace("SESSION app=0.4.4 api=" + android.os.Build.VERSION.SDK_INT + " model=" + android.os.Build.MODEL);
         connect();
     }
 
@@ -210,6 +219,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
         linkProblem = false;
         trace("CONNECT attempt " + (reconnects + 1));
         cd = null; result = null; saved = null; re = new Kwp.Reassembler(); lastAckAt = 0; writeIssuedAt = 0;
+        flow = new FlowControl(); handshakeTimerStarted = false; flowClosing = false; creditCccdPending = false;
         startBtn.setEnabled(false); cancelBtn.setEnabled(true); openBtn.setEnabled(false); saveBtn.setEnabled(false);
         setStatus("Подключение к ВУ…");
         add("Подключение по LE…");
@@ -268,7 +278,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
                 creditChar = s == null ? null : s.getCharacteristic(CREDIT);
                 BluetoothGattDescriptor cccd = dataChar == null ? null : dataChar.getDescriptor(CCCD);
                 if (dataChar == null || creditChar == null || cccd == null) {
-                    failed("сервис выкачки Stoneridge не найден — это не SE5000 или другая прошивка", false); return;
+                    failed("сервис выкачки Smart Tacho V2 не найден — это не тахограф второй версии (Smart 2) или Bluetooth ITS отключён", false); return;
                 }
                 add("Сервис выкачки найден, включаю indications…");
                 boolean ok;
@@ -276,6 +286,8 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
                     // Same link pace as the reference session (30 ms interval instead of ~17.5 ms).
                     if (g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_BALANCED)) add("Режим соединения: balanced");
                     ok = g.setCharacteristicNotification(dataChar, true);
+                    // Spec 4.1: indications on BOTH FIFO and Credits; the credits CCCD is written after the FIFO one.
+                    creditCccdPending = creditChar.getDescriptor(CCCD) != null && g.setCharacteristicNotification(creditChar, true);
                     cccd.setValue(BluetoothGattDescriptor.ENABLE_INDICATION_VALUE);
                     ok = ok && g.writeDescriptor(cccd);
                 } catch (SecurityException e) { ok = false; }
@@ -284,12 +296,24 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
             }});
         }
 
-        @Override public void onDescriptorWrite(final BluetoothGatt g, BluetoothGattDescriptor d, final int st) {
+        @Override public void onDescriptorWrite(final BluetoothGatt g, final BluetoothGattDescriptor d, final int st) {
             ui.post(new Runnable() { @Override public void run() {
                 if (g != gatt) return;
                 touch();
                 opBusy = false;
+                trace("CCCD " + (CREDIT.equals(d.getCharacteristic().getUuid()) ? "credits" : "fifo") + " st=" + st);
                 if (st != 0) { failed("CCCD: " + BleActivity.statusHint(st), false); return; }
+                if (creditCccdPending) {
+                    creditCccdPending = false;
+                    BluetoothGattDescriptor cc = creditChar.getDescriptor(CCCD);
+                    boolean ok;
+                    try {
+                        cc.setValue(BluetoothGattDescriptor.ENABLE_INDICATION_VALUE);
+                        ok = g.writeDescriptor(cc);
+                    } catch (SecurityException e) { ok = false; }
+                    if (ok) { opBusy = true; writeIssuedAt = SystemClock.elapsedRealtime(); add("Подписка на кредиты ВУ…"); return; }
+                    add("Подписка на кредиты не удалась — работаю как эталон");
+                }
                 // The SE5000 renegotiates connection parameters ~6 s after connect; an ack sent during that
                 // was lost in the field test. The reference app starts the download after ~8 s.
                 long wait = Math.max(0, connectedAt + SETTLE_AFTER_CONNECT_MS - SystemClock.elapsedRealtime());
@@ -325,6 +349,12 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
         @Override
         @SuppressWarnings("deprecation")
         public void onCharacteristicChanged(final BluetoothGatt g, final BluetoothGattCharacteristic c) {
+            if (CREDIT.equals(c.getUuid())) {
+                final byte[] cr = c.getValue();
+                final int value = cr == null || cr.length == 0 ? -1 : cr[0] & 0xFF;
+                ui.post(new Runnable() { @Override public void run() { if (g == gatt) onVuCredits(value); } });
+                return;
+            }
             if (!DATA.equals(c.getUuid())) return;
             final byte[] raw = c.getValue();
             final byte[] v = raw == null ? null : raw.clone(); // copy on the binder thread
@@ -351,21 +381,29 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
     }
 
     /** Android GATT runs one operation at a time: queue every write. */
-    void enqueue(Runnable r) { ops.add(r); runNext(); }
+    void enqueue(Op op) { ops.add(op); runNext(); }
 
     void runNext() {
         if (opBusy || gatt == null) return;
-        Runnable r = ops.poll();
-        if (r == null) return;
+        Op op = ops.peek();
+        if (op == null) return;
+        if (op.fifo && !flow.canWrite(op.closing)) {           // wait for VU credits (or handshake timeout)
+            return;
+        }
+        ops.poll();
+        if (op.fifo) flow.onFifoWrite();
         opBusy = true;
         writeIssuedAt = SystemClock.elapsedRealtime();
         opSeq++;
-        r.run();
+        op.run.run();
     }
 
+    void write(BluetoothGattCharacteristic c, byte[] value) { write(c, value, false); }
+
     @SuppressWarnings("deprecation")
-    void write(final BluetoothGattCharacteristic c, final byte[] value) {
-        enqueue(new Runnable() { @Override public void run() {
+    void write(final BluetoothGattCharacteristic c, final byte[] value, boolean closing) {
+        boolean fifo = c != null && DATA.equals(c.getUuid());
+        enqueue(new Op(new Runnable() { @Override public void run() {
             boolean ok;
             try {
                 c.setWriteType(BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
@@ -379,7 +417,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
                 linkProblem = true;
                 if (cd != null) cd.transportError("стек Bluetooth не принял запись");
             }
-        }});
+        }}, fifo, closing));
     }
 
     // ---------------- CardDownload.Link ----------------
@@ -396,7 +434,53 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
         }}, at);
     }
 
-    @Override public void credit(int n) { trace("CREDIT " + n); write(creditChar, new byte[]{(byte) n}); }
+    @Override public void credit(int n) {
+        trace("CREDIT " + n);
+        write(creditChar, new byte[]{(byte) Math.min(n, CardDownload.CREDIT_MAX)});
+        if (!handshakeTimerStarted) {
+            handshakeTimerStarted = true;
+            ui.postDelayed(new Runnable() { @Override public void run() {
+                if (gatt == null || flow.mode() != FlowControl.Mode.HANDSHAKE) return;
+                flow.handshakeTimeout();
+                add("ВУ не прислал кредиты за " + CREDIT_HANDSHAKE_MS / 1000.0 + " с — работаю как эталон (без ограничения записи)");
+                trace("FLOW legacy (no credit indication)");
+                runNext();
+            }}, CREDIT_HANDSHAKE_MS);
+        }
+    }
+
+    /** Credit indication from the VU: how many FIFO packets we may write (spec 4.2.3). */
+    void onVuCredits(int value) {
+        if (value < 0) return;
+        boolean first = flow.mode() != FlowControl.Mode.SPEC;
+        boolean open = flow.onCreditIndication(value);
+        trace("CREDIT_RX " + value + " tx=" + flow.txCredits() + " mode=" + flow.mode());
+        if (!open) {
+            if (flowClosing || cd == null || cd.ended()) return;     // our own close echoed back
+            linkProblem = true;
+            cd.transportError("ВУ закрыл канал передачи (кредиты 0xFF)");
+            return;
+        }
+        if (first) add("Канал по спецификации CORTE: ВУ выдал " + value + " кредитов на запись");
+        runNext();
+    }
+
+    /** Spec 4.6.2: terminate the flow-control connection with credits = -1 (0xFF). */
+    @SuppressWarnings("deprecation")
+    void closeFlow() {
+        if (flowClosing || gatt == null || creditChar == null) return;
+        flowClosing = true;
+        trace("FLOW close (credits 0xFF)");
+        enqueue(new Op(new Runnable() { @Override public void run() {
+            boolean ok;
+            try {
+                creditChar.setWriteType(BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
+                creditChar.setValue(new byte[]{(byte) CardDownload.CREDIT_DISCONNECT});
+                ok = gatt != null && gatt.writeCharacteristic(creditChar);
+            } catch (SecurityException e) { ok = false; }
+            if (!ok) opBusy = false;
+        }}, false, true));
+    }
 
     /** SID / block counter / NRC only — never payload. */
     static String describe(byte[] frame) {
@@ -436,7 +520,8 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
         startBtn.setText("Скачать ещё раз");
         startBtn.setEnabled(true); cancelBtn.setEnabled(false);
         openBtn.setEnabled(saved != null); saveBtn.setEnabled(true);
-        ui.postDelayed(new Runnable() { @Override public void run() { closeGatt(); } }, 500);
+        closeFlow();                                            // spec: credits 0xFF ends the flow-control connection
+        ui.postDelayed(new Runnable() { @Override public void run() { closeGatt(); } }, 800);
     }
 
     @Override public void failed(String reason, boolean sendStop) {
@@ -447,7 +532,8 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
             reconnects++;
             ops.clear();
             boolean writeHung = opBusy;
-            if (sendStop && gatt != null && dataChar != null && !writeHung) write(dataChar, Kwp.segment(Kwp.stopCommunication()));
+            if (sendStop && gatt != null && dataChar != null && !writeHung) write(dataChar, Kwp.segment(Kwp.stopCommunication()), true);
+            if (!writeHung) closeFlow();
             add("Переподключение " + reconnects + "/" + MAX_RECONNECTS + " через 4 с — выкачка начнётся заново с блока 1");
             setStatus("Связь с ВУ прервалась. Переподключение " + reconnects + "/" + MAX_RECONNECTS + "…");
             trace("RECONNECT " + reconnects + " in 4000ms (writeHung=" + writeHung + ")");
@@ -463,7 +549,8 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
         ops.clear();
         if (sendStop && gatt != null && dataChar != null) {
             // If a write is still in flight, the stop goes out from onCharacteristicWrite -> runNext().
-            write(dataChar, Kwp.segment(Kwp.stopCommunication())); // leave the VU in a clean state
+            write(dataChar, Kwp.segment(Kwp.stopCommunication()), true); // leave the VU in a clean state
+            closeFlow();
             add("Отправлен StopCommunication");
             ui.postDelayed(new Runnable() { @Override public void run() { closeGatt(); } }, 1500);
         } else {

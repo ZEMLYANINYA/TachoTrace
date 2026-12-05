@@ -107,9 +107,10 @@ public class ProtocolTest {
         int[] b1 = new int[255]; b1[0] = 0x76; b1[1] = 0x06; b1[3] = 1; c4.onFrame(vu(b1));
         int sentBefore = L4.sent.size();
         ck("retryStall re-sends the last ack", c4.retryStall() && h(L4.sent.get(sentBefore)).equals(h(L4.sent.get(sentBefore - 1))), true);
-        ck("only one retry per block", c4.retryStall(), false);
+        for (int i = 2; i <= CardDownload.MAX_RETRIES_PER_BLOCK; i++) c4.retryStall();
+        ck("spec: max 5 retries for the same block", c4.retryStall(), false);
         c4.onFrame(vu(b1));                                // VU repeats block 1
-        ck("duplicate block after retry is skipped, ack re-sent", c4.state() + "/" + c4.blocks() + "/" + (L4.sent.size() - sentBefore), "TRANSFER/1/2");
+        ck("duplicate block after retry is skipped, ack re-sent", c4.state() + "/" + c4.blocks() + "/" + (L4.sent.size() - sentBefore), "TRANSFER/1/6");
         int[] b2 = new int[255]; b2[0] = 0x76; b2[1] = 0x06; b2[3] = 2; c4.onFrame(vu(b2));
         ck("transfer continues after recovery", c4.blocks(), 2);
         ck("retry allowed again on a new block", c4.retryStall(), true);

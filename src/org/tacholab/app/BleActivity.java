@@ -138,17 +138,17 @@ public class BleActivity extends ListActivity {
         if (devices == null || i < 0 || i >= devices.length) return;
         final BluetoothDevice d = (BluetoothDevice) devices[i];
         final boolean se5000 = safeName(d).startsWith("SE5000");
+        // CORTE spec: the download service is standard for all smart tachographs V2 (Stoneridge, Continental VDO…).
         String[] items = se5000
                 ? new String[]{"Проба (только чтение)", "Скачать карту водителя (SE5000)"}
-                : new String[]{"Проба (только чтение)", "Скачать карту — пока только Stoneridge SE5000"};
+                : new String[]{"Проба (только чтение)", "Скачать карту водителя (экспериментально, проверено только на SE5000)"};
         new AlertDialog.Builder(this)
                 .setTitle(safeName(d))
                 .setItems(items, new android.content.DialogInterface.OnClickListener() {
                     @Override public void onClick(android.content.DialogInterface dialog, int which) {
                         if (which == 0) probe(d);
-                        else if (se5000) startActivity(new Intent(BleActivity.this, DownloadActivity.class)
+                        else startActivity(new Intent(BleActivity.this, DownloadActivity.class)
                                 .putExtra(DownloadActivity.EXTRA_ADDRESS, d.getAddress()));
-                        else Toast.makeText(BleActivity.this, "Для VDO и других ВУ протокол ещё не исследован", Toast.LENGTH_LONG).show();
                     }
                 })
                 .show();
@@ -161,7 +161,7 @@ public class BleActivity extends ListActivity {
         readQueue.clear();
         address = d.getAddress();
         addSecret(safeName(d));
-        add("TachoLab 0.4.3 BLE probe, только чтение");
+        add("TachoLab 0.4.4 BLE probe, только чтение");
         add("Время: " + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT).format(new Date()));
         add("Android API " + Build.VERSION.SDK_INT + ", " + Build.MANUFACTURER + " " + Build.MODEL);
         add("Устройство: " + safeName(d) + " / " + d.getAddress());

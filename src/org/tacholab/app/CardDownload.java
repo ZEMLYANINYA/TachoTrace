@@ -25,7 +25,10 @@ final class CardDownload {
     static final int INITIAL_CREDIT = 0x6E;   // 110, as in the reference session
     static final int CREDIT_TOPUP_AT = 101;  // reference: tops up with exactly what was consumed, ~every 101-102
     static final int MAX_BLOCKS = 4096;      // ~1 MiB guard
-    static final int MAX_RETRIES = 10;       // re-sent acks per download after a stall (field test: VU drops ~1 ack per 120 blocks)
+    static final int MAX_RETRIES = 20;       // re-sent acks per download (field test: VU drops ~1 ack per 120 blocks)
+    static final int MAX_RETRIES_PER_BLOCK = 5; // CORTE transport spec, Fig. 6: 5 timeouts for the same message -> failure
+    /** CORTE transport spec 4.3: credit value 0xFF (-1) closes the flow-control connection. Never send it as a top-up. */
+    static final int CREDIT_MAX = 0xFE, CREDIT_DISCONNECT = 0xFF;
 
     private final Link link;
     private final int slot;
@@ -33,7 +36,7 @@ final class CardDownload {
     private int expected = 1, consumed = 0, pendingCount = 0;
     private final ByteArrayOutputStream data = new ByteArrayOutputStream();
     private boolean retrying, eofSeen;
-    private int retries, retriedBlock = -1, duplicates;
+    private int retries, retriedBlock = -1, retriesThisBlock, duplicates;
     private byte[] lastAck;
 
     CardDownload(Link link, int slot) {
@@ -57,7 +60,7 @@ final class CardDownload {
     /** Count every indication on the data characteristic (each segment consumes one credit). */
     void onIndication() {
         if (++consumed >= CREDIT_TOPUP_AT && state == State.TRANSFER) {
-            link.credit(Math.min(consumed, 0xFF));
+            link.credit(Math.min(consumed, CREDIT_MAX));
             consumed = 0;
         }
     }
@@ -182,13 +185,16 @@ final class CardDownload {
 
     /**
      * Called by the transport after a few seconds of silence during the data phase.
-     * Re-sends the last acknowledgement once per block (max MAX_RETRIES per download).
+     * Re-sends the last acknowledgement: up to MAX_RETRIES_PER_BLOCK per block (spec), MAX_RETRIES per download.
      * @return true if a retry was sent, false if the caller should give up
      */
     boolean retryStall() {
-        if (state != State.TRANSFER || lastAck == null || retries >= MAX_RETRIES || retriedBlock == blocks()) return false;
-        retries++; retriedBlock = blocks(); retrying = true;
-        link.progress("ВУ молчит после блока " + blocks() + ": повтор подтверждения (" + retries + "/" + MAX_RETRIES + ")");
+        if (state != State.TRANSFER || lastAck == null || retries >= MAX_RETRIES) return false;
+        if (retriedBlock != blocks()) { retriedBlock = blocks(); retriesThisBlock = 0; }
+        if (retriesThisBlock >= MAX_RETRIES_PER_BLOCK) return false;
+        retries++; retriesThisBlock++; retrying = true;
+        link.progress("ВУ молчит после блока " + blocks() + ": повтор " + retriesThisBlock + "/" + MAX_RETRIES_PER_BLOCK
+                + " (всего " + retries + ")");
         link.send(lastAck);
         return true;
     }
