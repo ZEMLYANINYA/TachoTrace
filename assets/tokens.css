@@ -21,7 +21,11 @@
   --fs-26: calc(26px * var(--fs-scale));
   --fs-27: calc(27px * var(--fs-scale));
   --fs-28: calc(28px * var(--fs-scale));
+  --fs-brand: calc(23px * min(var(--fs-scale), 1.3)); /* wordmark: one unbreakable word, capped so it fits at 320 dp */
   --fs-56: calc(56px * var(--fs-scale));
+  /* The bottom bar has 7 fixed cells (about 46 px each at 320 dp): its labels do NOT follow the font scale, the bar grows through the icon
+     and line height instead. Becomes proportional when the IA drops to <= 5 sections (docs/UI_LAYOUT_AUDIT.md, Q1). Never below 11 px (UI-014). */
+  --fs-nav: 11px;
   --lh-body: 1.45;
 
   /* Spacing scale (new code uses these; legacy paddings migrate screen by screen). */
@@ -93,6 +97,7 @@
   --rest: #79d5a5;
   --availability: #bba6fb;
   --unknown: #63717d;
+  --scrim: rgba(5, 9, 13, .72);
 }
 
 /* ---------- light theme ---------- */
@@ -129,4 +134,5 @@
   --rest: #2a8f5a;
   --availability: #7656d1;
   --unknown: #7a8b9a;
+  --scrim: rgba(20, 32, 43, .55);
 }
