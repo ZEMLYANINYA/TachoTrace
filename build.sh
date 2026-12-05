@@ -5,12 +5,13 @@ set -euo pipefail
 cd "$(dirname "$0")"
 ANDROID_JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 KEYSTORE=${KEYSTORE:-$HOME/.tacholab/review.jks}
-OUT=build; APK=TachoLab-0.4.5-review.apk
+OUT=build; APK=TachoLab-0.5-review.apk
 rm -rf "$OUT"; mkdir -p "$OUT/classes" "$OUT/apk/assets"
 
 echo "== 1. tests"
 node tests/test_engine.js assets/engine.js | tail -1 | grep -q ", 0 failed" || { echo "engine tests failed"; exit 1; }
 TZ=Europe/Warsaw node tests/test_legal.js assets/legal.js | tail -1 | grep -q ", 0 failed" || { echo "legal tests failed"; exit 1; }
+TZ=Europe/Warsaw node tests/test_shifts.js assets/shifts.js ${REAL_ENGINE:-} ${REAL_DDD_SHIFTS:-} ${REAL_EXPECT:-} | tail -1 | grep -q ", 0 failed" || { echo "shift tests failed"; exit 1; }
 
 echo "== 2. bundle.html + CSP"
 python3 -I make_bundle.py assets
@@ -48,4 +49,4 @@ apksigner sign --ks "$KEYSTORE" --ks-key-alias review --ks-pass "pass:${KS_PASS:
 apksigner verify --verbose "$APK" | grep -E "Verifies|v2|v3"
 sha256sum "$APK"
 # optional UI smoke test (needs: npm i jsdom@24, then NODE_PATH=<node_modules>)
-if [ -n "${NODE_PATH:-}" ]; then TZ=Europe/Warsaw node tests/smoke_bundle.js assets/bundle.html | tail -1; fi
+if [ -n "${NODE_PATH:-}" ]; then TZ=Europe/Warsaw node tests/smoke_bundle.js assets/bundle.html | tail -1 | tee /dev/stderr | grep -q ", 0 failed" || { echo "UI smoke failed"; exit 1; }; fi

@@ -38,8 +38,12 @@ const check = (n, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? '
   Object.defineProperty($('picker'), 'files', { value: [f], configurable: true });
   await $('picker').onchange.call($('picker'));
   check('import ok', /Готово: 2 суток/.test($('importstatus').textContent), $('importstatus').textContent);
+  check('opens in shifts view with one shift', !$('shiftview').hidden && $('shiftlist').children.length === 1, $('shiftlist').children.length);
+  check('picker import: download time unknown, no invented remainder', /Время выкачки неизвестно/.test($('nowcard').textContent), $('nowcard').textContent.slice(0, 120));
+  w.document.querySelector('[data-view="days"]').click();
   $('prev').click();
-  check('first day shows unknown prefix', /Неизвестно: 8:00/.test($('coverage').textContent), $('coverage').textContent);
+  check('first LOCAL day shows unknown prefix 00:00-09:00 (Warsaw = UTC+1)', /Неизвестно: 9:00/.test($('coverage').textContent), $('coverage').textContent);
+  check('day view in local time: drive starts 09:00', /09:00 – 16:00/.test($('events').textContent), $('events').textContent.slice(0, 160));
 
   w.document.querySelector('[data-go="journal"]').click();
   $('dfrom').value = '2026-11-20'; $('dto').value = '2026-11-21'; $('dcalc').click();
@@ -49,8 +53,10 @@ const check = (n, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? '
   const r3 = mk(d0 + 3 * DAY, [[0, 0], [300, 3], [600, 0]]);
   const data3 = new Uint8Array(4 + r3.length); data3.set(r3, 4);
   const f3 = new Uint8Array(5 + data3.length); f3.set([0x05, 0x04, 0x02, data3.length >> 8, data3.length & 255]); f3.set(data3, 5);
-  await w.tacholabImport('card_20261203_2150.ddd', Buffer.from(f3).toString('base64'));
+  await w.tacholabImport('card_20261203_2150.ddd', Buffer.from(f3).toString('base64'), Date.UTC(2026, 10, 23, 12, 0));
   check('Bluetooth bridge imports base64 card', /Готово: 1 суток/.test($('importstatus').textContent), $('importstatus').textContent);
+  check('BLE download time is used: current shift shown', /Bluetooth/.test($('nowcard').textContent) && /Смена идёт/.test($('nowcard').textContent), $('nowcard').textContent.slice(0, 200));
+  check('tail keeps real type (rest 2:00 as break, not unknown)', /Сейчасперерыв2:00/.test($('nowcard').textContent.replace(/\s/g, '')), $('nowcard').textContent.slice(0, 300));
   await w.tacholabImport('x', '@@not base64@@');
   check('bridge rejects garbage without crashing', /Ошибка/.test($('importstatus').textContent), $('importstatus').textContent);
   check('no runtime errors at the end', errors.length === 0, JSON.stringify(errors));

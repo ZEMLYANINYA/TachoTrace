@@ -93,7 +93,8 @@ public class MainActivity extends Activity {
         } catch (java.io.IOException e) { return; }
         String name = f.getName().replaceAll("[^A-Za-z0-9_.-]", "_");
         String b64 = android.util.Base64.encodeToString(b, android.util.Base64.NO_WRAP);
-        web.evaluateJavascript("window.tacholabImport&&window.tacholabImport('" + name + "','" + b64 + "')", null);
+        // third argument: download moment (ms) = when DownloadActivity wrote the file; a plain number, safe to inline
+        web.evaluateJavascript("window.tacholabImport&&window.tacholabImport('" + name + "','" + b64 + "'," + f.lastModified() + ")", null);
     }
 
     @Override

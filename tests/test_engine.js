@@ -55,8 +55,19 @@ const good = activityBlock([
 ], 2);
 let p = T.parseDDD(good);
 check('parses 2 days, G2', [p.generation, p.days.length], ['G2', 2]);
-check('day1 totals', T.totals(p.days[0].intervals), { drive: 510, work: 30, availability: 0, rest: 900, unknown: 0 });
+check('day1 totals', T.totals(p.days[0].intervals), { drive: 510, work: 30, availability: 0, rest: 900, unknown: 0, future: 0 });
 check('newest record tail is unknown', p.days[1].intervals[p.days[1].intervals.length - 1].t, 'unknown');
+const tail = p.days[1].intervals[p.days[1].intervals.length - 1];
+check('tail keeps its real type for later (openType rest, open)', [tail.open, tail.openType, tail.a], [true, 'rest', 600]);
+let q = T.withDownload(p.days, Date.UTC(2026, 10, 21, 12, 30));
+check('withDownload: rest 10:00-12:30, future after', q[1].intervals.slice(-2).map(x => [x.t, x.a, x.b]), [['rest', 600, 750], ['future', 750, 1440]]);
+check('withDownload: day still 1440 min', Object.values(T.totals(q[1].intervals)).reduce((a, b) => a + b, 0), 1440);
+check('withDownload before last change: unchanged', T.withDownload(p.days, Date.UTC(2026, 10, 21, 9)), p.days);
+const flags = activityBlock([{ sec: d0, changes: [{ m: 0, a: 0 }, { m: 300, a: 0x0C + 2 }, { m: 360, a: 0x04 + 0 }, { m: 400, a: 0x08 + 3 }, { m: 500, a: 3 }] }, { sec: d0 + DAY, changes: [{ m: 0, a: 0 }] }], 2);
+const fd = T.parseDDD(flags).days[0].intervals;
+check('card out + manual entry (p=1,c=1) keeps type, manual', [fd[1].t, fd[1].manual, fd[1].out], ['work', true, true]);
+check('card out without entry (p=1,c=0) -> unknown', [fd[2].t, fd[2].out, !!fd[2].manual], ['unknown', true, false]);
+check('card in + crew bit (p=0,c=1) -> crew', [fd[3].t, fd[3].crew], ['drive', true]);
 
 const lateStart = activityBlock([{ sec: d0, changes: [{ m: 480, a: 3 }, { m: 900, a: 0 }] }, { sec: d0 + DAY, changes: [{ m: 0, a: 0 }, { m: 60, a: 3 }] }], 2);
 try {

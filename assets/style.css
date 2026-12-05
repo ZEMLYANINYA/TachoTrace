@@ -2,3 +2,16 @@
 
 #datejump{display:block;max-width:145px;margin:5px auto 0;padding:3px 6px;font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:7px}
 .fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}.fields label{min-width:0}.fields input{min-width:0}input[type=date],input[type=datetime-local],input[type=text]{display:block;width:100%;border:1px solid var(--line);border-radius:11px;background:#111a22;color:var(--text);padding:10px 6px;margin-top:6px;font-size:14px}.check{display:flex;gap:9px;align-items:flex-start}.check input{accent-color:var(--accent);width:18px;height:18px;flex:none}.result:not(:empty){margin:14px 0 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#111a22;overflow-wrap:anywhere}.result p{margin:7px 0}.result strong{color:var(--accent)}.result .warn{color:#ffbf85}.result .error{color:#ffadb5}.source{font-size:12px;overflow-wrap:anywhere;margin:10px 0}.source small{display:block;font-size:11px}.journal-entry{border-top:1px solid var(--line);padding:10px 0}.journal-entry button{margin-right:6px}.journal-entry p{margin:4px 0}.result .event strong{white-space:normal;text-align:right}nav button{font-size:9px;min-width:0}nav span{font-size:19px}.note{overflow-wrap:anywhere}@media(max-width:350px){.fields{grid-template-columns:1fr}nav button{font-size:8px}}
+
+.seg{display:flex;gap:6px;margin-bottom:8px}.seg button{flex:1;padding:10px;font-weight:750}.seg .on{background:#223933;color:var(--accent);border-color:#2b6e5e}
+#tzinfo{font-size:12px;margin:4px 0 12px}
+.future{background:#0f141a}
+.segment.manual{background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.28) 0 3px,transparent 3px 7px)}
+.badge{border:1px solid var(--line);border-radius:9px;padding:2px 8px;font-variant-numeric:tabular-nums;font-weight:800}
+.shift .timeline{height:16px;margin:8px 0}
+.shift small{display:block}
+.restline{margin:8px 0 4px;font-size:14px}
+.issue{font-size:13px;margin:6px 0}.issue small{display:block}
+.issue.violation{color:#ffadb5}.issue.warn{color:#ffbf85}.issue.info{color:var(--muted)}
+.warnrow strong{color:#ffbf85}
+details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:8px}
