@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# TachoLab reproducible build without Gradle (Ubuntu 24.04 / WSL).
+# apt install openjdk-17-jdk-headless dalvik-exchange android-sdk-platform-23 aapt zipalign apksigner nodejs
+set -euo pipefail
+cd "$(dirname "$0")"
+ANDROID_JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
+KEYSTORE=${KEYSTORE:-$HOME/.tacholab/review.jks}
+OUT=build; APK=TachoLab-0.3.2-review.apk
+rm -rf "$OUT"; mkdir -p "$OUT/classes" "$OUT/apk/assets"
+
+echo "== 1. tests"
+node tests/test_engine.js assets/engine.js | tail -1 | grep -q ", 0 failed" || { echo "engine tests failed"; exit 1; }
+TZ=Europe/Warsaw node tests/test_legal.js assets/legal.js | tail -1 | grep -q ", 0 failed" || { echo "legal tests failed"; exit 1; }
+
+echo "== 2. bundle.html + CSP"
+python3 -I make_bundle.py assets
+cp assets/bundle.html "$OUT/apk/assets/"   # only the bundle is loaded at runtime
+
+echo "== 3. java -> dex"
+javac -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath "$ANDROID_JAR" -cp "$ANDROID_JAR" \
+      -d "$OUT/classes" $(find src -name '*.java')
+dalvik-exchange --dex --min-sdk-version=26 --output="$OUT/apk/classes.dex" "$OUT/classes"
+
+echo "== 3b. JVM test: GATT whitelist + log masking"
+javac -nowarn -encoding UTF-8 -cp "$OUT/classes:$ANDROID_JAR" -d "$OUT/test" tests/BleLogicTest.java
+java -Dfile.encoding=UTF-8 -cp "$OUT/test:$OUT/classes:$ANDROID_JAR" org.tacholab.app.BleLogicTest | tail -1 | grep -q "all passed" || { echo "JVM test failed"; exit 1; }
+
+echo "== 4. package"
+aapt package -f -M AndroidManifest.xml -I "$ANDROID_JAR" -A "$OUT/apk/assets" -F "$OUT/unsigned.apk"
+(cd "$OUT/apk" && zip -q -X "../unsigned.apk" classes.dex)
+zipalign -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
+
+echo "== 5. sign"
+if [ ! -f "$KEYSTORE" ]; then
+  mkdir -p "$(dirname "$KEYSTORE")"
+  keytool -genkeypair -keystore "$KEYSTORE" -alias review -keyalg RSA -keysize 3072 -validity 3650 \
+          -storepass "${KS_PASS:-tacholab-review}" -keypass "${KS_PASS:-tacholab-review}" \
+          -dname "CN=TachoLab Review Build" >/dev/null
+fi
+apksigner sign --ks "$KEYSTORE" --ks-key-alias review --ks-pass "pass:${KS_PASS:-tacholab-review}" \
+         --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
+         --out "$APK" "$OUT/aligned.apk"
+apksigner verify --verbose "$APK" | grep -E "Verifies|v2|v3"
+sha256sum "$APK"
+# optional UI smoke test (needs: npm i jsdom@24, then NODE_PATH=<node_modules>)
+if [ -n "${NODE_PATH:-}" ]; then TZ=Europe/Warsaw node tests/smoke_bundle.js assets/bundle.html | tail -1; fi

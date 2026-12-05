@@ -1,0 +1,19 @@
+# build artifacts
+build/
+*.apk
+*.aab
+*.idsig
+# keys
+*.jks
+*.keystore
+# personal / device data — never commit
+*.ddd
+*.DDD
+*.log
+*.snoop
+*.pcap
+*.btsnoop*
+local/
+fixtures_private/
+# third-party spec PDFs (see docs/SPECS.md)
+docs/*.pdf
