@@ -78,6 +78,23 @@ public class ProtocolTest {
         Kwp.Reassembler r = new Kwp.Reassembler();
         try { r.feed(unhex("0002aabb")); ck("continuation without start rejected", false, true); } catch (Kwp.ProtocolException e) { ck("continuation without start rejected", true, true); }
 
+        System.out.println("== 0.4.5: retransmission after a stall mid-message (field test, ignition on) ==");
+        Kwp.Reassembler rr = new Kwp.Reassembler();
+        byte[] whole = vu(0x50, 0x81);
+        byte[] s1 = new byte[2 + 3], s2 = new byte[2 + whole.length - 3];
+        s1[0] = 2; s1[1] = 1; System.arraycopy(whole, 0, s1, 2, 3);
+        s2[0] = 0; s2[1] = 2; System.arraycopy(whole, 3, s2, 2, whole.length - 3);
+        try {
+            ck("segment 1 buffered", rr.feed(s1), null);
+            ck("retransmitted segment 1 restarts the message (no error)", rr.feed(s1), null);
+            byte[] done = rr.feed(s2);
+            ck("message completes after retransmission, identical bytes", done != null && java.util.Arrays.equals(done, whole), true);
+            ck("one partial copy dropped", rr.dropped(), 1);
+            ck("result still passes checksum/parse", h(Kwp.parse(done)), "5081");
+        } catch (Kwp.ProtocolException e) { ck("retransmission handled", e.getMessage(), "no exception"); }
+        try { rr.feed(s1); rr.feed(new byte[]{0, 3, 1}); ck("wrong continuation index still rejected", false, true); }
+        catch (Kwp.ProtocolException e) { ck("wrong continuation index still rejected", true, true); }
+
         System.out.println("== state machine (synthetic VU) ==");
         FakeLink L = new FakeLink(); CardDownload cd = new CardDownload(L, 1); cd.start();
         ck("initial credit 110", L.credits.get(0), 110);

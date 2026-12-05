@@ -134,7 +134,8 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
             return;
         }
         device = a.getRemoteDevice(addr);
-        setStatus("Перед стартом:\n• твоя карта в слоте 1\n• машина стоит, зажигание включено\n• тахограф сопряжён с телефоном\n\n"
+        setStatus("Перед стартом:\n• твоя карта в слоте 1\n• машина стоит\n• тахограф сопряжён с телефоном\n"
+                + "• зажигание не обязательно: Bluetooth ВУ работает какое-то время после выключения; если тахограф не находится — включи зажигание\n\n"
                 + "Будут отправлены только команды выкачки карты по Annex 1C Appendix 7 (старт сессии, запрос карты, подтверждения, завершение). "
                 + "PIN, настройки и данные тахографа не изменяются. Займёт около 2–3 минут.\n\n"
                 + "Совет: на время выкачки отключи другие Bluetooth-устройства (часы, наушники) и не уходи с этого экрана.");
@@ -209,7 +210,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
     void startDownload() {
         reconnects = 0; userCancelled = false;
         diag.setLength(0); diagT0 = 0;
-        trace("SESSION app=0.4.4 api=" + android.os.Build.VERSION.SDK_INT + " model=" + android.os.Build.MODEL);
+        trace("SESSION app=0.4.5 api=" + android.os.Build.VERSION.SDK_INT + " model=" + android.os.Build.MODEL);
         connect();
     }
 
@@ -364,7 +365,12 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
                 lastRxAt = SystemClock.elapsedRealtime();
                 cd.onIndication();
                 try {
+                    int droppedBefore = re.dropped();
                     byte[] frame = re.feed(v);
+                    if (re.dropped() != droppedBefore) {
+                        trace("RX partial message discarded (VU retransmission), total " + re.dropped());
+                        add("ВУ повторил блок с начала — недособранная копия отброшена");
+                    }
                     if (frame != null) { trace("RX " + describe(frame)); cd.onFrame(frame); }
                 } catch (Kwp.ProtocolException e) {
                     re.reset();

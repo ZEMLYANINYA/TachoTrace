@@ -87,6 +87,10 @@ final class Kwp {
     static final class Reassembler {
         private ByteArrayOutputStream buf;
         private int total, next;
+        /** Incomplete messages replaced by a retransmission (CORTE spec Fig. 6/7: the sender repeats packet N). */
+        private int dropped;
+
+        int dropped() { return dropped; }
 
         /** @return complete frame or null if more segments are expected */
         byte[] feed(byte[] seg) throws ProtocolException {
@@ -94,7 +98,10 @@ final class Kwp {
             int a = seg[0] & 0xFF, b = seg[1] & 0xFF;
             if (a != 0) {
                 if (b != 1) throw new ProtocolException("первый сегмент с индексом " + b);
-                if (buf != null) throw new ProtocolException("новое сообщение до окончания предыдущего");
+                // Field test 0.4.4 (ignition on): the VU sent segment 1 of a block, stalled, and after our
+                // retry re-sent the whole block from segment 1. The unfinished copy is discarded, not an error.
+                // Integrity is still guaranteed downstream: checksum, block counter and DDD validation.
+                if (buf != null) dropped++;
                 buf = new ByteArrayOutputStream(); total = a; next = 2;
             } else {
                 if (buf == null || b != next) throw new ProtocolException("сегмент вне порядка: " + b);
