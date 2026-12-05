@@ -25,10 +25,19 @@ final class CardDownload {
     static final int INITIAL_CREDIT = 0x6E;   // 110, as in the reference session
     static final int CREDIT_TOPUP_AT = 101;  // reference: tops up with exactly what was consumed, ~every 101-102
     static final int MAX_BLOCKS = 4096;      // ~1 MiB guard
-    static final int MAX_RETRIES = 20;       // re-sent acks per download (field test: VU drops ~1 ack per 120 blocks)
+    // 0.4.6: ignition-on field log shows ~1 stall per 15 blocks (~33 per full card). The old cap of 20 ("~1 per 120 blocks")
+    // would have cut the download near block 320. The per-block cap below is the one the spec defines.
+    static final int MAX_RETRIES = 100;      // re-sent acks per download
     static final int MAX_RETRIES_PER_BLOCK = 5; // CORTE transport spec, Fig. 6: 5 timeouts for the same message -> failure
     /** CORTE transport spec 4.3: credit value 0xFF (-1) closes the flow-control connection. Never send it as a top-up. */
     static final int CREDIT_MAX = 0xFE, CREDIT_DISCONNECT = 0xFF;
+    /**
+     * 0.4.6: credit we hand out on top of the reference rule ("top up exactly what was consumed"). Field log (ignition on):
+     * when the VU cuts a block after segment 1 its own credit counter drops by more than what we see, three sessions in a row
+     * the VU went silent when granted credits (110+3x101=413) were gone. The VU's counter is one byte, so the extra is capped:
+     * worst case 110 + EXTRA_CREDIT_CAP stays below 255.
+     */
+    static final int EXTRA_CREDIT_CAP = 120, DROP_CREDIT = 2, STALL_CREDIT = 32, STALL_CREDIT_AT_RETRY = 3;
 
     private final Link link;
     private final int slot;
@@ -36,7 +45,7 @@ final class CardDownload {
     private int expected = 1, consumed = 0, pendingCount = 0;
     private final ByteArrayOutputStream data = new ByteArrayOutputStream();
     private boolean retrying, eofSeen;
-    private int retries, retriedBlock = -1, retriesThisBlock, duplicates;
+    private int retries, retriedBlock = -1, retriesThisBlock, duplicates, extraGranted;
     private byte[] lastAck;
 
     CardDownload(Link link, int slot) {
@@ -65,8 +74,23 @@ final class CardDownload {
         }
     }
 
-    /** The transport discarded an unfinished message because the VU re-sent it from segment 1. (0.4.6: hook, no logic yet.) */
-    void onPartialDropped() { }
+    /**
+     * The transport discarded an unfinished message because the VU re-sent it from segment 1: the VU spent credit on a
+     * segment we never saw. Give a little back so the VU's balance does not drift below ours.
+     */
+    void onPartialDropped() {
+        if (state == State.TRANSFER) grantExtra(DROP_CREDIT, "оборванный блок");
+    }
+
+    /** Extra credit beyond the reference rule, bounded by EXTRA_CREDIT_CAP. @return what was granted */
+    private int grantExtra(int want, String why) {
+        int n = Math.min(want, EXTRA_CREDIT_CAP - extraGranted);
+        if (n <= 0) return 0;
+        extraGranted += n;
+        link.credit(Math.min(n, CREDIT_MAX));
+        link.progress("Кредиты ВУ: +" + n + " (" + why + ", запас " + extraGranted + "/" + EXTRA_CREDIT_CAP + ")");
+        return n;
+    }
 
     /** A complete, reassembled VU frame. */
     void onFrame(byte[] frame) {
@@ -196,6 +220,8 @@ final class CardDownload {
         if (retriedBlock != blocks()) { retriedBlock = blocks(); retriesThisBlock = 0; }
         if (retriesThisBlock >= MAX_RETRIES_PER_BLOCK) return false;
         retries++; retriesThisBlock++; retrying = true;
+        // Two silent repeats in a row: besides a lost ack the VU may simply have no credit left. Credit first, then the ack.
+        if (retriesThisBlock == STALL_CREDIT_AT_RETRY) grantExtra(STALL_CREDIT, "ВУ молчит");
         link.progress("ВУ молчит после блока " + blocks() + ": повтор " + retriesThisBlock + "/" + MAX_RETRIES_PER_BLOCK
                 + " (всего " + retries + ")");
         link.send(lastAck);

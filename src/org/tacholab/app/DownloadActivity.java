@@ -210,7 +210,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
     void startDownload() {
         reconnects = 0; userCancelled = false;
         diag.setLength(0); diagT0 = 0;
-        trace("SESSION app=0.4.5 api=" + android.os.Build.VERSION.SDK_INT + " model=" + android.os.Build.MODEL);
+        trace("SESSION app=0.5 ble=0.4.6 api=" + android.os.Build.VERSION.SDK_INT + " model=" + android.os.Build.MODEL);
         connect();
     }
 
@@ -370,6 +370,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
                     if (re.dropped() != droppedBefore) {
                         trace("RX partial message discarded (VU retransmission), total " + re.dropped());
                         add("ВУ повторил блок с начала — недособранная копия отброшена");
+                        cd.onPartialDropped();
                     }
                     if (frame != null) { trace("RX " + describe(frame)); cd.onFrame(frame); }
                 } catch (Kwp.ProtocolException e) {
