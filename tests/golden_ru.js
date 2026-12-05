@@ -5,7 +5,8 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
-const [mode, bundle, goldenPath] = process.argv.slice(2);
+const [mode, bundle, goldenPath] = process.argv.slice(2).filter(a => !a.startsWith('--'));
+const MIGRATE = process.argv.includes('--migrate');
 if (!['record', 'compare'].includes(mode) || !bundle || !goldenPath) { console.error('usage: golden_ru.js record|compare <bundle.html> <golden.json>'); process.exit(2); }
 
 const errors = [];
@@ -19,17 +20,18 @@ const dom = new JSDOM(html, {
   beforeParse(w) {
     const Real = w.Date;
     class FD extends Real { constructor(...a) { if (a.length === 0) super(FIXED); else super(...a); } static now() { return FIXED; } }
-    w.Date = FD;
-    try { w.localStorage.setItem('tacholab-ui-v1', JSON.stringify({ locale: 'ru', theme: 'dark' })); } catch (e) { /* ignore */ }
+    w.Date = FD; w.scrollTo = () => {};
+    try { w.localStorage.setItem('tacholab-ui-v1', JSON.stringify({ lang: 'ru', theme: 'dark' })); } catch (e) { /* ignore */ }
   }
 });
 const w = dom.window, d = w.document, $ = id => d.getElementById(id);
-w.alert = m => { alerts.push(String(m)); }; w.confirm = () => true; w.scrollTo = () => {};
+w.alert = m => { alerts.push(String(m)); }; w.confirm = () => true;
 const alerts = [];
 const snap = {};
 const norm = s => s.replace(/\s+/g, ' ').trim();
 const text = id => norm($(id).textContent);
-const screenText = id => norm($(id).textContent);
+// new surfaces that did not exist in the original UI carry data-golden-skip and are excluded from the old-text comparison
+const screenText = id => { const c = $(id).cloneNode(true); c.querySelectorAll('[data-golden-skip]').forEach(n => n.remove()); return norm(c.textContent); };
 const set = (id, v) => { const e = $(id); if (e.type === 'checkbox') e.checked = !!v; else e.value = v; e.dispatchEvent(new w.Event('change', { bubbles: true })); };
 const click = id => $(id).click();
 const go = id => d.querySelector(`nav [data-go="${id}"]`).click();
@@ -123,11 +125,30 @@ const rec = (k, v) => { snap[k] = v; };
     console.log('recorded', Object.keys(snap).length, 'snapshots ->', goldenPath, '| js errors:', errors.length);
     return;
   }
-  const gold = JSON.parse(fs.readFileSync(goldenPath, 'utf8'));
+  let gold = JSON.parse(fs.readFileSync(goldenPath, 'utf8'));
+  // Reviewed, intended wording changes of the TachoTrace UI refactor (v0.5 text -> ui/stage1). With --migrate the old snapshot is
+  // rewritten by exactly these rules before comparing: any difference that is NOT in this list still fails. Every rule has a reason.
+  const INTENDED = [
+    [/TachoLab/g, 'TachoTrace'],                                    // brand
+    [/во вкладке «Файлы»/g, 'во вкладке «DDD»'],                      // the tab is called DDD
+    [/Вкладка «Смены»/g, 'Вид «Смены»'],
+    [/во вкладке «Смены»/g, 'в виде «Смены» на вкладке «Обзор»'],      // "Shifts" is a view, not a tab
+    [/(^|\D)1 суток/g, '$11 сутки'],                                   // plural (Intl.PluralRules)
+    [/Проверь поле: drive/g, 'Проверь поле: вождение'],                // raw field ids replaced by labels
+    [/Нужно целое число: drive/g, 'Нужно целое число: вождение'],
+    [/Проверь поле: days/g, 'Проверь поле: оплачиваемые дни'],
+    [/Расчётные дни11\.333/g, 'Расчётные дни11,333'],                  // ru decimal comma
+    [/Пау\u0301шаль/g, 'Паушаль'],                                      // stray combining accent
+  ];
+  if (MIGRATE) gold = JSON.parse(INTENDED.reduce((t, [re, to]) => t.replace(re, to), JSON.stringify(gold)));
   let same = 0, diff = 0;
   for (const k of new Set([...Object.keys(gold), ...Object.keys(snap)])) {
     if (JSON.stringify(gold[k]) === JSON.stringify(snap[k])) { same++; continue; }
-    diff++; console.log('DIFF ' + k + '\n  was: ' + JSON.stringify(gold[k]).slice(0, 400) + '\n  now: ' + JSON.stringify(snap[k]).slice(0, 400));
+    diff++;
+    const a = JSON.stringify(gold[k]) || '', b = JSON.stringify(snap[k]) || '';
+    let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+    const win = (x) => x.slice(Math.max(0, i - 40), i + 90);
+    console.log('DIFF ' + k + ' @' + i + '\n  was: …' + win(a) + '\n  now: …' + win(b));
   }
   console.log(`\nGOLDEN: ${same} same, ${diff} different`);
   process.exit(diff ? 1 : 0);

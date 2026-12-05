@@ -38,14 +38,14 @@ async function launch() {
 }
 
 // Opens a fresh page with preferences preset (locale/theme), clock frozen, optional data loaded.
-async function openApp(browser, bundlePath, { width, height, theme = 'dark', locale = 'ru', fontScale = 1, withData = true, tz = 'Europe/Warsaw' }) {
+async function openApp(browser, bundlePath, { width, height, theme = 'dark', locale = 'ru', fontScale = 1, withData = true, tz = 'Europe/Warsaw', ui = {} }) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, timezoneId: tz, locale: locale === 'pl' ? 'pl-PL' : locale === 'en' ? 'en-GB' : 'ru-RU', reducedMotion: 'reduce', colorScheme: theme === 'light' ? 'light' : 'dark' });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push('console.error: ' + m.text()); });
   await page.clock.install({ time: new Date(2026, 11, 5, 10, 0, 0) });
-  await page.addInitScript(([th, lo]) => { try { localStorage.setItem('tacholab-ui-v1', JSON.stringify({ locale: lo, theme: th })); } catch (e) { /* ignore */ } }, [theme, locale]);
+  await page.addInitScript(([th, lo, extra]) => { try { if (!localStorage.getItem('tacholab-ui-v1')) localStorage.setItem('tacholab-ui-v1', JSON.stringify({ lang: lo, theme: th, ...extra })); } catch (e) { /* ignore */ } }, [theme, locale, ui]);
   await page.goto('file://' + path.resolve(bundlePath));
   // CSSOM writes are allowed by the CSP (only style attributes / <style> injection are blocked) - keeps the CSP in force during tests
   if (fontScale !== 1) await page.evaluate(v => document.documentElement.style.setProperty('--fs-scale', String(v)), fontScale);
