@@ -8,7 +8,10 @@ import android.bluetooth.BluetoothGattCallback;
 import android.bluetooth.BluetoothGattCharacteristic;
 import android.bluetooth.BluetoothGattDescriptor;
 import android.bluetooth.BluetoothGattService;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -62,6 +65,9 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
     final StringBuilder diag = new StringBuilder();
     long diagT0;
     int opSeq;
+    /** Phone power events -> trace (engine-start marker: cranking drops the charger). */
+    private final PowerTrace powerTrace = new PowerTrace();
+    private BroadcastReceiver powerRx;
 
     final Handler ui = new Handler(Looper.getMainLooper());
     /** A queued GATT write. FIFO writes are gated by the VU's credits (spec flow control). */
@@ -211,7 +217,30 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
         reconnects = 0; userCancelled = false;
         diag.setLength(0); diagT0 = 0;
         trace("SESSION app=0.5 ble=0.4.6 api=" + android.os.Build.VERSION.SDK_INT + " model=" + android.os.Build.MODEL);
+        watchPower();
         connect();
+    }
+
+    /** Registers once; the sticky battery intent also gives the initial POWER line for this session. */
+    private void watchPower() {
+        if (powerRx != null) return;
+        powerRx = new BroadcastReceiver() {
+            @Override public void onReceive(Context c, Intent i) {
+                String a = i.getAction();
+                if (Intent.ACTION_POWER_CONNECTED.equals(a)) trace(PowerTrace.edge(true));
+                else if (Intent.ACTION_POWER_DISCONNECTED.equals(a)) trace(PowerTrace.edge(false));
+                else if (Intent.ACTION_BATTERY_CHANGED.equals(a)) {
+                    String line = powerTrace.battery(i.getIntExtra("plugged", 0), i.getIntExtra("status", 1),
+                            i.getIntExtra("level", -1), i.getIntExtra("voltage", 0));
+                    if (line != null) trace(line);
+                }
+            }
+        };
+        IntentFilter f = new IntentFilter();
+        f.addAction(Intent.ACTION_POWER_CONNECTED);
+        f.addAction(Intent.ACTION_POWER_DISCONNECTED);
+        f.addAction(Intent.ACTION_BATTERY_CHANGED);
+        try { registerReceiver(powerRx, f); } catch (RuntimeException e) { powerRx = null; trace("POWER watch unavailable: " + e); }
     }
 
     void connect() {
@@ -613,6 +642,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
 
     @Override
     protected void onDestroy() {
+        if (powerRx != null) { try { unregisterReceiver(powerRx); } catch (RuntimeException ignored) { } powerRx = null; }
         closeGatt();
         super.onDestroy();
     }

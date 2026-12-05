@@ -27,7 +27,7 @@ javac -nowarn -encoding UTF-8 -cp "$OUT/classes:$ANDROID_JAR" -d "$OUT/test" tes
 java -Dfile.encoding=UTF-8 -cp "$OUT/test:$OUT/classes:$ANDROID_JAR" org.tacholab.app.BleLogicTest | tail -1 | grep -q "all passed" || { echo "JVM test failed"; exit 1; }
 
 echo "== 3c. protocol tests (KWP frames, whitelist, state machine; optional replay of a real capture)"
-javac -nowarn -encoding UTF-8 -d "$OUT/ptest" src/org/tacholab/app/Kwp.java src/org/tacholab/app/CardDownload.java src/org/tacholab/app/Ddd.java src/org/tacholab/app/FlowControl.java tests/ProtocolTest.java tests/FlowControlTest.java
+javac -nowarn -encoding UTF-8 -d "$OUT/ptest" src/org/tacholab/app/Kwp.java src/org/tacholab/app/CardDownload.java src/org/tacholab/app/Ddd.java src/org/tacholab/app/FlowControl.java src/org/tacholab/app/PowerTrace.java tests/ProtocolTest.java tests/FlowControlTest.java
 java -Dfile.encoding=UTF-8 -cp "$OUT/ptest" org.tacholab.app.ProtocolTest ${REPLAY_FIXTURE:-} ${REPLAY_DDD:-} | tail -1 | grep -q "all passed" || { echo "protocol tests failed"; exit 1; }
 java -Dfile.encoding=UTF-8 -cp "$OUT/ptest" org.tacholab.app.FlowControlTest | tail -1 | grep -q "all passed" || { echo "flow control tests failed"; exit 1; }
 

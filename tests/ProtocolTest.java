@@ -149,6 +149,7 @@ public class ProtocolTest {
         ck("file cut mid-block is rejected", Ddd.validate(cutByte) != null, true);
 
         leakySuite();
+        powerSuite();
         if (a.length >= 2) replay(a[0], a[1]);
         System.out.println(fail == 0 ? "RESULT: all passed (" + pass + ")" : "RESULT: " + fail + " failed");
         if (fail != 0) System.exit(1);
@@ -240,6 +241,21 @@ public class ProtocolTest {
             }
             return cd.blocks();
         }
+    }
+
+    /** Phone power markers for the trace (engine start drops the charger). */
+    static void powerSuite() {
+        System.out.println("== power trace markers ==");
+        PowerTrace pt = new PowerTrace();
+        ck("first battery line", pt.battery(1, 2, 87, 4123), "POWER battery plugged=AC status=charging level=87% volt=4123mV");
+        ck("same state, other voltage: no line", pt.battery(1, 2, 87, 4090), null);
+        ck("charger dropped -> line", pt.battery(0, 3, 87, 4011), "POWER battery plugged=NONE status=discharging level=87% volt=4011mV");
+        ck("level change -> line", pt.battery(0, 3, 86, 4005), "POWER battery plugged=NONE status=discharging level=86% volt=4005mV");
+        ck("USB+AC names", PowerTrace.pluggedName(3), "AC+USB");
+        ck("wireless name", PowerTrace.pluggedName(4), "WIRELESS");
+        ck("edge connected", PowerTrace.edge(true), "POWER connected");
+        ck("edge disconnected", PowerTrace.edge(false), "POWER disconnected");
+        ck("unknown status", PowerTrace.statusName(1), "unknown");
     }
 
     static void leakySuite() throws Exception {
