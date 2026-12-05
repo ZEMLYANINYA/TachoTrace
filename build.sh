@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 ANDROID_JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 KEYSTORE=${KEYSTORE:-$HOME/.tacholab/review.jks}
-OUT=build; APK=TachoLab-0.3.2-review.apk
+OUT=build; APK=TachoLab-0.4.0-review.apk
 rm -rf "$OUT"; mkdir -p "$OUT/classes" "$OUT/apk/assets"
 
 echo "== 1. tests"
@@ -24,6 +24,10 @@ dalvik-exchange --dex --min-sdk-version=26 --output="$OUT/apk/classes.dex" "$OUT
 echo "== 3b. JVM test: GATT whitelist + log masking"
 javac -nowarn -encoding UTF-8 -cp "$OUT/classes:$ANDROID_JAR" -d "$OUT/test" tests/BleLogicTest.java
 java -Dfile.encoding=UTF-8 -cp "$OUT/test:$OUT/classes:$ANDROID_JAR" org.tacholab.app.BleLogicTest | tail -1 | grep -q "all passed" || { echo "JVM test failed"; exit 1; }
+
+echo "== 3c. protocol tests (KWP frames, whitelist, state machine; optional replay of a real capture)"
+javac -nowarn -encoding UTF-8 -d "$OUT/ptest" src/org/tacholab/app/Kwp.java src/org/tacholab/app/CardDownload.java src/org/tacholab/app/Ddd.java tests/ProtocolTest.java
+java -Dfile.encoding=UTF-8 -cp "$OUT/ptest" org.tacholab.app.ProtocolTest ${REPLAY_FIXTURE:-} ${REPLAY_DDD:-} | tail -1 | grep -q "all passed" || { echo "protocol tests failed"; exit 1; }
 
 echo "== 4. package"
 aapt package -f -M AndroidManifest.xml -I "$ANDROID_JAR" -A "$OUT/apk/assets" -F "$OUT/unsigned.apk"

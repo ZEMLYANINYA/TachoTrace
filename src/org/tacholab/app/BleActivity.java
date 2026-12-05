@@ -136,7 +136,22 @@ public class BleActivity extends ListActivity {
         if (pos == 2) { show(); return; }
         int i = pos - 3;
         if (devices == null || i < 0 || i >= devices.length) return;
-        probe((BluetoothDevice) devices[i]);
+        final BluetoothDevice d = (BluetoothDevice) devices[i];
+        final boolean se5000 = safeName(d).startsWith("SE5000");
+        String[] items = se5000
+                ? new String[]{"Проба (только чтение)", "Скачать карту водителя (SE5000)"}
+                : new String[]{"Проба (только чтение)", "Скачать карту — пока только Stoneridge SE5000"};
+        new AlertDialog.Builder(this)
+                .setTitle(safeName(d))
+                .setItems(items, new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface dialog, int which) {
+                        if (which == 0) probe(d);
+                        else if (se5000) startActivity(new Intent(BleActivity.this, DownloadActivity.class)
+                                .putExtra(DownloadActivity.EXTRA_ADDRESS, d.getAddress()));
+                        else Toast.makeText(BleActivity.this, "Для VDO и других ВУ протокол ещё не исследован", Toast.LENGTH_LONG).show();
+                    }
+                })
+                .show();
     }
 
     void probe(BluetoothDevice d) {
@@ -146,7 +161,7 @@ public class BleActivity extends ListActivity {
         readQueue.clear();
         address = d.getAddress();
         addSecret(safeName(d));
-        add("TachoLab 0.3.2 BLE probe, только чтение");
+        add("TachoLab 0.4.0 BLE probe, только чтение");
         add("Время: " + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT).format(new Date()));
         add("Android API " + Build.VERSION.SDK_INT + ", " + Build.MANUFACTURER + " " + Build.MODEL);
         add("Устройство: " + safeName(d) + " / " + d.getAddress());
@@ -180,7 +195,10 @@ public class BleActivity extends ListActivity {
         if (s == null || s.trim().length() < 4) return;
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\d{6,}").matcher(s);
         boolean found = false;
-        while (m.find()) { secrets.add(m.group()); found = true; }
+        while (m.find()) {
+            found = true;
+            if (!m.group().matches("0+")) secrets.add(m.group()); // all-zero runs are placeholders, not IDs
+        }
         if (!found) secrets.add(s.trim());
     }
 

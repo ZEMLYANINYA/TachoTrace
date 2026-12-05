@@ -45,6 +45,14 @@ const check = (n, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? '
   $('dfrom').value = '2026-11-20'; $('dto').value = '2026-11-21'; $('dcalc').click();
   check('DDD period summary renders', /Сутоксданными2/.test($('dout').textContent.replace(/\s/g, '')), $('dout').textContent.slice(0, 200));
 
+  // native bridge: a card downloaded over Bluetooth arrives as base64
+  const r3 = mk(d0 + 3 * DAY, [[0, 0], [300, 3], [600, 0]]);
+  const data3 = new Uint8Array(4 + r3.length); data3.set(r3, 4);
+  const f3 = new Uint8Array(5 + data3.length); f3.set([0x05, 0x04, 0x02, data3.length >> 8, data3.length & 255]); f3.set(data3, 5);
+  await w.tacholabImport('card_20261203_2150.ddd', Buffer.from(f3).toString('base64'));
+  check('Bluetooth bridge imports base64 card', /Готово: 1 суток/.test($('importstatus').textContent), $('importstatus').textContent);
+  await w.tacholabImport('x', '@@not base64@@');
+  check('bridge rejects garbage without crashing', /Ошибка/.test($('importstatus').textContent), $('importstatus').textContent);
   check('no runtime errors at the end', errors.length === 0, JSON.stringify(errors));
   console.log(`\nRESULT: ${pass} passed, ${fail} failed`);
 })();

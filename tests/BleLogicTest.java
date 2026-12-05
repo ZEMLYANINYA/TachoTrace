@@ -20,6 +20,9 @@ public class BleLogicTest {
     String m=b.masked(log);
     ck("MAC masked", m.contains("00:11:22:XX:XX:XX") && !m.contains("33:44:55"), true);
     ck("serial digits masked, model kept", m.contains("SE5000-<скрыто>"), true);
+    b.addSecret("SE5000-0000000000");
+    String zero="00000000-0000-0000-0000-000000000000";
+    ck("all-zero runs are not masked (UUID placeholder intact)", b.masked(zero), zero);
     System.out.println(m); System.out.println(f==0?"RESULT: all passed":"RESULT: "+f+" failed");
   }
 }

@@ -16,12 +16,14 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
     static final int PICK = 100;
     ValueCallback<Uri[]> pending;
+    WebView web;
+    boolean pageReady;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
-        WebView web = new WebView(this);
+        web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -67,6 +69,34 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        importPending();
+    }
+
+    /**
+     * Hands a card downloaded over Bluetooth to the page. Only a sanitized file name and base64
+     * (alphabet [A-Za-z0-9+/=]) are put into the script, so nothing can break out of the string literal.
+     */
+    void importPending() {
+        if (!pageReady || web == null) return;
+        android.content.SharedPreferences p = getSharedPreferences(DownloadActivity.PREFS, MODE_PRIVATE);
+        String path = p.getString(DownloadActivity.PENDING_IMPORT, null);
+        if (path == null) return;
+        p.edit().remove(DownloadActivity.PENDING_IMPORT).apply();
+        java.io.File f = new java.io.File(path);
+        if (!f.isFile() || f.length() == 0 || f.length() > 1048576) return;
+        byte[] b = new byte[(int) f.length()];
+        try {
+            java.io.DataInputStream in = new java.io.DataInputStream(new java.io.FileInputStream(f));
+            try { in.readFully(b); } finally { in.close(); }
+        } catch (java.io.IOException e) { return; }
+        String name = f.getName().replaceAll("[^A-Za-z0-9_.-]", "_");
+        String b64 = android.util.Base64.encodeToString(b, android.util.Base64.NO_WRAP);
+        web.evaluateJavascript("window.tacholabImport&&window.tacholabImport('" + name + "','" + b64 + "')", null);
+    }
+
+    @Override
     protected void onDestroy() {
         cancelPending();
         super.onDestroy();
@@ -94,5 +124,11 @@ class NavClient extends WebViewClient {
             activity.startActivity(new Intent(activity, BleActivity.class));
         }
         return true;
+    }
+
+    @Override
+    public void onPageFinished(WebView view, String url) {
+        activity.pageReady = true;
+        activity.importPending();
     }
 }

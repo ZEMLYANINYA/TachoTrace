@@ -1,0 +1,138 @@
+package org.tacholab.app;
+
+import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+/** Synthetic protocol tests (no personal data). Optional replay of a real capture: arg = fixture path, arg2 = expected DDD. */
+public class ProtocolTest {
+    static int fail = 0, pass = 0;
+    static void ck(String n, Object got, Object want) {
+        boolean ok = Objects.equals(got, want);
+        if (ok) pass++; else fail++;
+        System.out.println((ok ? "PASS " : "FAIL ") + n + (ok ? "" : "  got=" + got + " want=" + want));
+    }
+    static void throwsIAE(String n, Runnable r) {
+        try { r.run(); fail++; System.out.println("FAIL " + n + " (no exception)"); }
+        catch (IllegalArgumentException e) { pass++; System.out.println("PASS " + n); }
+    }
+    static String h(byte[] b) { return Kwp.hex(b).toLowerCase().replace(" ", ""); }
+    static byte[] unhex(String s) {
+        byte[] b = new byte[s.length() / 2];
+        for (int i = 0; i < b.length; i++) b[i] = (byte) Integer.parseInt(s.substring(2 * i, 2 * i + 2), 16);
+        return b;
+    }
+
+    /** VU-side frame for synthetic tests. */
+    static byte[] vu(int... data) {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        o.write(0x80); o.write(0xF0); o.write(0xEE); o.write(data.length);
+        for (int x : data) o.write(x);
+        byte[] f = o.toByteArray(); byte[] r = new byte[f.length + 1];
+        System.arraycopy(f, 0, r, 0, f.length); r[f.length] = (byte) Kwp.checksum(f, f.length);
+        return r;
+    }
+
+    static class FakeLink implements CardDownload.Link {
+        final List<byte[]> sent = new ArrayList<byte[]>();
+        final List<Integer> credits = new ArrayList<Integer>();
+        byte[] result; String error; boolean stop;
+        public void send(byte[] s) { sent.add(s); }
+        public void credit(int n) { credits.add(n); }
+        public void progress(String s) { }
+        public void finished(byte[] d) { result = d; }
+        public void failed(String r, boolean st) { error = r; stop = st; }
+    }
+
+    public static void main(String[] a) throws Exception {
+        System.out.println("== frames match Appendix 7 / reference capture ==");
+        ck("StopComm", h(Kwp.stopCommunication()), "80eef00182e1");
+        ck("StartComm", h(Kwp.startCommunication()), "81eef081e0");
+        ck("DiagSession", h(Kwp.startDiagnosticSession()), "80eef0021081f1");
+        ck("TransferData card slot 1", h(Kwp.transferCard(1)), "80eef0033606019e");
+        ck("Ack block 2", h(Kwp.ackSubMessage(2)), "80eef00483760002" + "5d");
+        ck("TransferExit", h(Kwp.transferExit()), "80eef0013796");
+        ck("segment header", h(Kwp.segment(Kwp.stopCommunication())).substring(0, 4), "0101");
+
+        System.out.println("== whitelist: nothing that could change the VU ==");
+        throwsIAE("SecurityAccess 0x27 rejected", () -> Kwp.frame(0x27, 0x01));
+        throwsIAE("WriteDataByIdentifier 0x2E rejected", () -> Kwp.frame(0x2E, 0xF9, 0x00, 0x01));
+        throwsIAE("RoutineControl 0x31 rejected", () -> Kwp.frame(0x31, 0x01));
+        throwsIAE("TransferData VU overview TREP 01 rejected", () -> Kwp.frame(0x36, 0x01));
+        throwsIAE("DiagnosticSession other than 0x81 rejected", () -> Kwp.frame(0x10, 0x85));
+        throwsIAE("empty frame rejected", () -> Kwp.frame());
+
+        System.out.println("== parser / reassembler ==");
+        byte[] good = vu(0x50, 0x81);
+        try { ck("parse positive", h(Kwp.parse(good)), "5081"); } catch (Exception e) { ck("parse positive", e.getMessage(), "ok"); }
+        byte[] bad = good.clone(); bad[bad.length - 1] ^= 1;
+        try { Kwp.parse(bad); ck("bad checksum rejected", false, true); } catch (Kwp.ProtocolException e) { ck("bad checksum rejected", true, true); }
+        Kwp.Reassembler r = new Kwp.Reassembler();
+        try { r.feed(unhex("0002aabb")); ck("continuation without start rejected", false, true); } catch (Kwp.ProtocolException e) { ck("continuation without start rejected", true, true); }
+
+        System.out.println("== state machine (synthetic VU) ==");
+        FakeLink L = new FakeLink(); CardDownload cd = new CardDownload(L, 1); cd.start();
+        ck("initial credit 110", L.credits.get(0), 110);
+        cd.onFrame(vu(0x7F, 0x82, 0x10));                  // nothing to stop: tolerated
+        cd.onFrame(vu(0xC1, 0xEA, 0x8F)); cd.onFrame(vu(0x50, 0x81)); cd.onFrame(vu(0x75, 0x00, 0xFF));
+        cd.onFrame(vu(0x7F, 0x36, 0x78)); cd.onFrame(vu(0x7F, 0x36, 0x78));
+        ck("pending responses tolerated", cd.state(), CardDownload.State.TRANSFER);
+        int[] blk = new int[255]; blk[0] = 0x76; blk[1] = 0x06; blk[3] = 1;
+        cd.onFrame(vu(blk));
+        ck("ack for block 2 sent", h(L.sent.get(L.sent.size() - 1)), "0101" + h(Kwp.ackSubMessage(2)));
+        // last block carries a minimal valid TLV tail is not needed here: exact-multiple edge -> VU rejects ack
+        cd.onFrame(vu(0x7F, 0x83, 0x31));
+        ck("negative on ack after data = end of transfer", cd.state(), CardDownload.State.EXIT);
+        cd.onFrame(vu(0x77)); cd.onFrame(vu(0xC2));
+        ck("synthetic garbage data fails validation, not crash", L.error != null && L.error.startsWith("файл повреждён"), true);
+
+        FakeLink L2 = new FakeLink(); CardDownload c2 = new CardDownload(L2, 1); c2.start();
+        c2.onFrame(vu(0xC2)); c2.onFrame(vu(0xC1, 0xEA, 0x8F)); c2.onFrame(vu(0x50, 0x81)); c2.onFrame(vu(0x75, 0, 0xFF));
+        c2.onFrame(vu(0x7F, 0x36, 0x22));
+        ck("conditions-not-correct aborts with stop", c2.state() + "/" + L2.stop, "FAILED/true");
+        FakeLink L3 = new FakeLink(); CardDownload c3 = new CardDownload(L3, 1); c3.start();
+        c3.onFrame(vu(0xC2)); c3.onFrame(vu(0xC1, 0xEA, 0x8F)); c3.onFrame(vu(0x50, 0x81)); c3.onFrame(vu(0x75, 0, 0xFF));
+        int[] b5 = new int[255]; b5[0] = 0x76; b5[1] = 0x06; b5[3] = 5; c3.onFrame(vu(b5));
+        ck("out-of-order block aborts", c3.state(), CardDownload.State.FAILED);
+
+        if (a.length >= 2) replay(a[0], a[1]);
+        System.out.println(fail == 0 ? "RESULT: all passed (" + pass + ")" : "RESULT: " + fail + " failed");
+        if (fail != 0) System.exit(1);
+    }
+
+    /** Replays VU indications from a real capture; our requests must equal the phone's, byte for byte. */
+    static void replay(String fixture, String expectedDdd) throws Exception {
+        System.out.println("== replay of real capture ==");
+        List<String> lines = java.nio.file.Files.readAllLines(java.nio.file.Paths.get(fixture));
+        List<String> ph = new ArrayList<String>(), seq = new ArrayList<String>();
+        for (String l : lines) { if (l.startsWith("PH ")) ph.add(l.substring(3)); if (!l.isEmpty()) seq.add(l); }
+        FakeLink L = new FakeLink(); final CardDownload cd = new CardDownload(L, 1);
+        Kwp.Reassembler re = new Kwp.Reassembler();
+        int budget = 0, minBudget = Integer.MAX_VALUE, phIdx = 0, mismatches = 0, credSeen = 0;
+        cd.start();
+        for (String l : seq) {
+            String kind = l.substring(0, 2), hex = l.substring(3);
+            // drain our credits into the budget
+            while (credSeen < L.credits.size()) budget += L.credits.get(credSeen++);
+            if (kind.equals("PH")) {
+                String ours = phIdx < L.sent.size() ? h(L.sent.get(phIdx)) : "<none>";
+                if (!ours.equals(hex)) { if (mismatches++ < 5) System.out.println("  mismatch #" + phIdx + " ours=" + ours + " ref=" + hex); }
+                phIdx++;
+            } else if (kind.equals("VU")) {
+                budget--; minBudget = Math.min(minBudget, budget);
+                cd.onIndication();
+                byte[] f = re.feed(unhex(hex));
+                if (f != null) cd.onFrame(f);
+            }
+        }
+        ck("all " + ph.size() + " requests identical to reference", mismatches, 0);
+        ck("no extra requests", L.sent.size(), ph.size());
+        ck("credit budget never exhausted", minBudget >= 0, true);
+        ck("download finished", cd.state(), CardDownload.State.DONE);
+        byte[] exp = java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(expectedDdd));
+        ck("DDD identical to file rebuilt from capture", L.result != null && java.util.Arrays.equals(L.result, exp), true);
+        ck("blocks", cd.blocks(), 489);
+        System.out.println("  min credit budget " + minBudget + ", credit writes " + L.credits);
+    }
+}
