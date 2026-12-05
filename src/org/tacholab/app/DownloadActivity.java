@@ -45,7 +45,9 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
     static final int REQ_SAVE = 41;
     static final long SETUP_TIMEOUT = 25000, CARD_READ_TIMEOUT = 90000, STEP_TIMEOUT = 20000;
     /** Reference app paces one block per ~270 ms; a faster phone made the SE5000 stall mid-transfer. */
-    static final long ACK_PERIOD_MS = 265, ACK_MIN_DELAY_MS = 15, STALL_RETRY_MS = 6000;
+    static final long ACK_PERIOD_MS = 265, ACK_MIN_DELAY_MS = 40, STALL_RETRY_MS = 3000,
+            SETTLE_AFTER_CONNECT_MS = 8000, WRITE_RESPONSE_TIMEOUT_MS = 8000;
+    long connectedAt, writeIssuedAt;
     long lastAckAt;
 
     final Handler ui = new Handler(Looper.getMainLooper());
@@ -71,6 +73,12 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
             long limit = cd == null ? SETUP_TIMEOUT
                     : (cd.state() == CardDownload.State.TRANSFER && cd.blocks() == 0 ? CARD_READ_TIMEOUT : STEP_TIMEOUT);
             long silence = SystemClock.elapsedRealtime() - lastActivity;
+            if (opBusy && writeIssuedAt > 0 && SystemClock.elapsedRealtime() - writeIssuedAt > WRITE_RESPONSE_TIMEOUT_MS) {
+                // Field test: the VU's Bluetooth stack can hang completely (no ATT response, link drops 0x22 later).
+                String why = "связь с ВУ потеряна: нет ответа на запись " + (WRITE_RESPONSE_TIMEOUT_MS / 1000) + " с";
+                if (cd != null) cd.transportError(why); else failed(why, false);
+                return;
+            }
             if (cd != null && cd.state() == CardDownload.State.TRANSFER && cd.blocks() > 0
                     && silence > STALL_RETRY_MS && cd.retryStall()) {
                 touch();
@@ -101,7 +109,8 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
         device = a.getRemoteDevice(addr);
         setStatus("Перед стартом:\n• твоя карта в слоте 1\n• машина стоит, зажигание включено\n• тахограф сопряжён с телефоном\n\n"
                 + "Будут отправлены только команды выкачки карты по Annex 1C Appendix 7 (старт сессии, запрос карты, подтверждения, завершение). "
-                + "PIN, настройки и данные тахографа не изменяются. Займёт около 2–3 минут.");
+                + "PIN, настройки и данные тахографа не изменяются. Займёт около 2–3 минут.\n\n"
+                + "Совет: на время выкачки отключи другие Bluetooth-устройства (часы, наушники) и не уходи с этого экрана.");
     }
 
     void buildUi() {
@@ -153,7 +162,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
     void startDownload() {
         if (device == null) return;
         closeGatt();
-        cd = null; result = null; saved = null; re = new Kwp.Reassembler(); lastAckAt = 0;
+        cd = null; result = null; saved = null; re = new Kwp.Reassembler(); lastAckAt = 0; writeIssuedAt = 0;
         startBtn.setEnabled(false); cancelBtn.setEnabled(true); openBtn.setEnabled(false); saveBtn.setEnabled(false);
         setStatus("Подключение к ВУ…");
         add("Подключение по LE…");
@@ -175,6 +184,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
                 if (g != gatt) { safeClose(g); return; }
                 touch();
                 if (st == 0 && state == BluetoothGatt.STATE_CONNECTED) {
+                    connectedAt = SystemClock.elapsedRealtime();
                     add("Подключено. Запрос MTU…");
                     boolean ok;
                     try { ok = g.requestMtu(517); } catch (SecurityException e) { ok = false; }
@@ -220,7 +230,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
                     ok = ok && g.writeDescriptor(cccd);
                 } catch (SecurityException e) { ok = false; }
                 if (!ok) failed("не удалось включить indications", false);
-                else opBusy = true; // completes in onDescriptorWrite
+                else { opBusy = true; writeIssuedAt = SystemClock.elapsedRealtime(); } // completes in onDescriptorWrite
             }});
         }
 
@@ -230,9 +240,18 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
                 touch();
                 opBusy = false;
                 if (st != 0) { failed("CCCD: " + BleActivity.statusHint(st), false); return; }
-                add("Indications включены. Старт сессии Appendix 7.");
-                cd = new CardDownload(DownloadActivity.this, 1);
-                cd.start();
+                // The SE5000 renegotiates connection parameters ~6 s after connect; an ack sent during that
+                // was lost in the field test. The reference app starts the download after ~8 s.
+                long wait = Math.max(0, connectedAt + SETTLE_AFTER_CONNECT_MS - SystemClock.elapsedRealtime());
+                add("Indications включены. Ожидание стабилизации соединения " + ((wait + 999) / 1000) + " с…");
+                setStatus("Ожидание стабилизации соединения…");
+                ui.postDelayed(new Runnable() { @Override public void run() {
+                    if (g != gatt || cd != null) return;
+                    touch();
+                    add("Старт сессии Appendix 7.");
+                    cd = new CardDownload(DownloadActivity.this, 1);
+                    cd.start();
+                }}, wait);
             }});
         }
 
@@ -281,6 +300,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
         Runnable r = ops.poll();
         if (r == null) return;
         opBusy = true;
+        writeIssuedAt = SystemClock.elapsedRealtime();
         r.run();
     }
 

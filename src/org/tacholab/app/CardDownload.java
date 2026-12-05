@@ -25,7 +25,7 @@ final class CardDownload {
     static final int INITIAL_CREDIT = 0x6E;   // 110, as in the reference session
     static final int CREDIT_TOPUP_AT = 101;  // reference: tops up with exactly what was consumed, ~every 101-102
     static final int MAX_BLOCKS = 4096;      // ~1 MiB guard
-    static final int MAX_RETRIES = 3;        // re-sent acks per download after a stall
+    static final int MAX_RETRIES = 10;       // re-sent acks per download after a stall (field test: VU drops ~1 ack per 120 blocks)
 
     private final Link link;
     private final int slot;
