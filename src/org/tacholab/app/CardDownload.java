@@ -23,15 +23,18 @@ final class CardDownload {
     enum State { IDLE, STOP0, START, DIAG, UPLOAD, TRANSFER, EXIT, STOP, DONE, FAILED }
 
     static final int INITIAL_CREDIT = 0x6E;   // 110, as in the reference session
-    static final int CREDIT_TOPUP_AT = 100;  // top up after this many indications were consumed
+    static final int CREDIT_TOPUP_AT = 101;  // reference: tops up with exactly what was consumed, ~every 101-102
     static final int MAX_BLOCKS = 4096;      // ~1 MiB guard
+    static final int MAX_RETRIES = 3;        // re-sent acks per download after a stall
 
     private final Link link;
     private final int slot;
     private State state = State.IDLE;
     private int expected = 1, consumed = 0, pendingCount = 0;
     private final ByteArrayOutputStream data = new ByteArrayOutputStream();
-    private boolean endedByNegative;
+    private boolean endedByNegative, retrying;
+    private int retries, retriedBlock = -1, duplicates;
+    private byte[] lastAck;
 
     CardDownload(Link link, int slot) {
         if (slot != 1 && slot != 2) throw new IllegalArgumentException("slot");
@@ -113,12 +116,20 @@ final class CardDownload {
             fail("TransferData: неожиданный ответ " + Kwp.hex(head(d)), true); return;
         }
         int ctr = ((d[2] & 0xFF) << 8) | (d[3] & 0xFF);
+        if (ctr == expected - 1 && retrying && lastAck != null && duplicates < 2) {
+            duplicates++;                               // VU repeated the previous block after our retry: skip it
+            link.progress("ВУ повторил блок " + ctr + ", пропускаю");
+            link.send(lastAck);
+            return;
+        }
         if (ctr != expected) { fail("блок " + ctr + " вместо " + expected, true); return; }
         data.write(d, 4, d.length - 4);
         expected++;
+        retrying = false;
         if (expected > MAX_BLOCKS) { fail("слишком много блоков", true); return; }
         if (d.length == 255) {                          // full block: more data follows
-            link.send(Kwp.segment(Kwp.ackSubMessage(expected)));
+            lastAck = Kwp.segment(Kwp.ackSubMessage(expected));
+            link.send(lastAck);
             if (blocks() % 10 == 0) link.progress("Блок " + blocks() + ", " + (data.size() / 1024) + " КБ…");
         } else {
             endTransfer();
@@ -144,6 +155,10 @@ final class CardDownload {
             return;
         }
         if (state == State.STOP) { finish(); return; }
+        if (retrying) {                                 // the VU refused a repeated ack: do not guess, stop cleanly
+            fail(String.format("ВУ отклонил повтор подтверждения: код 0x%02X (%s)", code, nrc(code)), true);
+            return;
+        }
         // Edge case not seen in the capture: data length was an exact multiple of a full block
         // and the VU rejects the ack for a non-existing next block. Treat as end of data.
         if (state == State.TRANSFER && blocks() > 0 && (req == Kwp.SID_ACK_SUB || req == Kwp.SID_TRANSFER) && !endedByNegative) {
@@ -164,12 +179,32 @@ final class CardDownload {
 
     void timeout() {
         if (state == State.DONE || state == State.FAILED) return;
-        fail("таймаут в состоянии " + state, true);
+        fail("таймаут в состоянии " + state + (blocks() > 0 ? " после блока " + blocks() : ""), true);
     }
+
+    /**
+     * Called by the transport after a few seconds of silence during the data phase.
+     * Re-sends the last acknowledgement once per block (max MAX_RETRIES per download).
+     * @return true if a retry was sent, false if the caller should give up
+     */
+    boolean retryStall() {
+        if (state != State.TRANSFER || lastAck == null || retries >= MAX_RETRIES || retriedBlock == blocks()) return false;
+        retries++; retriedBlock = blocks(); retrying = true;
+        link.progress("ВУ молчит после блока " + blocks() + ": повтор подтверждения (" + retries + "/" + MAX_RETRIES + ")");
+        link.send(lastAck);
+        return true;
+    }
+
+    boolean ended() { return state == State.DONE || state == State.FAILED; }
+    int retries() { return retries; }
 
     void cancel() { fail("отменено", state != State.IDLE); }
 
+    /** Transport-level failure (segments, GATT): routed here so it is reported once. */
+    void transportError(String why) { fail(why, true); }
+
     private void fail(String why, boolean sendStop) {
+        if (state == State.FAILED || state == State.DONE) return;   // report once, stop once
         state = State.FAILED;
         link.failed(why, sendStop);
     }

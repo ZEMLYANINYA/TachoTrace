@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 ANDROID_JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 KEYSTORE=${KEYSTORE:-$HOME/.tacholab/review.jks}
-OUT=build; APK=TachoLab-0.4.0-review.apk
+OUT=build; APK=TachoLab-0.4.1-review.apk
 rm -rf "$OUT"; mkdir -p "$OUT/classes" "$OUT/apk/assets"
 
 echo "== 1. tests"

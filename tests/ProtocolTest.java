@@ -96,6 +96,23 @@ public class ProtocolTest {
         int[] b5 = new int[255]; b5[0] = 0x76; b5[1] = 0x06; b5[3] = 5; c3.onFrame(vu(b5));
         ck("out-of-order block aborts", c3.state(), CardDownload.State.FAILED);
 
+        System.out.println("== 0.4.1: stall recovery, single failure report ==");
+        FakeLink L4 = new FakeLink(); CardDownload c4 = new CardDownload(L4, 1); c4.start();
+        c4.onFrame(vu(0xC2)); c4.onFrame(vu(0xC1, 0xEA, 0x8F)); c4.onFrame(vu(0x50, 0x81)); c4.onFrame(vu(0x75, 0, 0xFF));
+        int[] b1 = new int[255]; b1[0] = 0x76; b1[1] = 0x06; b1[3] = 1; c4.onFrame(vu(b1));
+        int sentBefore = L4.sent.size();
+        ck("retryStall re-sends the last ack", c4.retryStall() && h(L4.sent.get(sentBefore)).equals(h(L4.sent.get(sentBefore - 1))), true);
+        ck("only one retry per block", c4.retryStall(), false);
+        c4.onFrame(vu(b1));                                // VU repeats block 1
+        ck("duplicate block after retry is skipped, ack re-sent", c4.state() + "/" + c4.blocks() + "/" + (L4.sent.size() - sentBefore), "TRANSFER/1/2");
+        int[] b2 = new int[255]; b2[0] = 0x76; b2[1] = 0x06; b2[3] = 2; c4.onFrame(vu(b2));
+        ck("transfer continues after recovery", c4.blocks(), 2);
+        ck("retry allowed again on a new block", c4.retryStall(), true);
+        c4.onFrame(vu(0x7F, 0x83, 0x22));
+        ck("negative answer to a retry fails cleanly (not treated as end)", c4.state() + "/" + L4.stop, "FAILED/true");
+        String firstErr = L4.error; c4.timeout(); c4.transportError("x"); c4.cancel();
+        ck("failure reported only once", L4.error, firstErr);
+
         if (a.length >= 2) replay(a[0], a[1]);
         System.out.println(fail == 0 ? "RESULT: all passed (" + pass + ")" : "RESULT: " + fail + " failed");
         if (fail != 0) System.exit(1);
@@ -133,6 +150,12 @@ public class ProtocolTest {
         byte[] exp = java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(expectedDdd));
         ck("DDD identical to file rebuilt from capture", L.result != null && java.util.Arrays.equals(L.result, exp), true);
         ck("blocks", cd.blocks(), 489);
-        System.out.println("  min credit budget " + minBudget + ", credit writes " + L.credits);
+        List<Integer> refCredits = new ArrayList<Integer>();
+        for (String l : seq) if (l.startsWith("CR ")) refCredits.add(Integer.parseInt(l.substring(3, 5), 16));
+        boolean close = L.credits.size() - 1 >= refCredits.size() - 1;
+        for (int i = 0; i < refCredits.size() && i + 1 < L.credits.size(); i++)
+            close &= Math.abs(L.credits.get(i + 1) - refCredits.get(i)) <= 1;
+        ck("credit top-ups match reference (±1)", close, true);
+        System.out.println("  min credit budget " + minBudget + ", ours " + L.credits + ", reference top-ups " + refCredits);
     }
 }

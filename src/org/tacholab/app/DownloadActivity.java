@@ -44,6 +44,9 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
     static final UUID CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
     static final int REQ_SAVE = 41;
     static final long SETUP_TIMEOUT = 25000, CARD_READ_TIMEOUT = 90000, STEP_TIMEOUT = 20000;
+    /** Reference app paces one block per ~270 ms; a faster phone made the SE5000 stall mid-transfer. */
+    static final long ACK_PERIOD_MS = 265, ACK_MIN_DELAY_MS = 15, STALL_RETRY_MS = 6000;
+    long lastAckAt;
 
     final Handler ui = new Handler(Looper.getMainLooper());
     final ArrayDeque<Runnable> ops = new ArrayDeque<Runnable>();
@@ -67,7 +70,14 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
             if (gatt == null) return;
             long limit = cd == null ? SETUP_TIMEOUT
                     : (cd.state() == CardDownload.State.TRANSFER && cd.blocks() == 0 ? CARD_READ_TIMEOUT : STEP_TIMEOUT);
-            if (SystemClock.elapsedRealtime() - lastActivity > limit) {
+            long silence = SystemClock.elapsedRealtime() - lastActivity;
+            if (cd != null && cd.state() == CardDownload.State.TRANSFER && cd.blocks() > 0
+                    && silence > STALL_RETRY_MS && cd.retryStall()) {
+                touch();
+                ui.postDelayed(this, 1000);
+                return;
+            }
+            if (silence > limit) {
                 if (cd != null) cd.timeout(); else failed("таймаут подключения", false);
                 return;
             }
@@ -143,7 +153,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
     void startDownload() {
         if (device == null) return;
         closeGatt();
-        cd = null; result = null; saved = null; re = new Kwp.Reassembler();
+        cd = null; result = null; saved = null; re = new Kwp.Reassembler(); lastAckAt = 0;
         startBtn.setEnabled(false); cancelBtn.setEnabled(true); openBtn.setEnabled(false); saveBtn.setEnabled(false);
         setStatus("Подключение к ВУ…");
         add("Подключение по LE…");
@@ -203,6 +213,8 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
                 add("Сервис выкачки найден, включаю indications…");
                 boolean ok;
                 try {
+                    // Same link pace as the reference session (30 ms interval instead of ~17.5 ms).
+                    if (g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_BALANCED)) add("Режим соединения: balanced");
                     ok = g.setCharacteristicNotification(dataChar, true);
                     cccd.setValue(BluetoothGattDescriptor.ENABLE_INDICATION_VALUE);
                     ok = ok && g.writeDescriptor(cccd);
@@ -241,14 +253,15 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
             final byte[] raw = c.getValue();
             final byte[] v = raw == null ? null : raw.clone(); // copy on the binder thread
             ui.post(new Runnable() { @Override public void run() {
-                if (g != gatt || cd == null || v == null) return;
+                if (g != gatt || cd == null || v == null || cd.ended()) return; // after an error: ignore leftovers
                 touch();
                 cd.onIndication();
                 try {
                     byte[] frame = re.feed(v);
                     if (frame != null) cd.onFrame(frame);
                 } catch (Kwp.ProtocolException e) {
-                    failed("сегменты: " + e.getMessage(), true);
+                    re.reset();
+                    cd.transportError("сегменты: " + e.getMessage());
                 }
             }});
         }
@@ -290,7 +303,16 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
 
     // ---------------- CardDownload.Link ----------------
 
-    @Override public void send(byte[] segment) { write(dataChar, segment); }
+    @Override public void send(final byte[] segment) {
+        boolean ack = segment.length == 10 && (segment[2] & 0xFF) == 0x80 && (segment[6] & 0xFF) == Kwp.SID_ACK_SUB;
+        if (!ack) { write(dataChar, segment); return; }
+        long now = SystemClock.uptimeMillis();
+        long at = Math.max(now + ACK_MIN_DELAY_MS, lastAckAt + ACK_PERIOD_MS);
+        lastAckAt = at;
+        ui.postAtTime(new Runnable() { @Override public void run() {
+            if (cd != null && !cd.ended() && gatt != null) write(dataChar, segment); // never after Stop/failure
+        }}, at);
+    }
 
     @Override public void credit(int n) { write(creditChar, new byte[]{(byte) n}); }
 
