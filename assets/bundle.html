@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-MWn+5TVcLlE+uMXXa7a7JBJRH16urgzP893XSDO3FDk=' 'sha256-WY6L7IciwM0YzhP+Ho1gLPBByC50L/Z2ITK10/bNoXw=' 'sha256-aezSJ2NFckrOIgHUKonEdxkTN+aRphsrvPkdAegBTck=' 'sha256-H5wiS6is/e4UJFxSkITVstvu5uERmHcnMYEocZdM6qg=' 'sha256-gEouo4iBw2qdLkYKFnRRUzTPXvK1Bgfu3s3fTK6pK84=' 'sha256-NzKNWLcCRA3MBJIUkCdYqREt4jWVTvCxF6SVNALxsCk=' 'sha256-5o+doXuVNFRKYcKh77g3JfMfAg9+E2OAU95mDN8wg1Y=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-Qs08t8sDPFTQnzTIaVRbEIdCPo4ehOv9mlpOb63T+zI=' 'sha256-RGAAKS+b00Xp9OzoL1eRzXg38175A4vK8FvtAv3plUs=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-otlz/SZ5PmS7gKtyVHzn3oo5ZgcFKvy2spRYQLttr8w='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace</title><script>'use strict';
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-MWn+5TVcLlE+uMXXa7a7JBJRH16urgzP893XSDO3FDk=' 'sha256-Ty6jlATCP44/NXI5h2ABqEfLWyU+stsuVuoV3zxbelY=' 'sha256-xxG+qYT14hvK2cAAL+FXBsZSjUsSgRE/M52K+WVpTOA=' 'sha256-fqIc5MfTjvqqe188dcHLVcDlyVODiFygBuurfSraXyM=' 'sha256-gEouo4iBw2qdLkYKFnRRUzTPXvK1Bgfu3s3fTK6pK84=' 'sha256-v7pAZKUKKAE0F2KCEg4jk5QkJY0cwILKgyEi/egjdqo=' 'sha256-5o+doXuVNFRKYcKh77g3JfMfAg9+E2OAU95mDN8wg1Y=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-MsmDM6Kv3PadeuVOldYVGWT9OhXv3hOOQ3wdW37Fq5w=' 'sha256-RGAAKS+b00Xp9OzoL1eRzXg38175A4vK8FvtAv3plUs=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-mOYEo49PDyuf8LO0yOAf93+3yhD82FcZSnoeuEe+6ng='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace</title><script>'use strict';
 /* Runs from <head>, before the first paint (bundled as a hashed inline script, so the CSP stays strict).
    Resolves the theme preference (system | light | dark) into <html data-theme>, so a dark phone never flashes a light page.
    The preference lives in the UI-state key 'tacholab-ui-v1' (separate from the data keys, never mixed with stored cards). */
@@ -328,6 +328,14 @@ details[open] summary::before { content: '▾'; }
 .viol-card > strong { display: block; overflow-wrap: anywhere; }
 .viol-card p { margin: var(--space-2) 0; overflow-wrap: anywhere; font-size: var(--fs-14); }
 .shift.flash { outline: 2px solid var(--accent); outline-offset: 2px; }
+.covstrip { display: flex; flex-wrap: wrap; gap: 3px; margin-top: var(--space-2); }
+.cov { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 26px; min-height: 34px; border: 1px solid var(--line); border-radius: var(--radius-chip); font-size: var(--fs-10); line-height: 1.15; }
+.cov b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.cov i { font-style: normal; font-size: var(--fs-12); }
+.cov.full { border-color: var(--accent); }
+.cov.partial { border-style: dashed; border-color: var(--warn); }
+.cov.none { border-color: var(--warn); color: var(--warn); }
+.cov.before, .cov.after { opacity: .45; }
 </style></head><body>
 <header><div><div class="brand">TACHO<span>TRACE</span></div><small data-i18n="hdr.small1"></small></div><div class="pill">OFFLINE</div></header>
 <main><section id="overview" class="screen"><div class="eyebrow" data-i18n="overview.eyebrow1"></div><h1 data-i18n="overview.title1"></h1><div id="empty" class="panel hero"><h2 data-i18n="overview.h1"></h2><p data-i18n="overview.p1"></p><button data-go="files" class="primary" data-i18n="overview.btn1"></button><button id="demo" class="secondary" data-i18n="overview.btn2"></button></div><div id="cardview" hidden><div class="seg"><button data-view="shifts" data-i18n="overview.btn3"></button><button data-view="days" data-i18n="overview.btn4"></button></div><p id="tzinfo" class="muted"></p><div id="shiftview"><small id="shiftinfo"></small><div id="nowcard" class="panel"></div><div id="issuecard" class="panel"></div><div id="shiftlist"></div><button id="moreshifts" class="secondary" hidden data-i18n="overview.btn5"></button></div><div id="dayview" hidden><div class="daytop"><button id="prev" data-i18n-attrs="aria-label:overview.a1">‹</button><div><div id="daydate" class="daydate"></div><small id="dayinfo"></small><input id="datejump" type="date" data-i18n-attrs="aria-label:overview.a2"></div><button id="next" data-i18n-attrs="aria-label:overview.a3">›</button></div><div id="summary" class="metrics"></div><div class="panel"><h2><span data-i18n="overview.h2"></span> <small data-i18n="overview.small1"></small></h2><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div id="timeline" class="timeline"></div><p id="coverage" class="muted"></p></div><div class="panel"><h2 data-i18n="overview.h3"></h2><div id="events"></div></div></div></div></section>
@@ -731,6 +739,16 @@ I18n.register("ru", {
     "issues.gapsVal": "{n} · {t}",
     "issues.gapsHint": "Пропуск не считается отдыхом. За эти периоды нужен ручной ввод (карта вынималась) или другая выкачка.",
     "issues.gapRow": "{from} → {to}",
+    "cov.title": "Покрытие окна",
+    "cov.val": "{ok} из {n} дн.",
+    "cov.warn": "В окне {n} дн. без полной записи: за них кандидаты могут быть неполными, а «кандидатов нет» ничего не доказывает.",
+    "cov.st.full": "данные полные",
+    "cov.st.partial": "есть пропуски",
+    "cov.st.none": "нет записи",
+    "cov.st.tail": "до момента выкачки",
+    "cov.st.before": "раньше начала записей карты",
+    "cov.st.after": "после выкачки",
+    "cov.cell": "{d}: {s}",
     "issues.conflict": "Файлы расходятся за {n} дн.: взята запись более нового файла. Проверь, какой файл верный.",
     "issues.note": "Проверка по 561/2006 для одиночного водителя, грузовые перевозки. Подписи DDD не проверены. Это кандидаты по данным карты, а не вердикт и не юридическое заключение.",
     "viol.ref": "{row} · ст. {art} Регламента 561/2006",
@@ -1226,6 +1244,16 @@ I18n.register("en", {
     "issues.gapsVal": "{n} · {t}",
     "issues.gapsHint": "A gap is not rest. These periods need a manual entry (the card was removed) or another download.",
     "issues.gapRow": "{from} → {to}",
+    "cov.title": "Window coverage",
+    "cov.val": "{ok} of {n} days",
+    "cov.warn": "{n} day(s) in the window have no complete record: candidates for them may be incomplete, and \"no candidates\" proves nothing.",
+    "cov.st.full": "complete data",
+    "cov.st.partial": "has gaps",
+    "cov.st.none": "no record",
+    "cov.st.tail": "up to the download",
+    "cov.st.before": "before the card's first record",
+    "cov.st.after": "after the download",
+    "cov.cell": "{d}: {s}",
     "issues.conflict": "The files disagree on {n} day(s): the record from the newer file is used. Check which file is right.",
     "issues.note": "Reg. 561/2006 check for a single driver, goods transport. DDD signatures are not verified. These are candidates from card data, not a verdict and not legal advice.",
     "viol.ref": "{row} · Art. {art} of Reg. 561/2006",
@@ -1805,6 +1833,16 @@ I18n.register("pl", {
     "issues.gapsVal": "{n} · {t}",
     "issues.gapsHint": "Luka nie jest odpoczynkiem. Za te okresy potrzebny jest wpis ręczny (karta była wyjęta) lub inne pobranie.",
     "issues.gapRow": "{from} → {to}",
+    "cov.title": "Pokrycie okna",
+    "cov.val": "{ok} z {n} dni",
+    "cov.warn": "W oknie {n} dni bez pełnego zapisu: kandydaci za te dni mogą być niepełni, a „brak kandydatów” niczego nie dowodzi.",
+    "cov.st.full": "dane kompletne",
+    "cov.st.partial": "są luki",
+    "cov.st.none": "brak zapisu",
+    "cov.st.tail": "do chwili pobrania",
+    "cov.st.before": "przed pierwszym zapisem karty",
+    "cov.st.after": "po pobraniu",
+    "cov.cell": "{d}: {s}",
     "issues.conflict": "Pliki różnią się za {n} dni: użyto zapisu z nowszego pliku. Sprawdź, który plik jest właściwy.",
     "issues.note": "Kontrola wg 561/2006 dla jednego kierowcy, transport towarów. Podpisy DDD nie są weryfikowane. To kandydaci z danych karty, nie werdykt i nie opinia prawna.",
     "viol.ref": "{row} · art. {art} rozp. 561/2006",
@@ -2499,6 +2537,42 @@ root.Tacho={parseDDD,totals,breakCounter,withDownload,TYPES,sha256Hex};if(typeof
     const d = new Date(nowMin * 60000);
     return { from: new Date(d.getFullYear(), d.getMonth(), d.getDate() - 56).getTime() / 60000, to: nowMin, days: 57 };
   }
+
+  /* Coverage of the control window, day by day (local calendar days, DST aware). Not "days between first and last event":
+       full     every minute of the day has a record
+       partial  the day has records and gaps (card removed, no record)
+       none     the day has no record at all
+       tail     records run up to the download moment, the rest of the day is simply not downloaded yet
+       before   the day is older than the first record of the card (history does not reach back that far)
+       after    the day is after the download moment
+     Candidates for "before"/"none"/"partial" days are less sure, and "no candidates" proves nothing for them. */
+  function coverage(tl, nowMin) {
+    const win = controlWindow(nowMin), d0 = new Date(win.from * 60000), days = [];
+    const first = tl && tl.segs && tl.segs.length ? tl.segs[0].a : null;
+    const counts = { full: 0, partial: 0, none: 0, tail: 0, before: 0, after: 0 };
+    for (let i = 0; i < win.days; i++) {
+      const a = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i).getTime() / 60000;
+      const b = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i + 1).getTime() / 60000;
+      let st;
+      if (first === null || b <= first) st = 'before';
+      else if (a >= tl.end) st = 'after';
+      else {
+        let known = 0, unknown = 0;
+        for (const x of tl.segs) { const o = Math.min(x.b, b) - Math.max(x.a, a); if (o > 0) { if (x.t === 'unknown') unknown += o; else known += o; } }
+        const pre = Math.max(0, Math.min(first, b) - a), post = Math.max(0, b - Math.max(tl.end, a));
+        const holes = (b - a) - known - unknown - pre - post; // uncovered minutes inside the data (should not happen on a real card)
+        unknown += Math.max(0, holes);
+        if (pre > 0 && known === 0 && unknown === 0) st = 'before';
+        else if (known === 0) st = 'none';
+        else if (unknown > 0 || pre > 0) st = 'partial';
+        else if (post > 0) st = 'tail';
+        else st = 'full';
+      }
+      counts[st]++;
+      days.push({ from: a, to: b, status: st });
+    }
+    return { window: win, days, counts, covered: counts.full + counts.tail, weak: counts.partial + counts.none };
+  }
   function review(A, tl, nowMin) {
     const win = controlWindow(nowMin), all = (A && A.issues ? A.issues : []).filter(i => i.level === 'violation');
     const newest = (x, y) => y.at - x.at;
@@ -2509,10 +2583,10 @@ root.Tacho={parseDDD,totals,breakCounter,withDownload,TYPES,sha256Hex};if(typeof
       if (b - a >= GAP_MIN) gaps.push({ a, b, len: b - a, wholeDays: !!s.gap });
     }
     return { window: win, current: all.filter(i => i.at >= win.from).sort(newest), archive: all.filter(i => i.at < win.from).sort(newest),
-      gaps, gapMinutes: gaps.reduce((n, g) => n + g.len, 0) };
+      gaps, gapMinutes: gaps.reduce((n, g) => n + g.len, 0), coverage: coverage(tl || { segs: [], end: null }, nowMin) };
   }
 
-  const api = { R, STALE, GAP_MIN, controlWindow, review, mergeFiles, timeline, analyze, localDays, sums, weekStart, breaks, layers };
+  const api = { R, STALE, GAP_MIN, controlWindow, coverage, review, mergeFiles, timeline, analyze, localDays, sums, weekStart, breaks, layers };
   root.Shifts = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -2828,7 +2902,8 @@ setInterval(refreshNow, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshNow(); });
 function issueRow(i) { const r = el('div', undefined, 'issue ' + i.level); r.append(el('span', i.level === 'violation' ? '⚠ ' : i.level === 'warn' ? '• ' : 'ℹ '), document.createTextNode(I18n.core(i.text))); return r; }
 // ---------- violation candidates: window "today + 56 days", list, card, archive ----------
-let issuesOpen = false, gapsOpen = false;
+let issuesOpen = false, gapsOpen = false, covOpen = false;
+const COV_GLYPH = { full: '●', partial: '◐', none: '○', tail: '▸', before: '–', after: '·' }; // shape + number, never colour alone
 const minOrCount = (i, v) => i.unit === 'count' ? String(v) : fmt(v);
 function violRow(i, v) {
   const d = el('details', undefined, 'viol ' + i.confidence), sum = el('summary');
@@ -2880,6 +2955,26 @@ function renderIssues(v) {
       list.append(el('small', T('issues.gapsHint')));
       box.append(list);
     }
+  }
+  // coverage of the window, day by day: "no candidates" is only worth something where the data are complete
+  const cv = rv.coverage, shownDays = cv.counts.full + cv.counts.tail + cv.counts.partial + cv.counts.none;
+  if (shownDays) {
+    const c = el('button', undefined, 'counter' + (cv.weak ? ' warn' : '')); c.type = 'button'; c.setAttribute('aria-expanded', covOpen ? 'true' : 'false');
+    c.append(el('span', T('cov.title')), el('strong', T('cov.val', { ok: cv.covered, n: cv.days.length - cv.counts.before - cv.counts.after })));
+    c.onclick = () => { covOpen = !covOpen; renderIssues(v); };
+    box.append(c);
+    if (covOpen) {
+      const strip = el('div', undefined, 'covstrip'), st = { full: () => T('cov.st.full'), partial: () => T('cov.st.partial'), none: () => T('cov.st.none'), tail: () => T('cov.st.tail'), before: () => T('cov.st.before'), after: () => T('cov.st.after') };
+      for (const d of cv.days) {
+        const x = el('span', undefined, 'cov ' + d.status), label = T('cov.cell', { d: dLocal(d.from), s: st[d.status]() });
+        x.setAttribute('role', 'img'); x.setAttribute('aria-label', label); x.title = label;
+        x.append(el('b', String(new Date(d.from * 60000).getDate())), el('i', COV_GLYPH[d.status]));
+        strip.append(x);
+      }
+      box.append(strip);
+      const legend = el('small', Object.keys(st).map(k => COV_GLYPH[k] + ' ' + st[k]()).join(' · ')); box.append(legend);
+    }
+    if (cv.weak) box.append(el('p', T('cov.warn', { n: cv.weak }), 'note'));
   }
   if (v.conflicts && v.conflicts.length) box.append(el('p', T('issues.conflict', { n: v.conflicts.length }), 'note'));
   box.append(el('p', T('issues.note'), 'note'));

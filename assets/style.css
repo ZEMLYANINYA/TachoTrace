@@ -170,3 +170,11 @@ details[open] summary::before { content: '▾'; }
 .viol-card > strong { display: block; overflow-wrap: anywhere; }
 .viol-card p { margin: var(--space-2) 0; overflow-wrap: anywhere; font-size: var(--fs-14); }
 .shift.flash { outline: 2px solid var(--accent); outline-offset: 2px; }
+.covstrip { display: flex; flex-wrap: wrap; gap: 3px; margin-top: var(--space-2); }
+.cov { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 26px; min-height: 34px; border: 1px solid var(--line); border-radius: var(--radius-chip); font-size: var(--fs-10); line-height: 1.15; }
+.cov b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.cov i { font-style: normal; font-size: var(--fs-12); }
+.cov.full { border-color: var(--accent); }
+.cov.partial { border-style: dashed; border-color: var(--warn); }
+.cov.none { border-color: var(--warn); color: var(--warn); }
+.cov.before, .cov.after { opacity: .45; }

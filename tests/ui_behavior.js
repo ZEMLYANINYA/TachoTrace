@@ -203,6 +203,11 @@ const screens = ['overview', 'calc', 'journal', 'plan', 'finance', 'files', 'set
     check('two candidates in the window (Nov 24, Nov 30); Oct 1 is archive', /В окне2/.test(t), t.slice(0, 200));
     check('main screen shows no old candidate date', !/\b0[1-9]\.10\b/.test(t.replace(/с Вс 11\.10/, '')), t);
     check('gaps are listed as "no record" with their number', /Нет записи2/.test(t.replace(/\s/g, '').replace('Нетзаписи', 'Нет записи')) || /Нет записи/.test(t), t);
+    check('coverage counter + warning that "no candidates" proves nothing where data are missing', /Покрытие окна/.test(t) && /ничего не доказывает/.test(t), t);
+    await page.evaluate(() => [...document.querySelectorAll('#issuecard .counter')].find(b => /Покрытие окна/.test(b.textContent)).click());
+    check('coverage strip: 57 days, each with a number, a glyph and an accessible label', await page.evaluate(() => { const c = [...document.querySelectorAll('#issuecard .covstrip .cov')]; return c.length === 57 && c.every(x => x.getAttribute('aria-label') && x.querySelector('b') && x.querySelector('i')); }));
+    check('strip shows gaps as "нет записи" and the download day as "до момента выкачки"', await page.evaluate(() => { const l = [...document.querySelectorAll('#issuecard .cov')].map(x => x.getAttribute('aria-label')).join('|'); return /нет записи/.test(l) && /до момента выкачки/.test(l) && /раньше начала записей карты/.test(l) === false; }));
+    await page.evaluate(() => [...document.querySelectorAll('#issuecard .counter')].find(b => /Покрытие окна/.test(b.textContent)).click());
     check('the note says candidates, not a verdict', /кандидаты по данным карты, а не вердикт/.test(t), t.slice(-200));
     await page.evaluate(() => document.querySelector('#issuecard .counter').click());
     t = await page.evaluate(() => document.getElementById('issuecard').textContent);

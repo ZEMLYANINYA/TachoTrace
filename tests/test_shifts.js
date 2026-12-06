@@ -174,6 +174,34 @@ console.log('\n== stage 3: evidence fields, C-1 (a gap is not a rest), C-2 (conf
   check('gap between data days is reported (whole days, with length)', [Rv.gaps.length, Rv.gaps[0].wholeDays, Rv.gaps[0].len >= 2 * DAY], [1, true, true]);
 }
 
+console.log('\n== 56+1 coverage of the control window ==');
+{
+  const now = new Date(2026, 11, 6, 20, 41).getTime() / 60000;
+  const mk = (list, dl) => S.timeline(list, dl);
+  const full = date => ({ date, intervals: [{ a: 0, b: 1440, t: 'rest' }] });
+  const dl = Date.UTC(2026, 11, 5, 14, 37);
+  // data (UTC days) Oct 20 .. Dec 5, except Nov 3-4 (card out, no record) and Nov 10 (taken out at noon); local days are cut at local midnight
+  const list = [];
+  for (let d = Date.UTC(2026, 9, 20); d <= Date.UTC(2026, 11, 4); d += 86400000) { const k = new Date(d).toISOString().slice(0, 10); if (k !== '2026-11-03' && k !== '2026-11-04' && k !== '2026-11-10') list.push(full(k)); }
+  list.push({ date: '2026-11-10', intervals: [{ a: 0, b: 720, t: 'rest' }] }); // the card was taken out at noon
+  list.push({ date: '2026-12-05', intervals: [{ a: 0, b: 1440, t: 'rest', open: true, openType: 'rest' }] });
+  const tl = mk(list, dl), C = S.coverage(tl, now);
+  const st = date => { const a = new Date(date + 'T00:00:00').getTime() / 60000; return C.days.find(x => x.from === a).status; };
+  check('57 days in the window, first = Oct 11', [C.days.length, new Date(C.days[0].from * 60000).getDate(), new Date(C.days[0].from * 60000).getMonth()], [57, 11, 9]);
+  check('days before the first record are "before", not gaps', [st('2026-10-11'), st('2026-10-19')], ['before', 'before']);
+  check('the day the history starts is partial, the next one is full', [st('2026-10-20'), st('2026-10-21')], ['partial', 'full']);
+  check('a local day with no record at all is "none", its neighbour with a few minutes is "partial"', [st('2026-11-04'), st('2026-11-03')], ['none', 'partial']);
+  check('a half-recorded day is "partial", and so is the next local day (the card was out until midnight UTC)', [st('2026-11-10'), st('2026-11-11')], ['partial', 'partial']);
+  check('the download day is "tail", later days are "after"', [st('2026-12-05'), st('2026-12-06')], ['tail', 'after']);
+  check('counts add up to 57', Object.values(C.counts).reduce((n, x) => n + x, 0), 57);
+  check('covered = full + tail, weak = partial + none', [C.covered === C.counts.full + C.counts.tail, C.weak === C.counts.partial + C.counts.none], [true, true]);
+  check('review() carries the coverage', S.review(S.analyze(tl), tl, now).coverage.counts, C.counts);
+  // a driver answer extends the tail day (counted as data, tagged elsewhere)
+  const tl2 = S.timeline(list, dl, [{ a: tl.end, b: now }]);
+  check('after "yes, standing" Dec 6 is "tail" too', S.coverage(tl2, now).days[56].status, 'tail');
+  check('empty timeline: everything is "before"', S.coverage({ segs: [], end: null }, now).counts.before, 57);
+}
+
 console.log('\n== "Сейчас" layers: fact / forecast / question (control case, synthetic times only) ==');
 {
   // Fri 04.12 shift 06:25→17:29 local (Warsaw, UTC+1), card downloaded Sat 05.12 15:37 local, looked at Sun 06.12 20:41 local.

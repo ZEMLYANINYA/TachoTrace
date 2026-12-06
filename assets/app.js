@@ -216,7 +216,8 @@ setInterval(refreshNow, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshNow(); });
 function issueRow(i) { const r = el('div', undefined, 'issue ' + i.level); r.append(el('span', i.level === 'violation' ? '⚠ ' : i.level === 'warn' ? '• ' : 'ℹ '), document.createTextNode(I18n.core(i.text))); return r; }
 // ---------- violation candidates: window "today + 56 days", list, card, archive ----------
-let issuesOpen = false, gapsOpen = false;
+let issuesOpen = false, gapsOpen = false, covOpen = false;
+const COV_GLYPH = { full: '●', partial: '◐', none: '○', tail: '▸', before: '–', after: '·' }; // shape + number, never colour alone
 const minOrCount = (i, v) => i.unit === 'count' ? String(v) : fmt(v);
 function violRow(i, v) {
   const d = el('details', undefined, 'viol ' + i.confidence), sum = el('summary');
@@ -268,6 +269,26 @@ function renderIssues(v) {
       list.append(el('small', T('issues.gapsHint')));
       box.append(list);
     }
+  }
+  // coverage of the window, day by day: "no candidates" is only worth something where the data are complete
+  const cv = rv.coverage, shownDays = cv.counts.full + cv.counts.tail + cv.counts.partial + cv.counts.none;
+  if (shownDays) {
+    const c = el('button', undefined, 'counter' + (cv.weak ? ' warn' : '')); c.type = 'button'; c.setAttribute('aria-expanded', covOpen ? 'true' : 'false');
+    c.append(el('span', T('cov.title')), el('strong', T('cov.val', { ok: cv.covered, n: cv.days.length - cv.counts.before - cv.counts.after })));
+    c.onclick = () => { covOpen = !covOpen; renderIssues(v); };
+    box.append(c);
+    if (covOpen) {
+      const strip = el('div', undefined, 'covstrip'), st = { full: () => T('cov.st.full'), partial: () => T('cov.st.partial'), none: () => T('cov.st.none'), tail: () => T('cov.st.tail'), before: () => T('cov.st.before'), after: () => T('cov.st.after') };
+      for (const d of cv.days) {
+        const x = el('span', undefined, 'cov ' + d.status), label = T('cov.cell', { d: dLocal(d.from), s: st[d.status]() });
+        x.setAttribute('role', 'img'); x.setAttribute('aria-label', label); x.title = label;
+        x.append(el('b', String(new Date(d.from * 60000).getDate())), el('i', COV_GLYPH[d.status]));
+        strip.append(x);
+      }
+      box.append(strip);
+      const legend = el('small', Object.keys(st).map(k => COV_GLYPH[k] + ' ' + st[k]()).join(' · ')); box.append(legend);
+    }
+    if (cv.weak) box.append(el('p', T('cov.warn', { n: cv.weak }), 'note'));
   }
   if (v.conflicts && v.conflicts.length) box.append(el('p', T('issues.conflict', { n: v.conflicts.length }), 'note'));
   box.append(el('p', T('issues.note'), 'note'));

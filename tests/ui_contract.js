@@ -80,7 +80,7 @@ for (const m of read('app.js').matchAll(/T\('(rest|rs|act)\.' \+/g)) { /* dynami
 const dyn = { act: ['drive', 'work', 'availability', 'rest', 'unknown', 'future'], rest: ['weekly', 'weeklyReduced', 'daily'], rs: ['regular', 'split', 'reduced', 'short', 'pending', 'weeklyExt', 'unproven'],
   'viol.title': ['driveDay', 'extCount', 'break', 'span', 'window', 'reducedCount', 'week', 'fortnight', 'weeklyGap'],
   'viol.check': ['driveDay', 'extCount', 'break', 'span', 'window', 'reducedCount', 'week', 'fortnight', 'weeklyGap'],
-  'viol.why': ['unknown', 'restUnknown', 'crew', 'manual', 'driver', 'weeklyExt', 'noRecord'], 'viol.conf': ['high', 'medium', 'low'] };
+  'viol.why': ['unknown', 'restUnknown', 'crew', 'manual', 'driver', 'weeklyExt', 'noRecord'], 'viol.conf': ['high', 'medium', 'low'], 'cov.st': ['full', 'partial', 'none', 'tail', 'before', 'after'] };
 for (const [fam, list] of Object.entries(dyn)) for (const x of list) used.add(fam + '.' + x);
 const missingUsed = [...used].filter(k => !k.endsWith('.') && !(k in D.ru.strings));
 check('every key used in code/html exists in the dictionary', !missingUsed.length, missingUsed.join(', '));

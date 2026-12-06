@@ -368,6 +368,42 @@
     const d = new Date(nowMin * 60000);
     return { from: new Date(d.getFullYear(), d.getMonth(), d.getDate() - 56).getTime() / 60000, to: nowMin, days: 57 };
   }
+
+  /* Coverage of the control window, day by day (local calendar days, DST aware). Not "days between first and last event":
+       full     every minute of the day has a record
+       partial  the day has records and gaps (card removed, no record)
+       none     the day has no record at all
+       tail     records run up to the download moment, the rest of the day is simply not downloaded yet
+       before   the day is older than the first record of the card (history does not reach back that far)
+       after    the day is after the download moment
+     Candidates for "before"/"none"/"partial" days are less sure, and "no candidates" proves nothing for them. */
+  function coverage(tl, nowMin) {
+    const win = controlWindow(nowMin), d0 = new Date(win.from * 60000), days = [];
+    const first = tl && tl.segs && tl.segs.length ? tl.segs[0].a : null;
+    const counts = { full: 0, partial: 0, none: 0, tail: 0, before: 0, after: 0 };
+    for (let i = 0; i < win.days; i++) {
+      const a = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i).getTime() / 60000;
+      const b = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i + 1).getTime() / 60000;
+      let st;
+      if (first === null || b <= first) st = 'before';
+      else if (a >= tl.end) st = 'after';
+      else {
+        let known = 0, unknown = 0;
+        for (const x of tl.segs) { const o = Math.min(x.b, b) - Math.max(x.a, a); if (o > 0) { if (x.t === 'unknown') unknown += o; else known += o; } }
+        const pre = Math.max(0, Math.min(first, b) - a), post = Math.max(0, b - Math.max(tl.end, a));
+        const holes = (b - a) - known - unknown - pre - post; // uncovered minutes inside the data (should not happen on a real card)
+        unknown += Math.max(0, holes);
+        if (pre > 0 && known === 0 && unknown === 0) st = 'before';
+        else if (known === 0) st = 'none';
+        else if (unknown > 0 || pre > 0) st = 'partial';
+        else if (post > 0) st = 'tail';
+        else st = 'full';
+      }
+      counts[st]++;
+      days.push({ from: a, to: b, status: st });
+    }
+    return { window: win, days, counts, covered: counts.full + counts.tail, weak: counts.partial + counts.none };
+  }
   function review(A, tl, nowMin) {
     const win = controlWindow(nowMin), all = (A && A.issues ? A.issues : []).filter(i => i.level === 'violation');
     const newest = (x, y) => y.at - x.at;
@@ -378,10 +414,10 @@
       if (b - a >= GAP_MIN) gaps.push({ a, b, len: b - a, wholeDays: !!s.gap });
     }
     return { window: win, current: all.filter(i => i.at >= win.from).sort(newest), archive: all.filter(i => i.at < win.from).sort(newest),
-      gaps, gapMinutes: gaps.reduce((n, g) => n + g.len, 0) };
+      gaps, gapMinutes: gaps.reduce((n, g) => n + g.len, 0), coverage: coverage(tl || { segs: [], end: null }, nowMin) };
   }
 
-  const api = { R, STALE, GAP_MIN, controlWindow, review, mergeFiles, timeline, analyze, localDays, sums, weekStart, breaks, layers };
+  const api = { R, STALE, GAP_MIN, controlWindow, coverage, review, mergeFiles, timeline, analyze, localDays, sums, weekStart, breaks, layers };
   root.Shifts = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
