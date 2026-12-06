@@ -8,9 +8,11 @@ const vc = new VirtualConsole();
 vc.on('jsdomError', e => errors.push('jsdomError: ' + e.message));
 vc.on('error', e => errors.push('console.error: ' + e));
 const html = fs.readFileSync(path.resolve(process.argv[2]), 'utf8');
-const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'https://tacholab.invalid/', virtualConsole: vc, pretendToBeVisual: true });
+const LOCALE = process.argv[3] || 'ru';   // the original assertions below are Russian: run the app in Russian
+const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'https://tacholab.invalid/', virtualConsole: vc, pretendToBeVisual: true,
+  beforeParse(win) { win.scrollTo = () => {}; Object.defineProperty(win.navigator, 'languages', { value: [LOCALE], configurable: true }); } });
 const w = dom.window, $ = id => w.document.getElementById(id);
-w.alert = m => errors.push('alert: ' + m); w.confirm = () => true; w.scrollTo = () => {};
+w.alert = m => errors.push('native alert is forbidden (use UI.alert): ' + m); w.confirm = () => { errors.push('native confirm is forbidden (use UI.confirm)'); return true; };
 let pass = 0, fail = 0;
 const check = (n, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' ' + extra)); };
 
@@ -54,7 +56,7 @@ const check = (n, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? '
   const data3 = new Uint8Array(4 + r3.length); data3.set(r3, 4);
   const f3 = new Uint8Array(5 + data3.length); f3.set([0x05, 0x04, 0x02, data3.length >> 8, data3.length & 255]); f3.set(data3, 5);
   await w.tacholabImport('card_20261203_2150.ddd', Buffer.from(f3).toString('base64'), Date.UTC(2026, 10, 23, 12, 0));
-  check('Bluetooth bridge imports base64 card', /Готово: 1 суток/.test($('importstatus').textContent), $('importstatus').textContent);
+  check('Bluetooth bridge imports base64 card', /Готово: 1 сутки/.test($('importstatus').textContent), $('importstatus').textContent);
   check('BLE download time is used: current shift shown', /Bluetooth/.test($('nowcard').textContent) && /Смена идёт/.test($('nowcard').textContent), $('nowcard').textContent.slice(0, 200));
   check('tail keeps real type (rest 2:00 as break, not unknown)', /Сейчасперерыв2:00/.test($('nowcard').textContent.replace(/\s/g, '')), $('nowcard').textContent.slice(0, 300));
   await w.tacholabImport('x', '@@not base64@@');
