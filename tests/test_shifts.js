@@ -105,6 +105,75 @@ if (process.env.TZ === 'Europe/Warsaw') {
   check('DST start day has 23 h', L2.find(x => x.date === '2026-03-29').len, 1380);
 } else console.log('skip (run with TZ=Europe/Warsaw)');
 
+console.log('\n== stage 3: evidence fields, C-1 (a gap is not a rest), C-2 (conflicts), C-4 (crew), weekly extension, 56+1 window ==');
+{
+  const m = iso => Date.parse(iso) / 60000;
+  // evidence on a plain 4:31 candidate
+  let B = run('2026-11-02', [W, ['drive', 4 * H + 31], ['rest', 12 * H], ['drive', 1]]);
+  let v = B.issues.find(i => i.code === 'break');
+  check('BR-01 carries row/article/observed/limit/excess', v && [v.row, v.article, v.observed, v.limit, v.excess, v.dir, v.unit], ['BR-01', '7', 271, 270, 1, 'over', 'min']);
+  check('full coverage + high confidence when the data are complete', [v.coverage, v.confidence], ['full', 'high']);
+  check('shiftStart points at the shift (for the jump)', v.shiftStart, B.shifts[0].start);
+
+  // C-4: a crew shift keeps the candidate but with low confidence (the break in a moving vehicle is not modelled)
+  B = run('2026-11-02', [W, ['drive', 4 * H + 31, { crew: true }], ['rest', 12 * H], ['drive', 1]]);
+  v = B.issues.find(i => i.code === 'break');
+  check('C-4: crew → candidate stays but coverage partial / confidence low', v && [v.coverage, v.confidence, v.reasons.includes('crew')], ['partial', 'low', true]);
+
+  // C-1: a gap of whole days between two data blocks is NOT a weekly rest: the reduced counter is not restarted, the chain is marked uncertain
+  const shiftR = [['drive', 4 * H], ['rest', 45], ['drive', 4 * H], ['rest', 10 * H]]; // a day with a reduced daily rest (10 h)
+  const gapList = [W, ...shiftR, ...shiftR, ...shiftR]; // three reduced rests
+  const gapDays = days('2026-11-02', gapList), last = gapDays[gapDays.length - 1].date;
+  const nextDay = new Date(Date.parse(last + 'T00:00:00Z') + 5 * DAY * 60000).toISOString().slice(0, 10); // 4 empty days
+  const later = days(nextDay, [['drive', 4 * H], ['rest', 45], ['drive', 4 * H], ['rest', 10 * H], ['drive', 1]]);
+  B = S.analyze(S.timeline(gapDays.concat(later), null));
+  const rc = B.issues.find(i => i.code === 'reducedCount');
+  check('C-1: after a data gap the 4th reduced rest is still counted', !!rc, true);
+  check('C-1: …and is marked uncertain (noRecord, low confidence), not asserted', rc && [rc.confidence, rc.reasons.includes('noRecord')], ['low', true]);
+  check('C-1: the rest block knows how much of it is proven', B.rests.some(r => r.unknown > 0 && r.provenKind !== r.kind), true);
+
+  // weekly extension (Art. 8(3)): a 59 h rest after a long shift is not a "reduced daily rest"
+  const base = [W, ...shiftR, ...shiftR, ['drive', 4 * H], ['rest', 45], ['drive', 4 * H], ['work', 5 * H], ['rest', 59 * H], ['drive', 1]];
+  B = run('2026-11-02', base);
+  check('a 59 h rest is not counted as a 4th reduced daily rest', [codes(B).includes('reducedCount'), B.shifts.some(s => s.restStatus === 'weeklyExt')], [false, true]);
+  // …but its 24 h window portion is still judged: only 8 h of a 59 h rest fall inside the window → candidate, medium confidence, with the note
+  B = run('2026-11-02', [W, ['drive', 4 * H], ['rest', 45], ['drive', 4 * H], ['work', 7 * H], ['rest', 59 * H], ['drive', 1]]);
+  v = B.issues.find(i => i.code === 'window');
+  check('window candidate before a weekly rest: under-limit, "weeklyExt" noted, medium confidence', v && [v.dir, v.excess > 0, v.reasons.includes('weeklyExt'), v.confidence], ['under', true, true, 'medium']);
+
+  // C-1: the gap would have 'completed' the daily rest → status "unproven", no violation (and no pretending it was a rest)
+  const dayA1 = days('2026-11-02', [['rest', 6 * H], ['drive', 4 * H], ['rest', 45], ['drive', 4 * H], ['work', 135], ['rest', 7 * H]]);
+  const dayA2 = days('2026-11-04', [['rest', 6 * H], ['drive', 4 * H], ['rest', 45], ['drive', 4 * H], ['rest', 10 * H], ['drive', 1]]);
+  B = S.analyze(S.timeline(dayA1.concat(dayA2), null));
+  check('C-1: rest only completed by a data gap → "unproven", not a rest and not a violation', [B.shifts[0].restStatus, B.shifts[0].restProven, codes(B).includes('window')], ['unproven', false, false]);
+  check('C-1: …and it still shows the "rest before the shift has unknown intervals" warning', B.issues.some(i => i.code === 'restUnknown'), true);
+  // C-2: two files with different closed records for the same day are reported as a conflict, the newer one is used
+  const dayA = { date: '2026-11-03', intervals: [{ a: 0, b: 300, t: 'rest' }, { a: 300, b: 600, t: 'drive' }, { a: 600, b: 1440, t: 'rest' }] };
+  const dayB = { date: '2026-11-03', intervals: [{ a: 0, b: 300, t: 'rest' }, { a: 300, b: 400, t: 'drive' }, { a: 400, b: 1440, t: 'rest' }] };
+  let M = S.mergeFiles([{ days: [dayA], downloadedAt: 1, order: 0 }, { days: [dayB], downloadedAt: 2, order: 1 }]);
+  check('C-2: differing closed records → conflict with the number of minutes', M.conflicts, [{ date: '2026-11-03', minutes: 200 }]);
+  check('C-2: the newer record is still the one used', M.days[0], dayB);
+  const dayOpen = { date: '2026-11-03', intervals: [{ a: 0, b: 300, t: 'rest' }, { a: 300, b: 1440, t: 'unknown', open: true, openType: 'drive' }] };
+  M = S.mergeFiles([{ days: [dayOpen], downloadedAt: 1, order: 0 }, { days: [dayA], downloadedAt: 2, order: 1 }]);
+  check('C-2: an open (still running) day completed by a later download is not a conflict', M.conflicts, []);
+
+  // 56+1 window: today and 56 earlier local days, from the moment of opening; older candidates → archive
+  const now = new Date(2026, 11, 6, 20, 41).getTime() / 60000, w = S.controlWindow(now);
+  check('window starts at local midnight 56 days back', [w.from === new Date(2026, 9, 11).getTime() / 60000, w.days], [true, 57]);
+  const fake = at => ({ level: 'violation', code: 'break', text: 'x', at });
+  const dayAgo = n => new Date(2026, 11, 6 - n, 12, 0).getTime() / 60000;
+  let Rv = S.review({ issues: [fake(dayAgo(56)), fake(dayAgo(57)), fake(dayAgo(0)), fake(dayAgo(200)), { level: 'warn', code: 'w', at: dayAgo(1) }] }, { segs: [], end: now }, now);
+  check('day 56 back is inside, day 57 back is archive; warnings are not candidates', [Rv.current.length, Rv.archive.length], [2, 2]);
+  check('lists are newest first', Rv.current.map(i => i.at), [dayAgo(0), dayAgo(56)]);
+  // a day later the oldest day drops out of the window (the user's "Friday → Saturday → Sunday" example)
+  const nextNow = new Date(2026, 11, 7, 9, 0).getTime() / 60000;
+  check('next day: day 56 back becomes archive', S.review({ issues: [fake(dayAgo(56))] }, { segs: [], end: now }, nextNow).archive.length, 1);
+  // gaps in the window are listed as "no record", not as rest
+  const gtl = S.timeline(days('2026-11-02', [['drive', 2 * H], ['rest', 10 * H]]).concat(days('2026-11-06', [['drive', 2 * H], ['rest', 10 * H]])), null);
+  Rv = S.review(S.analyze(gtl), gtl, m('2026-11-10T00:00:00Z'));
+  check('gap between data days is reported (whole days, with length)', [Rv.gaps.length, Rv.gaps[0].wholeDays, Rv.gaps[0].len >= 2 * DAY], [1, true, true]);
+}
+
 console.log('\n== "Сейчас" layers: fact / forecast / question (control case, synthetic times only) ==');
 {
   // Fri 04.12 shift 06:25→17:29 local (Warsaw, UTC+1), card downloaded Sat 05.12 15:37 local, looked at Sun 06.12 20:41 local.

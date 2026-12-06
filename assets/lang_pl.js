@@ -227,6 +227,8 @@ I18n.register("pl", {
     "rs.reduced": "skrócony (9–11 h w oknie 24 h)",
     "rs.short": "nie zmieścił się w 24 h",
     "rs.pending": "trwa",
+    "rs.weeklyExt": "przedłużony do tygodniowego (art. 8 ust. 3)",
+    "rs.unproven": "brak zapisu — odpoczynek niepotwierdzony",
     "dl.unknown": "czas pobrania nieznany",
     "dl.at": "w chwili pobrania {t}",
     "dl.ble": " (Bluetooth)",

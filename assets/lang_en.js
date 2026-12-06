@@ -227,6 +227,8 @@ I18n.register("en", {
     "rs.reduced": "reduced (9–11 h within the 24 h window)",
     "rs.short": "did not fit in 24 h",
     "rs.pending": "in progress",
+    "rs.weeklyExt": "extended into a weekly rest (Art. 8(3))",
+    "rs.unproven": "no record — rest not proven",
     "dl.unknown": "download time unknown",
     "dl.at": "at the download, {t}",
     "dl.ble": " (Bluetooth)",
