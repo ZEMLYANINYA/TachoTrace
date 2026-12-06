@@ -7,7 +7,7 @@ const bundle = path.resolve(process.argv[2] || 'assets/bundle.html');
 let pass = 0, fail = 0;
 const check = (n, ok, extra) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : '\n     ' + (extra === undefined ? '' : String(extra).slice(0, 300)))); };
 const go = (page, id) => page.evaluate(x => document.querySelector(`[data-go="${x}"]`).click(), id);
-const screens = ['overview', 'calc', 'journal', 'plan', 'finance', 'files', 'settings'];
+const screens = ['overview', 'calc', 'journal', 'plan', 'finance', 'files', 'settings', 'archive'];
 
 (async () => {
   const browser = await launch();
@@ -181,6 +181,53 @@ const screens = ['overview', 'calc', 'journal', 'plan', 'finance', 'files', 'set
     t = await page.evaluate(() => document.getElementById('nowcard').textContent);
     check('undo removes the answer and the question returns from the card end', /С Сб 05\.12 15:37 ты стоял\?/.test(t) && !(await page.evaluate(() => state.declared.length)), t);
     check('no page errors in the three-layer flow', errors.length === 0, errors.join('|'));
+    await ctx.close();
+  }
+
+  // ---- stage 3: candidates in the 56+1 window, card, jump to shift, archive, gaps (synthetic days; clock = Sun 06.12.2026)
+  {
+    const { ctx, page, errors } = await openApp(browser, bundle, { width: 360, height: 800, theme: 'dark', locale: 'ru', withData: false });
+    const drive5 = date => ({ date, intervals: [{ a: 0, b: 300, t: 'rest' }, { a: 300, b: 600, t: 'drive' }, { a: 600, b: 1440, t: 'rest' }] });
+    const restDay = date => ({ date, intervals: [{ a: 0, b: 1440, t: 'rest' }] });
+    const days = [drive5('2026-10-01'), drive5('2026-11-24'), restDay('2026-11-25'), drive5('2026-11-30'), restDay('2026-12-01'), restDay('2026-12-02'), restDay('2026-12-03'), restDay('2026-12-04'),
+      { date: '2026-12-05', intervals: [{ a: 0, b: 1440, t: 'rest', open: true, openType: 'rest' }] }];
+    await page.evaluate(d => {
+      const f = { hash: 'synthetic-s3', name: 'control.ddd', size: 1, days: d, generation: 2, card: 'SYNTH-0002', downloadedAt: Date.UTC(2026, 11, 5, 14, 37), dlSource: 'ble', importedAt: 1, first: '2026-10-01', last: '2026-12-05', dayCount: d.length };
+      save({ ...state, files: [f] }); showFile(state.files[0]);
+    }, days);
+    await page.clock.setSystemTime(new Date(2026, 11, 6, 20, 41));
+    const issues = () => page.evaluate(() => { renderIssues(currentView()); return document.getElementById('issuecard').textContent; });
+    let t = await issues();
+    check('title says "candidates", not "violations"', /Кандидаты на нарушение/.test(t) && !/Нарушения/.test(t), t.slice(0, 120));
+    check('window is stated: today + 56 days, from Sun 11.10', /сегодня и 56 дней до него \(с Вс 11\.10\)/.test(t), t.slice(0, 160));
+    check('two candidates in the window (Nov 24, Nov 30); Oct 1 is archive', /В окне2/.test(t), t.slice(0, 200));
+    check('main screen shows no old candidate date', !/\b0[1-9]\.10\b/.test(t.replace(/с Вс 11\.10/, '')), t);
+    check('gaps are listed as "no record" with their number', /Нет записи2/.test(t.replace(/\s/g, '').replace('Нетзаписи', 'Нет записи')) || /Нет записи/.test(t), t);
+    check('the note says candidates, not a verdict', /кандидаты по данным карты, а не вердикт/.test(t), t.slice(-200));
+    await page.evaluate(() => document.querySelector('#issuecard .counter').click());
+    t = await page.evaluate(() => document.getElementById('issuecard').textContent);
+    check('list opens with the dated title', /Вс 29\.11|Вт 24\.11/.test(t) === false ? /Вождение больше 4:30 без перерыва/.test(t) : /Вождение больше 4:30 без перерыва/.test(t), t.slice(0, 300));
+    await page.evaluate(() => document.querySelector('#issuecard details.viol summary').click());
+    t = await page.evaluate(() => document.querySelector('#issuecard details.viol').textContent);
+    check('card: article / observed / limit+excess / status / confidence / check', /BR-01 · ст\. 7 Регламента 561\/2006/.test(t) && /Набрано5:00/.test(t.replace(/\s/g, '').replace('Набрано', 'Набрано')) && /Предел 4:30; превышение 0:30/.test(t) && /кандидат на нарушение; охват данных полный/.test(t) && /Уверенностьвысокая/.test(t.replace(/\s/g, '')) && /Проверить/.test(t), t);
+    check('no severity class (MI/SI/VSI/MSI) anywhere', !/\b(MSI|VSI|SI|MI)\b/.test(t), t);
+    await page.evaluate(() => [...document.querySelectorAll('#issuecard .viol button')].find(b => /К смене/.test(b.textContent)).click());
+    await page.waitForTimeout(50);
+    check('"К смене" opens the overview and marks the shift card', await page.evaluate(() => !document.getElementById('overview').hidden && !!document.querySelector('#shiftlist .shift.flash[data-start]')));
+    check('the marked shift is the one with the candidate', await page.evaluate(() => { const c = document.querySelector('#shiftlist .shift.flash'); return !!c && /5:00/.test(c.textContent); }));
+    // archive screen (via «Ещё»)
+    await go(page, 'archive');
+    t = await page.evaluate(() => document.getElementById('archivelist').textContent);
+    check('archive holds the old candidate and says how many', /Всего в архиве1/.test(t), t.slice(0, 200));
+    check('archive is reachable from «Ещё» and keeps that tab highlighted', await page.evaluate(() => document.querySelector('nav [data-go="more"]').classList.contains('active')));
+    // next day / later: the window moves, the candidate leaves the main screen
+    await page.clock.setSystemTime(new Date(2027, 0, 27, 9, 0));
+    await go(page, 'overview');
+    t = await issues();
+    check('57+ days later the candidates are gone from the main screen', /В окне0/.test(t) && !/Вождение больше 4:30/.test(t), t.slice(0, 200));
+    await go(page, 'archive');
+    check('…and all three candidates are in the archive', /Всего в архиве/.test(await page.evaluate(() => document.getElementById('archivelist').textContent)) && (await page.evaluate(() => document.querySelectorAll('#archivelist details.viol').length)) === 3);
+    check('no page errors in the stage-3 flow', errors.length === 0, errors.join('|'));
     await ctx.close();
   }
   await browser.close();

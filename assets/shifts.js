@@ -204,7 +204,8 @@
       }
       where.issues.push(it); issues.push(it);
     };
-    const why = (sh, more) => { const r = []; if (sh.unknown) r.push('unknown'); if (sh.restBefore && sh.restBefore.unknown) r.push('restUnknown'); if (sh.crew) r.push('crew'); if (sh.manual) r.push('manual'); if (sh.driver) r.push('driver'); return r.concat(more || []); };
+    // withRest=false for rules that only look inside the shift (4:30, 9/10 h, 24 h span): a gap in the rest BEFORE the shift does not weaken them
+    const why = (sh, more, withRest = true) => { const r = []; if (sh.unknown) r.push('unknown'); if (withRest && sh.restBefore && sh.restBefore.unknown) r.push('restUnknown'); if (sh.crew) r.push('crew'); if (sh.manual) r.push('manual'); if (sh.driver) r.push('driver'); return r.concat(more || []); };
     const weeklyKind = k => k === 'weekly' || k === 'weeklyReduced';
     let reduced = 0, chainUncertain = false;
     for (const sh of shifts) {
@@ -216,13 +217,13 @@
       if (rb && rb.unknown) add(sh, 'warn', 'restUnknown', 'Отдых перед сменой содержит неизвестные интервалы', rb.a);
       // daily driving
       const wk = weekOf(sh.start);
-      if (sh.drive > R.driveExt) add(sh, 'violation', 'driveDay', 'Вождение за смену больше 10 ч', sh.start, { row: 'DR-01', art: '6(1)', observed: sh.drive, limit: R.driveExt, from: sh.start, to: sh.end, shift: sh, reasons: why(sh) });
-      else if (sh.drive > R.driveDay) { sh.extended = true; if (wk) { wk.ext++; if (wk.ext > R.maxExtPerWeek) add(sh, 'violation', 'extCount', 'Третье и более продление до 10 ч за неделю', sh.start, { row: 'DR-01', art: '6(1)', observed: wk.ext, limit: R.maxExtPerWeek, unit: 'count', from: sh.start, to: sh.end, shift: sh, reasons: why(sh) }); } }
+      if (sh.drive > R.driveExt) add(sh, 'violation', 'driveDay', 'Вождение за смену больше 10 ч', sh.start, { row: 'DR-01', art: '6(1)', observed: sh.drive, limit: R.driveExt, from: sh.start, to: sh.end, shift: sh, reasons: why(sh, [], false) });
+      else if (sh.drive > R.driveDay) { sh.extended = true; if (wk) { wk.ext++; if (wk.ext > R.maxExtPerWeek) add(sh, 'violation', 'extCount', 'Третье и более продление до 10 ч за неделю', sh.start, { row: 'DR-01', art: '6(1)', observed: wk.ext, limit: R.maxExtPerWeek, unit: 'count', from: sh.start, to: sh.end, shift: sh, reasons: why(sh, [], false) }); } }
       // 4:30 rule
-      if (sh.breaks.overAt !== null) add(sh, 'violation', 'break', 'Вождение больше 4:30 без перерыва 45 мин (или 15 + 30)', sh.breaks.overAt, { row: 'BR-01', art: '7', observed: sh.breaks.max, limit: R.cont, from: sh.start, to: sh.end, shift: sh, reasons: why(sh) });
+      if (sh.breaks.overAt !== null) add(sh, 'violation', 'break', 'Вождение больше 4:30 без перерыва 45 мин (или 15 + 30)', sh.breaks.overAt, { row: 'BR-01', art: '7', observed: sh.breaks.max, limit: R.cont, from: sh.start, to: sh.end, shift: sh, reasons: why(sh, [], false) });
       // daily rest within 24 h of the shift start
       const winEnd = sh.start + DAY, r = sh.restAfter;
-      if (sh.span > DAY) { add(sh, 'violation', 'span', 'Смена длиннее 24 ч', sh.start, { row: 'REST-01', art: '8(2)', observed: sh.span, limit: DAY, from: sh.start, to: sh.end, shift: sh, reasons: why(sh) }); continue; }
+      if (sh.span > DAY) { add(sh, 'violation', 'span', 'Смена длиннее 24 ч', sh.start, { row: 'REST-01', art: '8(2)', observed: sh.span, limit: DAY, from: sh.start, to: sh.end, shift: sh, reasons: why(sh, [], false) }); continue; }
       if (!r) {
         sh.restStatus = 'open';
         const restFrom = trailing ? trailing.a : tl.end;

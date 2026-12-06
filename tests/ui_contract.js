@@ -77,7 +77,10 @@ for (const f of ['app.js', 'audit.js', 'ui.js', 'wire.js']) for (const m of read
 for (const m of html.matchAll(/data-i18n="([\w.]+)"/g)) used.add(m[1]);
 for (const m of html.matchAll(/data-i18n-attrs="([^"]+)"/g)) for (const p of m[1].split(';')) used.add(p.split(':')[1]);
 for (const m of read('app.js').matchAll(/T\('(rest|rs|act)\.' \+/g)) { /* dynamic families checked below */ }
-const dyn = { act: ['drive', 'work', 'availability', 'rest', 'unknown', 'future'], rest: ['weekly', 'weeklyReduced', 'daily'], rs: ['regular', 'split', 'reduced', 'short', 'pending'] };
+const dyn = { act: ['drive', 'work', 'availability', 'rest', 'unknown', 'future'], rest: ['weekly', 'weeklyReduced', 'daily'], rs: ['regular', 'split', 'reduced', 'short', 'pending', 'weeklyExt', 'unproven'],
+  'viol.title': ['driveDay', 'extCount', 'break', 'span', 'window', 'reducedCount', 'week', 'fortnight', 'weeklyGap'],
+  'viol.check': ['driveDay', 'extCount', 'break', 'span', 'window', 'reducedCount', 'week', 'fortnight', 'weeklyGap'],
+  'viol.why': ['unknown', 'restUnknown', 'crew', 'manual', 'driver', 'weeklyExt', 'noRecord'], 'viol.conf': ['high', 'medium', 'low'] };
 for (const [fam, list] of Object.entries(dyn)) for (const x of list) used.add(fam + '.' + x);
 const missingUsed = [...used].filter(k => !k.endsWith('.') && !(k in D.ru.strings));
 check('every key used in code/html exists in the dictionary', !missingUsed.length, missingUsed.join(', '));

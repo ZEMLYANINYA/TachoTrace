@@ -78,12 +78,12 @@ function buildView(f) {
   const tl = decl.length ? Shifts.timeline(M.days, M.downloadedAt, decl) : tl0, A = decl.length ? Shifts.analyze(tl) : A0;
   // day view lists only local days that have at least one known minute (the card skips days without activity)
   const local = Shifts.localDays(tl).filter(d => d.intervals.some(x => x.t !== 'unknown' && x.t !== 'future'));
-  return { file: f, files: group.length, days: M.days, tl, A, tl0, A0, key, declared: decl, local, generation: own.generation, dl: M.downloadedAt, dlSource: M.dlSource };
+  return { file: f, files: group.length, days: M.days, conflicts: M.conflicts || [], tl, A, tl0, A0, key, declared: decl, local, generation: own.generation, dl: M.downloadedAt, dlSource: M.dlSource };
 }
 
 // ---------- navigation ----------
-const SCREENS = ['overview', 'calc', 'journal', 'plan', 'finance', 'files', 'settings', 'more'];
-const MORE_SCREENS = ['more', 'plan', 'finance', 'settings']; // reachable through the «Ещё» tab, which stays highlighted
+const SCREENS = ['overview', 'calc', 'journal', 'plan', 'finance', 'files', 'settings', 'archive', 'more'];
+const MORE_SCREENS = ['more', 'plan', 'finance', 'settings', 'archive']; // reachable through the «Ещё» tab, which stays highlighted
 let currentTab = 'overview';
 function show(id) {
   if (!SCREENS.includes(id)) id = 'overview';
@@ -95,6 +95,7 @@ function show(id) {
   if (id === 'files') renderFiles();
   if (id === 'calc') renderCalc();
   if (id === 'journal' && typeof renderJournal === 'function') renderJournal();
+  if (id === 'archive') renderArchive();
 }
 // every tab change is a history entry, so Android Back walks back through tabs instead of closing the app (UI-022)
 function go(id) { show(id); try { if (location.hash !== '#' + id) history.pushState(null, '', '#' + id); } catch (e) { /* file:// quirks: navigation still works */ } }
@@ -208,21 +209,82 @@ function renderNow(v) {
   if (s.weeklyDeadline && !L.weekly) box.append(kv(T('now.weeklyDeadline'), dtLocal(s.weeklyDeadline)));
 }
 // the card does not move, but "now" does: re-draw the card once a minute and when the app comes back to the foreground
-function refreshNow() { if (currentTab === 'overview' && active && viewMode === 'shifts' && view && !view.demo && !$('cardview').hidden) renderNow(view); }
+function refreshNow() {
+  if (currentTab === 'overview' && active && viewMode === 'shifts' && view && !view.demo && !$('cardview').hidden) { renderNow(view); if (issuesDay !== new Date().toDateString()) renderIssues(view); }
+}
 setInterval(refreshNow, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshNow(); });
 function issueRow(i) { const r = el('div', undefined, 'issue ' + i.level); r.append(el('span', i.level === 'violation' ? '⚠ ' : i.level === 'warn' ? '• ' : 'ℹ '), document.createTextNode(I18n.core(i.text))); return r; }
+// ---------- violation candidates: window "today + 56 days", list, card, archive ----------
+let issuesOpen = false, gapsOpen = false;
+const minOrCount = (i, v) => i.unit === 'count' ? String(v) : fmt(v);
+function violRow(i, v) {
+  const d = el('details', undefined, 'viol ' + i.confidence), sum = el('summary');
+  const head = el('span', undefined, 'viol-head'); head.append(el('span', dtLocal(i.at), 'viol-when'), el('span', T('viol.title.' + i.code), 'viol-title')); sum.append(head);
+  d.append(sum);
+  const body = el('div', undefined, 'viol-card');
+  body.append(el('strong', T('viol.ref', { row: i.row, art: i.article })));
+  body.append(kv(T('viol.observed'), i.unit === 'count' ? T('viol.count', { n: i.observed }) : fmt(i.observed)));
+  const lp = { limit: minOrCount(i, i.limit), excess: minOrCount(i, i.excess) };
+  body.append(el('p', i.dir === 'under' ? T('viol.limitUnder', lp) : T('viol.limitOver', lp)));
+  if (i.from !== null && i.to !== null) body.append(kv(T('viol.period'), dtLocal(i.from) + ' – ' + (sameDay(i.from, i.to) ? '' : dLocal(i.to) + ' ') + tLocal(i.to)));
+  body.append(kv(T('viol.status'), i.coverage === 'full' ? T('viol.status.full') : T('viol.status.partial')));
+  body.append(kv(T('viol.conf'), T('viol.conf.' + i.confidence) + (i.reasons.length ? ' · ' + i.reasons.map(r => T('viol.why.' + r)).join('; ') : '')));
+  body.append(kv(T('viol.check'), T('viol.check.' + i.code)));
+  if (i.shiftStart !== null && i.shiftStart !== undefined) { const b = el('button', T('viol.toShift'), 'secondary'); b.type = 'button'; b.onclick = () => jumpToShift(i.shiftStart); body.append(b); }
+  d.append(body);
+  return d;
+}
+function jumpToShift(start) {
+  if (!active) return;
+  viewMode = 'shifts'; UI.set('view', viewMode);
+  const idx = currentView().A.shifts.slice().reverse().findIndex(x => x.start === start);
+  if (idx < 0) return;
+  if (idx >= shown) shown = idx + 1; // the target may be older than the 14 shifts shown by default
+  renderOverview(); go('overview');
+  const c = document.querySelector('#shiftlist [data-start="' + start + '"]');
+  if (c) { c.scrollIntoView({ block: 'start' }); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 2500); }
+}
+let issuesDay = '';
 function renderIssues(v) {
   const box = $('issuecard'); box.replaceChildren();
-  const all = v.A.issues.filter(i => i.level === 'violation');
-  const since = v.tl.end - 28 * 1440, recent = all.filter(i => i.at >= since);
-  box.append(el('h2', T('issues.title')));
-  box.append(kv(T('issues.28d'), String(recent.length), recent.length ? 'warnrow' : ''), kv(T('issues.all'), String(all.length)));
-  for (const i of recent.slice().reverse()) { const r = issueRow(i); r.append(el('small', dtLocal(i.at))); box.append(r); }
+  issuesDay = new Date().toDateString();
+  const rv = Shifts.review(v.A, v.tl, nowMinutes());
+  box.append(el('h2', T('issues.title')), el('small', T('issues.window', { from: dLocal(rv.window.from) })));
+  const cnt = el('button', undefined, 'counter' + (rv.current.length ? ' warn' : '')); cnt.type = 'button'; cnt.setAttribute('aria-expanded', issuesOpen && rv.current.length ? 'true' : 'false');
+  cnt.append(el('span', T('issues.inWindow')), el('strong', String(rv.current.length)));
+  cnt.onclick = () => { issuesOpen = !issuesOpen; renderIssues(v); };
+  box.append(cnt);
+  if (!rv.current.length) box.append(el('p', T('issues.none'), 'note'));
+  else if (issuesOpen) { const list = el('div', undefined, 'viol-list'); for (const i of rv.current) list.append(violRow(i, v)); box.append(list); }
+  if (rv.gaps.length) {
+    const g = el('button', undefined, 'counter warn'); g.type = 'button'; g.setAttribute('aria-expanded', gapsOpen ? 'true' : 'false');
+    g.append(el('span', T('issues.gaps')), el('strong', T('issues.gapsVal', { n: rv.gaps.length, t: fmt(rv.gapMinutes) })));
+    g.onclick = () => { gapsOpen = !gapsOpen; renderIssues(v); };
+    box.append(g);
+    if (gapsOpen) {
+      const list = el('div', undefined, 'viol-list');
+      for (const x of rv.gaps) list.append(kv(T('issues.gapRow', { from: dtLocal(x.a), to: dtLocal(x.b) }), fmt(x.len)));
+      list.append(el('small', T('issues.gapsHint')));
+      box.append(list);
+    }
+  }
+  if (v.conflicts && v.conflicts.length) box.append(el('p', T('issues.conflict', { n: v.conflicts.length }), 'note'));
   box.append(el('p', T('issues.note'), 'note'));
 }
+function renderArchive() {
+  const box = $('archivelist'); if (!box) return; box.replaceChildren();
+  const v = active ? currentView() : null;
+  if (!v) { box.append(el('p', T('archive.noCard'), 'muted')); return; }
+  const rv = Shifts.review(v.A, v.tl, nowMinutes());
+  box.append(kv(T('archive.count'), String(rv.archive.length)));
+  if (!rv.archive.length) box.append(el('p', T('archive.empty'), 'muted'));
+  const list = el('div', undefined, 'viol-list');
+  for (const i of rv.archive) list.append(violRow(i, v));
+  box.append(list);
+}
 function shiftCard(sh) {
-  const c = el('div', undefined, 'panel shift');
+  const c = el('div', undefined, 'panel shift'); c.dataset.start = String(sh.start);
   const head = el('div', undefined, 'sectionhead');
   head.append(el('strong', dLocal(sh.start) + ' · ' + tLocal(sh.start) + ' → ' + (sameDay(sh.start, sh.end) ? '' : dLocal(sh.end) + ' ') + tLocal(sh.end) + (sh.open ? ' ' + T('common.ongoing') : '')), el('span', fmt(sh.span), 'badge'));
   c.append(head);
@@ -233,7 +295,7 @@ function shiftCard(sh) {
   const tags = [(sh.extended ? T('shift.extTag') : ''), (sh.manual ? T('shift.manualTag', { t: fmt(sh.manual) }) : '')].filter(Boolean);
   c.append(el('small', [T('shift.sum', { drive: fmt(sh.drive), work: fmt(sh.work), avail: fmt(sh.availability), brk: fmt(brk) }), ...tags].join(' · ')));
   if (sh.restAfter) {
-    const r = sh.restAfter, parts = [T('shift.restAfter', { len: fmt(r.len) }) + (r.ongoing ? ' ' + T('common.ongoing') : ''), restKind(r.kind) + (sh.restStatus && (r.kind === 'daily' || r.kind === 'dailyShort') ? ', ' + restStatusText(sh.restStatus) + (sh.reducedNo ? ' №' + sh.reducedNo : '') : '')];
+    const r = sh.restAfter, parts = [T('shift.restAfter', { len: fmt(r.len) }) + (r.ongoing ? ' ' + T('common.ongoing') : ''), restKind(r.kind) + (sh.restStatus && (r.kind === 'daily' || r.kind === 'dailyShort' || sh.restStatus === 'weeklyExt' || sh.restStatus === 'unproven') ? ', ' + restStatusText(sh.restStatus) + (sh.reducedNo ? ' №' + sh.reducedNo : '') : '')];
     if (r.unknown) parts.push(T('shift.unknownPart', { t: fmt(r.unknown) }));
     if (r.compensation) parts.push(T('shift.compPart', { t: fmt(r.compensation) }));
     c.append(el('p', parts.join(' · '), 'restline'));
@@ -409,5 +471,5 @@ $('clearall').onclick = async () => {
 if (state.files.length) { const last = state.files[state.files.length - 1]; active = withDays(last); if (active) { day = (currentView() || { local: [1] }).local.length - 1; if (UI.get('view') === 'days') viewMode = 'days'; } }
 renderOverview(); renderCalc(); renderFiles();
 // re-render everything that holds generated text (language switch keeps state, UI-003)
-function rerenderAll() { UI.resay(); renderOverview(); renderCalc(); renderFiles(); if (typeof renderJournal === 'function') renderJournal(); if (typeof rerunResults === 'function') rerunResults(); }
+function rerenderAll() { UI.resay(); renderOverview(); if (currentTab === 'archive') renderArchive(); renderCalc(); renderFiles(); if (typeof renderJournal === 'function') renderJournal(); if (typeof rerunResults === 'function') rerunResults(); }
 $('ble').onclick = () => { location.href = 'tacholab://bluetooth'; };

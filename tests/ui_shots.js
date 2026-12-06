@@ -9,7 +9,7 @@ const [cmd, a, b, ...rest] = process.argv.slice(2);
 const opt = (n, d) => { const i = rest.indexOf(n); return i >= 0 ? rest[i + 1] : d; };
 
 const VIEWPORTS = [[320, 568], [360, 800], [412, 915], [800, 1280], [1280, 720]];
-const SCREENS = ['overview', 'calc', 'journal', 'plan', 'finance', 'files', 'settings', 'more'];
+const SCREENS = ['overview', 'calc', 'journal', 'plan', 'finance', 'files', 'settings', 'archive', 'more'];
 
 async function capture() {
   const bundle = a, out = b; fs.mkdirSync(out, { recursive: true });

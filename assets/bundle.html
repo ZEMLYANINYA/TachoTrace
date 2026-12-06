@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-MWn+5TVcLlE+uMXXa7a7JBJRH16urgzP893XSDO3FDk=' 'sha256-9FTOPPuprBHVDKgnWwqEstR52Cu8sqX+znJxBjCj44Q=' 'sha256-MZ89BO/eoN53GPh2D+p1+lfaqdPm3VfaH9PmxXJiGmI=' 'sha256-aMm69Tm5nYrF7+eAyPz49piCSQykt3bT05tY5RfuyZQ=' 'sha256-gEouo4iBw2qdLkYKFnRRUzTPXvK1Bgfu3s3fTK6pK84=' 'sha256-kTdmFwaTLev6pEdss50m6YbpM2ftyfbo/FBv0OBA1Ck=' 'sha256-5o+doXuVNFRKYcKh77g3JfMfAg9+E2OAU95mDN8wg1Y=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-3KzNi2WImd6FQmKGGp2sOZyrJOSlBfAB8u+8uv4bDHM=' 'sha256-RGAAKS+b00Xp9OzoL1eRzXg38175A4vK8FvtAv3plUs=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-BdpzZ5fb0U0X05jtLm/FR4kDtE+wvzDKLEmfL5/LePI='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace</title><script>'use strict';
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-MWn+5TVcLlE+uMXXa7a7JBJRH16urgzP893XSDO3FDk=' 'sha256-WY6L7IciwM0YzhP+Ho1gLPBByC50L/Z2ITK10/bNoXw=' 'sha256-aezSJ2NFckrOIgHUKonEdxkTN+aRphsrvPkdAegBTck=' 'sha256-H5wiS6is/e4UJFxSkITVstvu5uERmHcnMYEocZdM6qg=' 'sha256-gEouo4iBw2qdLkYKFnRRUzTPXvK1Bgfu3s3fTK6pK84=' 'sha256-NzKNWLcCRA3MBJIUkCdYqREt4jWVTvCxF6SVNALxsCk=' 'sha256-5o+doXuVNFRKYcKh77g3JfMfAg9+E2OAU95mDN8wg1Y=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-Qs08t8sDPFTQnzTIaVRbEIdCPo4ehOv9mlpOb63T+zI=' 'sha256-RGAAKS+b00Xp9OzoL1eRzXg38175A4vK8FvtAv3plUs=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-otlz/SZ5PmS7gKtyVHzn3oo5ZgcFKvy2spRYQLttr8w='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace</title><script>'use strict';
 /* Runs from <head>, before the first paint (bundled as a hashed inline script, so the CSP stays strict).
    Resolves the theme preference (system | light | dark) into <html data-theme>, so a dark phone never flashes a light page.
    The preference lives in the UI-state key 'tacholab-ui-v1' (separate from the data keys, never mixed with stored cards). */
@@ -311,12 +311,29 @@ details[open] summary::before { content: '▾'; }
 .ask-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
 .ask-actions button { flex: 1 1 9em; width: auto; margin-top: 0; }
 .declared .event { border-bottom: 0; padding-top: 0; }
+
+/* violation candidates: counter rows, expandable cards */
+.counter { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: var(--space-2); margin-top: var(--space-2); text-align: left; }
+.counter > * { min-width: 0; overflow-wrap: anywhere; }
+.counter.warn { border-color: var(--warn); }
+.counter strong { font-variant-numeric: tabular-nums; text-align: right; }
+.viol-list { margin-top: var(--space-2); display: grid; gap: var(--space-2); }
+.viol { border: 1px solid var(--line); border-radius: var(--radius-button); background: var(--panel-quiet); padding: 0 var(--space-3); }
+.viol.low { border-style: dashed; }
+.viol summary { margin: 0; padding: var(--space-2) 0; text-align: left; }
+.viol-head { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.viol-when { color: var(--muted); font-size: var(--fs-12); }
+.viol-title { color: var(--text); font-size: var(--fs-14); overflow-wrap: anywhere; }
+.viol-card { padding-bottom: var(--space-3); }
+.viol-card > strong { display: block; overflow-wrap: anywhere; }
+.viol-card p { margin: var(--space-2) 0; overflow-wrap: anywhere; font-size: var(--fs-14); }
+.shift.flash { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style></head><body>
 <header><div><div class="brand">TACHO<span>TRACE</span></div><small data-i18n="hdr.small1"></small></div><div class="pill">OFFLINE</div></header>
 <main><section id="overview" class="screen"><div class="eyebrow" data-i18n="overview.eyebrow1"></div><h1 data-i18n="overview.title1"></h1><div id="empty" class="panel hero"><h2 data-i18n="overview.h1"></h2><p data-i18n="overview.p1"></p><button data-go="files" class="primary" data-i18n="overview.btn1"></button><button id="demo" class="secondary" data-i18n="overview.btn2"></button></div><div id="cardview" hidden><div class="seg"><button data-view="shifts" data-i18n="overview.btn3"></button><button data-view="days" data-i18n="overview.btn4"></button></div><p id="tzinfo" class="muted"></p><div id="shiftview"><small id="shiftinfo"></small><div id="nowcard" class="panel"></div><div id="issuecard" class="panel"></div><div id="shiftlist"></div><button id="moreshifts" class="secondary" hidden data-i18n="overview.btn5"></button></div><div id="dayview" hidden><div class="daytop"><button id="prev" data-i18n-attrs="aria-label:overview.a1">‹</button><div><div id="daydate" class="daydate"></div><small id="dayinfo"></small><input id="datejump" type="date" data-i18n-attrs="aria-label:overview.a2"></div><button id="next" data-i18n-attrs="aria-label:overview.a3">›</button></div><div id="summary" class="metrics"></div><div class="panel"><h2><span data-i18n="overview.h2"></span> <small data-i18n="overview.small1"></small></h2><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div id="timeline" class="timeline"></div><p id="coverage" class="muted"></p></div><div class="panel"><h2 data-i18n="overview.h3"></h2><div id="events"></div></div></div></div></section>
 <section id="calc" class="screen cols" hidden><div class="eyebrow" data-i18n="calc.eyebrow1"></div><h1 data-i18n="calc.title1"></h1><div class="panel"><div class="muted" data-i18n="calc.txt1"></div><div id="remaining" class="big">4:30</div><progress id="driveprogress" max="270" value="0"></progress><p id="calcstatus"></p><p class="note" data-i18n="calc.note1"></p></div><div class="panel"><h2 data-i18n="calc.h1"></h2><label><span data-i18n="calc.lbl1"></span><select id="activity"><option value="drive" data-i18n="calc.opt1"></option><option value="work" data-i18n="calc.opt2"></option><option value="availability" data-i18n="calc.opt3"></option><option value="rest" data-i18n="calc.opt4"></option><option value="unknown" data-i18n="calc.opt5"></option></select></label><label><span data-i18n="calc.lbl2"></span><input id="minutes" type="number" min="1" max="10080" value="45" inputmode="numeric"></label><div class="quick"><button data-min="15">15</button><button data-min="30">30</button><button data-min="45">45</button><button data-min="60">60</button><button data-min="270">270</button></div><button id="add" class="primary" data-i18n="calc.btn1"></button><p id="calcerror" class="error" role="status"></p></div><div class="panel"><div class="sectionhead"><h2 data-i18n="calc.h2"></h2><button id="clearcalc" class="small" data-i18n="calc.btn2"></button></div><div id="calclist"></div></div></section>
 <section id="files" class="screen cols" hidden><div class="eyebrow" data-i18n="files.eyebrow1"></div><h1 data-i18n="files.title1"></h1><div class="panel"><h2>Bluetooth</h2><p data-i18n="files.p1"></p><button id="ble" class="primary" data-i18n="files.btn1"></button></div><div class="panel"><h2 data-i18n="files.h1"></h2><p data-i18n="files.p2"></p><label class="pick"><span data-i18n="files.lbl1"></span><input id="picker" type="file" accept="*/*"></label><p id="importstatus" role="status"></p></div><div class="panel"><h2 data-i18n="files.h2"></h2><div id="filelist"></div></div></section>
-<section id="journal" class="screen cols" hidden><div class="eyebrow" data-i18n="journal.eyebrow1"></div><h1 data-i18n="journal.title1"></h1><div class="panel"><h2 data-i18n="journal.h1"></h2><div class="fields"><label><span data-i18n="journal.lbl1"></span><input id="jstart" type="datetime-local" value=""></label><label><span data-i18n="journal.lbl2"></span><input id="jend" type="datetime-local" value=""></label></div><div class="fields"><label><span data-i18n="journal.lbl3"></span><input id="jdrive" type="number" min="0" step="1" value=""></label><label><span data-i18n="journal.lbl4"></span><input id="jwork" type="number" min="0" step="1" value=""></label><label><span data-i18n="journal.lbl5"></span><input id="jother" type="number" min="0" step="1" value=""></label></div><p class="note" data-i18n="journal.note1"></p><button id="jadd" class="primary" data-i18n="journal.btn1"></button><div id="jmsg" class="result" role="status"></div></div><div class="panel"><h2 data-i18n="journal.h2"></h2><div class="fields"><label><span data-i18n="journal.lbl6"></span><input id="jfrom" type="date" value=""></label><label><span data-i18n="journal.lbl7"></span><input id="jto" type="date" value=""></label></div><button id="jrefresh" class="secondary" data-i18n="journal.btn2"></button><div id="jtot" class="result" role="status"></div><div id="jlist"></div></div><div class="panel"><h2 data-i18n="journal.h3"></h2><p data-i18n="journal.p1"></p><div class="fields"><label><span data-i18n="journal.lbl8"></span><input id="dfrom" type="date" value=""></label><label><span data-i18n="journal.lbl9"></span><input id="dto" type="date" value=""></label></div><button id="dcalc" class="primary" data-i18n="journal.btn3"></button><div id="dout" class="result" role="status"></div><p class="note" data-i18n="journal.note2"></p></div><div class="panel"><h2 data-i18n="journal.h4"></h2><div class="fields"><label><span data-i18n="journal.lbl10"></span><input id="rend" type="datetime-local" value=""></label><label><span data-i18n="journal.lbl11"></span><input id="rstart" type="datetime-local" value=""></label><label><span data-i18n="journal.lbl12"></span><input id="rminutes" type="number" min="0" step="1" value="2700"></label></div><button id="rcalc" class="primary" data-i18n="journal.btn4"></button><div id="rout" class="result" role="status"></div><p class="note" data-i18n="journal.note3"></p></div></section><section id="plan" class="screen cols" hidden><div class="eyebrow" data-i18n="plan.eyebrow1"></div><h1 data-i18n="plan.title1"></h1><div class="panel"><h2 data-i18n="plan.h1"></h2><div class="fields"><label><span data-i18n="plan.lbl1"></span><input id="pstart" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl2"></span><input id="pnow" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl3"></span><input id="pdrive" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl4"></span><input id="psince" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl5"></span><input id="pweek" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl6"></span><input id="pprev" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl7"></span><input id="pextensions" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl8"></span><input id="preductions" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl9"></span><input id="pdoneWork" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl10"></span><input id="pworkWeek" type="number" min="0" step="1" value=""></label></div><label class="check"><input id="pnight" type="checkbox"><span data-i18n="plan.lbl11"></span></label><label class="check"><input id="pextended" type="checkbox"><span data-i18n="plan.lbl12"></span></label><label class="check"><input id="preduced" type="checkbox"><span data-i18n="plan.lbl13"></span></label><label><span data-i18n="plan.lbl14"></span><input id="pweeklyDeadline" type="datetime-local" value=""></label></div><div class="panel"><h2 data-i18n="plan.h2"></h2><div class="fields"><label><span data-i18n="plan.lbl15"></span><input id="pslot" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl16"></span><input id="pclose" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl17"></span><input id="proute" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl18"></span><input id="pservice" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl19"></span><input id="pparking" type="number" min="0" step="1" value="45"></label><label><span data-i18n="plan.lbl20"></span><input id="pextra" type="number" min="0" step="1" value="30"></label></div><button id="pcalc" class="primary" data-i18n="plan.btn1"></button><div id="pout" class="result" role="status"></div><p class="note" data-i18n="plan.note1"></p></div><div class="panel"><h2 data-i18n="plan.h3"></h2><div class="fields"><label><span data-i18n="plan.lbl21"></span><input id="cloading" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl22"></span><input id="cdelivery" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl23"></span><input id="cdoc" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl24"></span><input id="capp" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl25"></span><input id="crefA" type="text" value=""></label><label><span data-i18n="plan.lbl26"></span><input id="crefB" type="text" value=""></label></div><button id="ccalc" class="primary" data-i18n="plan.btn2"></button><div id="cout" class="result" role="status"></div><p class="note" data-i18n="plan.note2"></p></div></section><section id="finance" class="screen cols" hidden><div class="eyebrow" data-i18n="finance.eyebrow1"></div><h1 data-i18n="finance.title1"></h1><div class="panel"><h2 data-i18n="finance.h1"></h2><div class="fields"><label><span data-i18n="finance.lbl1"></span><input id="fdays" type="number" min="0" step="1" value=""></label><label><span data-i18n="finance.lbl2"></span><input id="frate" type="number" min="0" step="0.01" value="420"></label><label><span data-i18n="finance.lbl3"></span><input id="fhours" type="number" min="0" step="0.01" value=""></label><label><span data-i18n="finance.lbl4"></span><input id="fpaid" type="number" min="0" step="0.01" value=""></label></div><label class="check"><input id="fcomparable" type="checkbox"><span data-i18n="finance.lbl5"></span></label><button id="fjournal" class="secondary" data-i18n="finance.btn1"></button><p class="note" data-i18n="finance.note1"></p></div><div class="panel"><h2 data-i18n="finance.h2"></h2><div class="fields"><label><span data-i18n="finance.lbl6"></span><input id="fbase" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl7"></span><input id="fnominal" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl8"></span><input id="fotBase" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl9"></span><input id="fot50" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl10"></span><input id="fot100" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl11"></span><input id="fnight" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl12"></span><input id="fotCredit" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl13"></span><input id="fnightCredit" type="number" min="0" step="0.01" value="0"></label></div><label class="check"><input id="fmincheck" type="checkbox"><span data-i18n="finance.lbl14"></span></label><label><span data-i18n="finance.lbl15"></span><input id="fmineligible" type="number" min="0" step="0.01" value="0"></label><button id="fcalc" class="primary" data-i18n="finance.btn2"></button><div id="fout" class="result" role="status"></div><p class="note" data-i18n="finance.note2"></p></div><div class="panel"><h2 data-i18n="finance.h3"></h2><div class="fields"><label><span data-i18n="finance.lbl16"></span><input id="tfull" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl17"></span><input id="thalf" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl18"></span><input id="tthird" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl19"></span><input id="tgross" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl20"></span><input id="tfx" type="number" min="0" step="0.0001" value=""></label></div><button id="tcalc" class="primary" data-i18n="finance.btn3"></button><div id="tout" class="result" role="status"></div><p class="note" data-i18n="finance.note3"></p></div><div class="panel"><h2 data-i18n="finance.h4"></h2><div class="fields"><label><span data-i18n="finance.lbl21"></span><input id="gfull" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl22"></span><input id="gshort" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl23"></span><input id="gcabEligible" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl24"></span><input id="gcab" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl25"></span><input id="gbreakfast" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl26"></span><input id="glunch" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl27"></span><input id="gdinner" type="number" min="0" step="1" value="0"></label></div><button id="gcalc" class="primary" data-i18n="finance.btn4"></button><div id="gout" class="result" role="status"></div><p class="note" data-i18n="finance.note4"></p></div><div class="panel"><h2 data-i18n="finance.h5"></h2><label><span data-i18n="finance.lbl28"></span><select id="pkind"><option value="unknown" data-i18n="finance.opt1"></option><option value="cross" data-i18n="finance.opt5"></option><option value="cabotage" data-i18n="finance.opt2"></option><option value="bilateral" data-i18n="finance.opt3"></option><option value="transit" data-i18n="finance.opt4"></option></select></label><label><span data-i18n="finance.lbl29"></span><input id="pcountry" type="text" value=""></label><div class="fields"><label><span data-i18n="finance.lbl30"></span><input id="phours" type="number" min="0" step="0.01" value=""></label><label><span data-i18n="finance.lbl31"></span><input id="prate" type="number" min="0" step="0.01" value=""></label><label><span data-i18n="finance.lbl32"></span><input id="pcredit" type="number" min="0" step="0.01" value=""></label></div><button id="postcalc" class="primary" data-i18n="finance.btn5"></button><div id="postout" class="result" role="status"></div><p class="note" data-i18n="finance.note5"></p></div><div class="panel"><h2 data-i18n="finance.h6"></h2><p data-i18n="finance.p1"></p><div id="sources"></div></div></section><section id="settings" class="screen cols" hidden><div class="eyebrow" data-i18n="settings.eyebrow1"></div><h1 data-i18n="settings.title1"></h1><div class="panel" data-golden-skip><h2 data-i18n="settings.themeH"></h2><p data-i18n="settings.themeP"></p><div class="seg wrap" role="group" data-theme><button type="button" data-theme-val="system" aria-pressed="false" data-i18n="settings.theme.system"></button><button type="button" data-theme-val="light" aria-pressed="false" data-i18n="settings.theme.light"></button><button type="button" data-theme-val="dark" aria-pressed="false" data-i18n="settings.theme.dark"></button></div></div><div class="panel" data-golden-skip><h2 data-i18n="settings.langH"></h2><p data-i18n="settings.langP"></p><div class="seg wrap" role="group" data-lang><button type="button" data-lang-val="auto" aria-pressed="false" data-i18n="settings.lang.auto"></button><button type="button" data-lang-val="ru" aria-pressed="false" data-i18n="settings.lang.ru"></button><button type="button" data-lang-val="en" aria-pressed="false" data-i18n="settings.lang.en"></button><button type="button" data-lang-val="pl" aria-pressed="false" data-i18n="settings.lang.pl"></button></div><p class="note" data-i18n="settings.i18nNote"></p></div><div class="panel"><h2 data-i18n="settings.h1"></h2><p data-i18n="settings.p1"></p><p class="note" data-i18n="settings.note1"></p><p data-i18n="settings.p2"></p><p data-i18n="settings.p3"></p><button id="clearall" class="danger" data-i18n="settings.btn1"></button><p id="settingstatus" role="status"></p></div></section><section id="more" class="screen" hidden><div class="eyebrow" data-i18n="more.eyebrow"></div><h1 data-i18n="more.title"></h1><div class="panel"><button data-go="plan" class="secondary"><span aria-hidden="true">◈</span> <span data-i18n="more.plan"></span></button><button data-go="finance" class="secondary"><span aria-hidden="true">zł</span> <span data-i18n="more.finance"></span></button><button data-go="settings" class="secondary"><span aria-hidden="true">⚙</span> <span data-i18n="more.settings"></span></button></div></section></main>
+<section id="journal" class="screen cols" hidden><div class="eyebrow" data-i18n="journal.eyebrow1"></div><h1 data-i18n="journal.title1"></h1><div class="panel"><h2 data-i18n="journal.h1"></h2><div class="fields"><label><span data-i18n="journal.lbl1"></span><input id="jstart" type="datetime-local" value=""></label><label><span data-i18n="journal.lbl2"></span><input id="jend" type="datetime-local" value=""></label></div><div class="fields"><label><span data-i18n="journal.lbl3"></span><input id="jdrive" type="number" min="0" step="1" value=""></label><label><span data-i18n="journal.lbl4"></span><input id="jwork" type="number" min="0" step="1" value=""></label><label><span data-i18n="journal.lbl5"></span><input id="jother" type="number" min="0" step="1" value=""></label></div><p class="note" data-i18n="journal.note1"></p><button id="jadd" class="primary" data-i18n="journal.btn1"></button><div id="jmsg" class="result" role="status"></div></div><div class="panel"><h2 data-i18n="journal.h2"></h2><div class="fields"><label><span data-i18n="journal.lbl6"></span><input id="jfrom" type="date" value=""></label><label><span data-i18n="journal.lbl7"></span><input id="jto" type="date" value=""></label></div><button id="jrefresh" class="secondary" data-i18n="journal.btn2"></button><div id="jtot" class="result" role="status"></div><div id="jlist"></div></div><div class="panel"><h2 data-i18n="journal.h3"></h2><p data-i18n="journal.p1"></p><div class="fields"><label><span data-i18n="journal.lbl8"></span><input id="dfrom" type="date" value=""></label><label><span data-i18n="journal.lbl9"></span><input id="dto" type="date" value=""></label></div><button id="dcalc" class="primary" data-i18n="journal.btn3"></button><div id="dout" class="result" role="status"></div><p class="note" data-i18n="journal.note2"></p></div><div class="panel"><h2 data-i18n="journal.h4"></h2><div class="fields"><label><span data-i18n="journal.lbl10"></span><input id="rend" type="datetime-local" value=""></label><label><span data-i18n="journal.lbl11"></span><input id="rstart" type="datetime-local" value=""></label><label><span data-i18n="journal.lbl12"></span><input id="rminutes" type="number" min="0" step="1" value="2700"></label></div><button id="rcalc" class="primary" data-i18n="journal.btn4"></button><div id="rout" class="result" role="status"></div><p class="note" data-i18n="journal.note3"></p></div></section><section id="plan" class="screen cols" hidden><div class="eyebrow" data-i18n="plan.eyebrow1"></div><h1 data-i18n="plan.title1"></h1><div class="panel"><h2 data-i18n="plan.h1"></h2><div class="fields"><label><span data-i18n="plan.lbl1"></span><input id="pstart" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl2"></span><input id="pnow" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl3"></span><input id="pdrive" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl4"></span><input id="psince" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl5"></span><input id="pweek" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl6"></span><input id="pprev" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl7"></span><input id="pextensions" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl8"></span><input id="preductions" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl9"></span><input id="pdoneWork" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl10"></span><input id="pworkWeek" type="number" min="0" step="1" value=""></label></div><label class="check"><input id="pnight" type="checkbox"><span data-i18n="plan.lbl11"></span></label><label class="check"><input id="pextended" type="checkbox"><span data-i18n="plan.lbl12"></span></label><label class="check"><input id="preduced" type="checkbox"><span data-i18n="plan.lbl13"></span></label><label><span data-i18n="plan.lbl14"></span><input id="pweeklyDeadline" type="datetime-local" value=""></label></div><div class="panel"><h2 data-i18n="plan.h2"></h2><div class="fields"><label><span data-i18n="plan.lbl15"></span><input id="pslot" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl16"></span><input id="pclose" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl17"></span><input id="proute" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl18"></span><input id="pservice" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl19"></span><input id="pparking" type="number" min="0" step="1" value="45"></label><label><span data-i18n="plan.lbl20"></span><input id="pextra" type="number" min="0" step="1" value="30"></label></div><button id="pcalc" class="primary" data-i18n="plan.btn1"></button><div id="pout" class="result" role="status"></div><p class="note" data-i18n="plan.note1"></p></div><div class="panel"><h2 data-i18n="plan.h3"></h2><div class="fields"><label><span data-i18n="plan.lbl21"></span><input id="cloading" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl22"></span><input id="cdelivery" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl23"></span><input id="cdoc" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl24"></span><input id="capp" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl25"></span><input id="crefA" type="text" value=""></label><label><span data-i18n="plan.lbl26"></span><input id="crefB" type="text" value=""></label></div><button id="ccalc" class="primary" data-i18n="plan.btn2"></button><div id="cout" class="result" role="status"></div><p class="note" data-i18n="plan.note2"></p></div></section><section id="finance" class="screen cols" hidden><div class="eyebrow" data-i18n="finance.eyebrow1"></div><h1 data-i18n="finance.title1"></h1><div class="panel"><h2 data-i18n="finance.h1"></h2><div class="fields"><label><span data-i18n="finance.lbl1"></span><input id="fdays" type="number" min="0" step="1" value=""></label><label><span data-i18n="finance.lbl2"></span><input id="frate" type="number" min="0" step="0.01" value="420"></label><label><span data-i18n="finance.lbl3"></span><input id="fhours" type="number" min="0" step="0.01" value=""></label><label><span data-i18n="finance.lbl4"></span><input id="fpaid" type="number" min="0" step="0.01" value=""></label></div><label class="check"><input id="fcomparable" type="checkbox"><span data-i18n="finance.lbl5"></span></label><button id="fjournal" class="secondary" data-i18n="finance.btn1"></button><p class="note" data-i18n="finance.note1"></p></div><div class="panel"><h2 data-i18n="finance.h2"></h2><div class="fields"><label><span data-i18n="finance.lbl6"></span><input id="fbase" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl7"></span><input id="fnominal" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl8"></span><input id="fotBase" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl9"></span><input id="fot50" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl10"></span><input id="fot100" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl11"></span><input id="fnight" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl12"></span><input id="fotCredit" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl13"></span><input id="fnightCredit" type="number" min="0" step="0.01" value="0"></label></div><label class="check"><input id="fmincheck" type="checkbox"><span data-i18n="finance.lbl14"></span></label><label><span data-i18n="finance.lbl15"></span><input id="fmineligible" type="number" min="0" step="0.01" value="0"></label><button id="fcalc" class="primary" data-i18n="finance.btn2"></button><div id="fout" class="result" role="status"></div><p class="note" data-i18n="finance.note2"></p></div><div class="panel"><h2 data-i18n="finance.h3"></h2><div class="fields"><label><span data-i18n="finance.lbl16"></span><input id="tfull" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl17"></span><input id="thalf" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl18"></span><input id="tthird" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl19"></span><input id="tgross" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl20"></span><input id="tfx" type="number" min="0" step="0.0001" value=""></label></div><button id="tcalc" class="primary" data-i18n="finance.btn3"></button><div id="tout" class="result" role="status"></div><p class="note" data-i18n="finance.note3"></p></div><div class="panel"><h2 data-i18n="finance.h4"></h2><div class="fields"><label><span data-i18n="finance.lbl21"></span><input id="gfull" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl22"></span><input id="gshort" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl23"></span><input id="gcabEligible" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl24"></span><input id="gcab" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl25"></span><input id="gbreakfast" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl26"></span><input id="glunch" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl27"></span><input id="gdinner" type="number" min="0" step="1" value="0"></label></div><button id="gcalc" class="primary" data-i18n="finance.btn4"></button><div id="gout" class="result" role="status"></div><p class="note" data-i18n="finance.note4"></p></div><div class="panel"><h2 data-i18n="finance.h5"></h2><label><span data-i18n="finance.lbl28"></span><select id="pkind"><option value="unknown" data-i18n="finance.opt1"></option><option value="cross" data-i18n="finance.opt5"></option><option value="cabotage" data-i18n="finance.opt2"></option><option value="bilateral" data-i18n="finance.opt3"></option><option value="transit" data-i18n="finance.opt4"></option></select></label><label><span data-i18n="finance.lbl29"></span><input id="pcountry" type="text" value=""></label><div class="fields"><label><span data-i18n="finance.lbl30"></span><input id="phours" type="number" min="0" step="0.01" value=""></label><label><span data-i18n="finance.lbl31"></span><input id="prate" type="number" min="0" step="0.01" value=""></label><label><span data-i18n="finance.lbl32"></span><input id="pcredit" type="number" min="0" step="0.01" value=""></label></div><button id="postcalc" class="primary" data-i18n="finance.btn5"></button><div id="postout" class="result" role="status"></div><p class="note" data-i18n="finance.note5"></p></div><div class="panel"><h2 data-i18n="finance.h6"></h2><p data-i18n="finance.p1"></p><div id="sources"></div></div></section><section id="settings" class="screen cols" hidden><div class="eyebrow" data-i18n="settings.eyebrow1"></div><h1 data-i18n="settings.title1"></h1><div class="panel" data-golden-skip><h2 data-i18n="settings.themeH"></h2><p data-i18n="settings.themeP"></p><div class="seg wrap" role="group" data-theme><button type="button" data-theme-val="system" aria-pressed="false" data-i18n="settings.theme.system"></button><button type="button" data-theme-val="light" aria-pressed="false" data-i18n="settings.theme.light"></button><button type="button" data-theme-val="dark" aria-pressed="false" data-i18n="settings.theme.dark"></button></div></div><div class="panel" data-golden-skip><h2 data-i18n="settings.langH"></h2><p data-i18n="settings.langP"></p><div class="seg wrap" role="group" data-lang><button type="button" data-lang-val="auto" aria-pressed="false" data-i18n="settings.lang.auto"></button><button type="button" data-lang-val="ru" aria-pressed="false" data-i18n="settings.lang.ru"></button><button type="button" data-lang-val="en" aria-pressed="false" data-i18n="settings.lang.en"></button><button type="button" data-lang-val="pl" aria-pressed="false" data-i18n="settings.lang.pl"></button></div><p class="note" data-i18n="settings.i18nNote"></p></div><div class="panel"><h2 data-i18n="settings.h1"></h2><p data-i18n="settings.p1"></p><p class="note" data-i18n="settings.note1"></p><p data-i18n="settings.p2"></p><p data-i18n="settings.p3"></p><button id="clearall" class="danger" data-i18n="settings.btn1"></button><p id="settingstatus" role="status"></p></div></section><section id="more" class="screen" hidden><div class="eyebrow" data-i18n="more.eyebrow"></div><h1 data-i18n="more.title"></h1><div class="panel"><button data-go="plan" class="secondary"><span aria-hidden="true">◈</span> <span data-i18n="more.plan"></span></button><button data-go="finance" class="secondary"><span aria-hidden="true">zł</span> <span data-i18n="more.finance"></span></button><button data-go="archive" class="secondary"><span aria-hidden="true">▦</span> <span data-i18n="more.archive"></span></button><button data-go="settings" class="secondary"><span aria-hidden="true">⚙</span> <span data-i18n="more.settings"></span></button></div></section><section id="archive" class="screen" hidden><div class="eyebrow" data-i18n="archive.eyebrow"></div><h1 data-i18n="archive.title"></h1><div class="panel"><p class="muted" data-i18n="archive.intro"></p><div id="archivelist"></div></div></section></main>
 <nav data-i18n-attrs="aria-label:nav.aria"><button data-go="overview" class="active"><span class="nav-icon" aria-hidden="true">◫</span><span class="nav-label" data-i18n="nav.overview"></span></button><button data-go="calc"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label" data-i18n="nav.calc"></span></button><button data-go="journal"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label" data-i18n="nav.journal"></span></button><button data-go="files"><span class="nav-icon" aria-hidden="true">⇩</span><span class="nav-label" data-i18n="nav.files"></span></button><button data-go="more"><span class="nav-icon" aria-hidden="true">⋯</span><span class="nav-label" data-i18n="nav.more"></span></button></nav><script>'use strict';
 /* TachoTrace i18n (UI-003). Locales: ru-RU, en-GB, pl-PL. English is the fallback language.
    Rules this module enforces and tests/ui_contract.js verifies:
@@ -654,6 +671,8 @@ I18n.register("ru", {
     "rs.reduced": "сокращённый (9–11 ч в окне 24 ч)",
     "rs.short": "не уложился в 24 ч",
     "rs.pending": "идёт",
+    "rs.weeklyExt": "продлён до недельного (ст. 8(3))",
+    "rs.unproven": "нет записи — отдых не доказан",
     "dl.unknown": "время выкачки неизвестно",
     "dl.at": "на момент выкачки {t}",
     "dl.ble": " (Bluetooth)",
@@ -704,10 +723,63 @@ I18n.register("ru", {
     "now.weeklyDone": "Обычный недельный отдых выполнен: набрано {d}",
     "now.nextWeekly": "Следующий недельный",
     "now.nextWeeklyVal": "начать не позже чем через 6×24 ч после конца этого (конец отдыха = начало активности)",
-    "issues.title": "Нарушения",
-    "issues.28d": "За последние 28 дней",
-    "issues.all": "За всю историю карты",
-    "issues.note": "Проверка по 561/2006 для одиночного водителя, грузовые перевозки. Подписи DDD не проверены. Не юридическое заключение.",
+    "issues.title": "Кандидаты на нарушение",
+    "issues.window": "Окно проверки: сегодня и 56 дней до него (с {from})",
+    "issues.inWindow": "В окне",
+    "issues.none": "В окне кандидатов нет. Это не доказывает, что всё соблюдено: смотри «нет записи» и охват данных.",
+    "issues.gaps": "Нет записи",
+    "issues.gapsVal": "{n} · {t}",
+    "issues.gapsHint": "Пропуск не считается отдыхом. За эти периоды нужен ручной ввод (карта вынималась) или другая выкачка.",
+    "issues.gapRow": "{from} → {to}",
+    "issues.conflict": "Файлы расходятся за {n} дн.: взята запись более нового файла. Проверь, какой файл верный.",
+    "issues.note": "Проверка по 561/2006 для одиночного водителя, грузовые перевозки. Подписи DDD не проверены. Это кандидаты по данным карты, а не вердикт и не юридическое заключение.",
+    "viol.ref": "{row} · ст. {art} Регламента 561/2006",
+    "viol.observed": "Набрано",
+    "viol.limitOver": "Предел {limit}; превышение {excess}",
+    "viol.limitUnder": "Минимум {limit}; не хватило {excess}",
+    "viol.period": "Период",
+    "viol.status": "Статус",
+    "viol.status.full": "кандидат на нарушение; охват данных полный",
+    "viol.status.partial": "кандидат на нарушение; охват данных неполный",
+    "viol.conf": "Уверенность",
+    "viol.conf.high": "высокая",
+    "viol.conf.medium": "средняя",
+    "viol.conf.low": "низкая",
+    "viol.check": "Проверить",
+    "viol.toShift": "К смене",
+    "viol.count": "{n} раз",
+    "viol.title.driveDay": "Вождение за смену больше 10 ч",
+    "viol.title.extCount": "Третье продление до 10 ч за неделю",
+    "viol.title.break": "Вождение больше 4:30 без перерыва",
+    "viol.title.span": "Смена длиннее 24 ч",
+    "viol.title.window": "Суточный отдых не уложился в 24 ч от начала смены",
+    "viol.title.reducedCount": "Больше 3 сокращённых суточных отдыхов",
+    "viol.title.week": "Вождение за неделю больше 56 ч",
+    "viol.title.fortnight": "Вождение за две недели больше 90 ч",
+    "viol.title.weeklyGap": "Недельный отдых начат позже 6×24 ч",
+    "viol.check.driveDay": "ст. 12 (отклонение по безопасности); корректность записи",
+    "viol.check.extCount": "сколько продлений реально было на этой неделе",
+    "viol.check.break": "квалифицирующий перерыв, экипаж, ст. 12",
+    "viol.check.span": "экипаж (30 ч, ст. 8(5)), ст. 12",
+    "viol.check.window": "ручной ввод, паром/поезд, ст. 12; отдых мог быть продлён до недельного (ст. 8(3))",
+    "viol.check.reducedCount": "не пропущен ли недельный отдых; полнота записи за период",
+    "viol.check.week": "полнота данных за эти недели",
+    "viol.check.fortnight": "полнота данных за эти недели",
+    "viol.check.weeklyGap": "ручной ввод за промежуток; ст. 12 (до 60/120 мин)",
+    "viol.why.unknown": "в смене или неделе есть интервалы без записи",
+    "viol.why.restUnknown": "отдых перед сменой с пропусками",
+    "viol.why.crew": "экипаж: перерыв в движущемся ТС не моделируется",
+    "viol.why.manual": "есть ручной ввод",
+    "viol.why.driver": "есть отдых со слов водителя",
+    "viol.why.weeklyExt": "отдых продлён до недельного (ст. 8(3))",
+    "viol.why.noRecord": "счётчик отдыхов идёт через период без записи",
+    "more.archive": "Архив",
+    "archive.eyebrow": "СТАРШЕ ОКНА ПРОВЕРКИ",
+    "archive.title": "Архив",
+    "archive.intro": "Кандидаты на нарушение старше «сегодня + 56 дней». Для текущей проверки они не нужны; хранятся только как история.",
+    "archive.noCard": "Сначала открой карту на экране «Обзор».",
+    "archive.empty": "Старых кандидатов нет.",
+    "archive.count": "Всего в архиве",
     "shift.sum": "Вождение {drive} · работа {work} · готовность {avail} · перерывы {brk}",
     "shift.extTag": "продление 10 ч",
     "shift.manualTag": "ручной ввод {t}",
@@ -1094,6 +1166,8 @@ I18n.register("en", {
     "rs.reduced": "reduced (9–11 h within the 24 h window)",
     "rs.short": "did not fit in 24 h",
     "rs.pending": "in progress",
+    "rs.weeklyExt": "extended into a weekly rest (Art. 8(3))",
+    "rs.unproven": "no record — rest not proven",
     "dl.unknown": "download time unknown",
     "dl.at": "at the download, {t}",
     "dl.ble": " (Bluetooth)",
@@ -1144,10 +1218,63 @@ I18n.register("en", {
     "now.weeklyDone": "Regular weekly rest completed: {d} reached",
     "now.nextWeekly": "Next weekly rest",
     "now.nextWeeklyVal": "must start no later than 6×24 h after the end of this one (end of rest = start of activity)",
-    "issues.title": "Violations",
-    "issues.28d": "In the last 28 days",
-    "issues.all": "In the whole card history",
-    "issues.note": "A check against 561/2006 for a single driver, goods transport. DDD signatures are not verified. Not a legal opinion.",
+    "issues.title": "Violation candidates",
+    "issues.window": "Check window: today and the 56 days before it (from {from})",
+    "issues.inWindow": "In the window",
+    "issues.none": "No candidates in the window. This does not prove everything was complied with: see \"no record\" and data coverage.",
+    "issues.gaps": "No record",
+    "issues.gapsVal": "{n} · {t}",
+    "issues.gapsHint": "A gap is not rest. These periods need a manual entry (the card was removed) or another download.",
+    "issues.gapRow": "{from} → {to}",
+    "issues.conflict": "The files disagree on {n} day(s): the record from the newer file is used. Check which file is right.",
+    "issues.note": "Reg. 561/2006 check for a single driver, goods transport. DDD signatures are not verified. These are candidates from card data, not a verdict and not legal advice.",
+    "viol.ref": "{row} · Art. {art} of Reg. 561/2006",
+    "viol.observed": "Observed",
+    "viol.limitOver": "Limit {limit}; excess {excess}",
+    "viol.limitUnder": "Minimum {limit}; short by {excess}",
+    "viol.period": "Period",
+    "viol.status": "Status",
+    "viol.status.full": "violation candidate; data coverage complete",
+    "viol.status.partial": "violation candidate; data coverage incomplete",
+    "viol.conf": "Confidence",
+    "viol.conf.high": "high",
+    "viol.conf.medium": "medium",
+    "viol.conf.low": "low",
+    "viol.check": "Check",
+    "viol.toShift": "Go to shift",
+    "viol.count": "{n} times",
+    "viol.title.driveDay": "Driving per shift over 10 h",
+    "viol.title.extCount": "Third extension to 10 h in a week",
+    "viol.title.break": "Driving over 4:30 without a break",
+    "viol.title.span": "Shift longer than 24 h",
+    "viol.title.window": "Daily rest not taken within 24 h of the shift start",
+    "viol.title.reducedCount": "More than 3 reduced daily rests",
+    "viol.title.week": "Weekly driving over 56 h",
+    "viol.title.fortnight": "Driving over 90 h in two weeks",
+    "viol.title.weeklyGap": "Weekly rest started later than 6×24 h",
+    "viol.check.driveDay": "Art. 12 (safety deviation); record correctness",
+    "viol.check.extCount": "how many extensions there really were this week",
+    "viol.check.break": "qualifying break, crew, Art. 12",
+    "viol.check.span": "crew (30 h, Art. 8(5)), Art. 12",
+    "viol.check.window": "manual entry, ferry/train, Art. 12; the rest may have been extended into a weekly one (Art. 8(3))",
+    "viol.check.reducedCount": "whether a weekly rest was missed; completeness of the record for the period",
+    "viol.check.week": "completeness of the data for these weeks",
+    "viol.check.fortnight": "completeness of the data for these weeks",
+    "viol.check.weeklyGap": "manual entry for the gap; Art. 12 (up to 60/120 min)",
+    "viol.why.unknown": "the shift or week has intervals without a record",
+    "viol.why.restUnknown": "the rest before the shift has gaps",
+    "viol.why.crew": "crew: a break in a moving vehicle is not modelled",
+    "viol.why.manual": "manual entries involved",
+    "viol.why.driver": "rest by the driver's word involved",
+    "viol.why.weeklyExt": "rest extended into a weekly rest (Art. 8(3))",
+    "viol.why.noRecord": "the rest counter runs across a period without a record",
+    "more.archive": "Archive",
+    "archive.eyebrow": "OLDER THAN THE CHECK WINDOW",
+    "archive.title": "Archive",
+    "archive.intro": "Violation candidates older than \"today + 56 days\". They are not needed for a current check and are kept only as history.",
+    "archive.noCard": "Open a card on the Overview screen first.",
+    "archive.empty": "No older candidates.",
+    "archive.count": "Total in the archive",
     "shift.sum": "Driving {drive} · work {work} · availability {avail} · breaks {brk}",
     "shift.extTag": "10 h extension",
     "shift.manualTag": "manual entry {t}",
@@ -1618,6 +1745,8 @@ I18n.register("pl", {
     "rs.reduced": "skrócony (9–11 h w oknie 24 h)",
     "rs.short": "nie zmieścił się w 24 h",
     "rs.pending": "trwa",
+    "rs.weeklyExt": "przedłużony do tygodniowego (art. 8 ust. 3)",
+    "rs.unproven": "brak zapisu — odpoczynek niepotwierdzony",
     "dl.unknown": "czas pobrania nieznany",
     "dl.at": "w chwili pobrania {t}",
     "dl.ble": " (Bluetooth)",
@@ -1668,10 +1797,63 @@ I18n.register("pl", {
     "now.weeklyDone": "Regularny odpoczynek tygodniowy zakończony: {d}",
     "now.nextWeekly": "Następny tygodniowy",
     "now.nextWeeklyVal": "rozpocznij najpóźniej 6×24 h po końcu tego (koniec odpoczynku = początek aktywności)",
-    "issues.title": "Naruszenia",
-    "issues.28d": "W ostatnich 28 dniach",
-    "issues.all": "W całej historii karty",
-    "issues.note": "Sprawdzenie wg 561/2006 dla pojedynczego kierowcy, przewóz towarów. Podpisy DDD niezweryfikowane. To nie opinia prawna.",
+    "issues.title": "Kandydaci na naruszenie",
+    "issues.window": "Okno kontroli: dziś i 56 dni wstecz (od {from})",
+    "issues.inWindow": "W oknie",
+    "issues.none": "Brak kandydatów w oknie. To nie dowodzi, że wszystko zachowano: sprawdź „brak zapisu” i pokrycie danych.",
+    "issues.gaps": "Brak zapisu",
+    "issues.gapsVal": "{n} · {t}",
+    "issues.gapsHint": "Luka nie jest odpoczynkiem. Za te okresy potrzebny jest wpis ręczny (karta była wyjęta) lub inne pobranie.",
+    "issues.gapRow": "{from} → {to}",
+    "issues.conflict": "Pliki różnią się za {n} dni: użyto zapisu z nowszego pliku. Sprawdź, który plik jest właściwy.",
+    "issues.note": "Kontrola wg 561/2006 dla jednego kierowcy, transport towarów. Podpisy DDD nie są weryfikowane. To kandydaci z danych karty, nie werdykt i nie opinia prawna.",
+    "viol.ref": "{row} · art. {art} rozp. 561/2006",
+    "viol.observed": "Stwierdzono",
+    "viol.limitOver": "Limit {limit}; przekroczenie {excess}",
+    "viol.limitUnder": "Minimum {limit}; brakuje {excess}",
+    "viol.period": "Okres",
+    "viol.status": "Status",
+    "viol.status.full": "kandydat na naruszenie; pokrycie danych pełne",
+    "viol.status.partial": "kandydat na naruszenie; pokrycie danych niepełne",
+    "viol.conf": "Pewność",
+    "viol.conf.high": "wysoka",
+    "viol.conf.medium": "średnia",
+    "viol.conf.low": "niska",
+    "viol.check": "Sprawdź",
+    "viol.toShift": "Do zmiany",
+    "viol.count": "{n} razy",
+    "viol.title.driveDay": "Jazda w zmianie ponad 10 h",
+    "viol.title.extCount": "Trzecie przedłużenie do 10 h w tygodniu",
+    "viol.title.break": "Jazda ponad 4:30 bez przerwy",
+    "viol.title.span": "Zmiana dłuższa niż 24 h",
+    "viol.title.window": "Odpoczynek dobowy nie mieści się w 24 h od początku zmiany",
+    "viol.title.reducedCount": "Więcej niż 3 skrócone odpoczynki dobowe",
+    "viol.title.week": "Jazda tygodniowa ponad 56 h",
+    "viol.title.fortnight": "Jazda ponad 90 h w dwóch tygodniach",
+    "viol.title.weeklyGap": "Odpoczynek tygodniowy rozpoczęty później niż 6×24 h",
+    "viol.check.driveDay": "art. 12 (odstępstwo ze względów bezpieczeństwa); poprawność zapisu",
+    "viol.check.extCount": "ile przedłużeń rzeczywiście było w tym tygodniu",
+    "viol.check.break": "przerwa kwalifikująca, załoga, art. 12",
+    "viol.check.span": "załoga (30 h, art. 8 ust. 5), art. 12",
+    "viol.check.window": "wpis ręczny, prom/pociąg, art. 12; odpoczynek mógł być przedłużony do tygodniowego (art. 8 ust. 3)",
+    "viol.check.reducedCount": "czy nie pominięto odpoczynku tygodniowego; kompletność zapisu za okres",
+    "viol.check.week": "kompletność danych za te tygodnie",
+    "viol.check.fortnight": "kompletność danych za te tygodnie",
+    "viol.check.weeklyGap": "wpis ręczny za lukę; art. 12 (do 60/120 min)",
+    "viol.why.unknown": "w zmianie lub tygodniu są przedziały bez zapisu",
+    "viol.why.restUnknown": "odpoczynek przed zmianą ma luki",
+    "viol.why.crew": "załoga: przerwa w jadącym pojeździe nie jest modelowana",
+    "viol.why.manual": "występują wpisy ręczne",
+    "viol.why.driver": "występuje odpoczynek według kierowcy",
+    "viol.why.weeklyExt": "odpoczynek przedłużony do tygodniowego (art. 8 ust. 3)",
+    "viol.why.noRecord": "licznik odpoczynków biegnie przez okres bez zapisu",
+    "more.archive": "Archiwum",
+    "archive.eyebrow": "STARSZE NIŻ OKNO KONTROLI",
+    "archive.title": "Archiwum",
+    "archive.intro": "Kandydaci na naruszenie starsi niż „dziś + 56 dni”. Nie są potrzebni do bieżącej kontroli, służą tylko jako historia.",
+    "archive.noCard": "Najpierw otwórz kartę na ekranie Przegląd.",
+    "archive.empty": "Brak starszych kandydatów.",
+    "archive.count": "Razem w archiwum",
     "shift.sum": "Jazda {drive} · praca {work} · gotowość {avail} · przerwy {brk}",
     "shift.extTag": "przedłużenie 10 h",
     "shift.manualTag": "wpis ręczny {t}",
@@ -1978,8 +2160,19 @@ root.Tacho={parseDDD,totals,breakCounter,withDownload,TYPES,sha256Hex};if(typeof
     }
     const dates = [...pick.keys()].sort();
     const days = dates.map(k => pick.get(k).d);
+    // C-2: the same UTC day in two files with different closed records is a CONFLICT, not something to resolve silently
+    const kind = { rest: 1, availability: 2, work: 3, drive: 4 }, conflicts = [];
+    const dayMap = d => { const m = new Uint8Array(DAY); for (const i of d.intervals) if (kind[i.t] && !i.open) m.fill(kind[i.t], i.a, Math.min(DAY, i.b)); return m; };
+    const seen = new Map();
+    for (const f of files) for (const d of f.days) { if (!seen.has(d.date)) seen.set(d.date, []); seen.get(d.date).push(d); }
+    for (const [date, list] of seen) {
+      if (list.length < 2) continue;
+      const chosen = pick.get(date).d, cm = dayMap(chosen); let diff = 0;
+      for (const d of list) { if (d === chosen) continue; const m = dayMap(d); for (let k = 0; k < DAY; k++) if (m[k] && cm[k] && m[k] !== cm[k]) diff++; }
+      if (diff) conflicts.push({ date, minutes: diff });
+    }
     const top = dates.length ? pick.get(dates[dates.length - 1]).f : null;
-    return { days, downloadedAt: top ? top.downloadedAt || null : null, dlSource: top ? top.dlSource || null : null, file: top };
+    return { days, downloadedAt: top ? top.downloadedAt || null : null, dlSource: top ? top.dlSource || null : null, file: top, conflicts };
   }
 
   /* Continuous timeline from UTC day records. Missing days become 'unknown' gaps.
@@ -2064,8 +2257,9 @@ root.Tacho={parseDDD,totals,breakCounter,withDownload,TYPES,sha256Hex};if(typeof
       const unknown = idle.filter(s => s.t === 'unknown').reduce((n, s) => n + s.b - s.a, 0);
       const ongoing = b === tl.end; // touches the end of the data
       if (len >= R.restReduced) {
-        const r = { a, b, len, unknown, rest: len - unknown, ongoing: ongoing && tl.endKnown, kind: classifyRest(len),
+        const r = { a, b, len, unknown, rest: len - unknown, ongoing: ongoing && tl.endKnown, kind: classifyRest(len), provenKind: unknown ? classifyRest(idle.filter(x => x.t === 'rest').reduce((n, x) => n + x.b - x.a, 0)) : classifyRest(len),
           manual: idle.some(s => s.manual), driver: idle.some(s => s.driver), before: cur, after: null };
+        if (unknown) r.runs = idle.filter(x => x.t === 'rest').map(x => [x.a, x.b]); // proven rest only (C-1)
         if (cur) { cur.restAfter = r; cur.closed = true; shifts.push(cur); cur = null; }
         rests.push(r); lastRest = r;
       } else if (cur) cur.segs.push(...idle);
@@ -2125,44 +2319,70 @@ root.Tacho={parseDDD,totals,breakCounter,withDownload,TYPES,sha256Hex};if(typeof
     const weekOf = m => weeks.find(x => x.start === weekStart(m));
 
     const issues = [];
-    const add = (where, level, code, text, at) => { const x = { level, code, text, at }; where.issues.push(x); issues.push(x); };
-    let reduced = 0;
+    // x = evidence for the violation card: row (coverage id), art (article of Reg. 561/2006), observed/limit (minutes, or a count with unit:'count'),
+    // dir 'over' (observed > limit) or 'under' (observed < limit), from/to (UTC minutes), shift, reasons (why the data may not tell the whole story).
+    // A violation here is only a CANDIDATE: the card cannot show Art. 12 reasons, a confirmed crew, ferry/train, etc.
+    const LOW = ['unknown', 'restUnknown', 'crew', 'noRecord'], MID = ['manual', 'driver', 'weeklyExt'];
+    const add = (where, level, code, text, at, x) => {
+      const it = { level, code, text, at };
+      if (x) {
+        const dir = x.dir || 'over', unit = x.unit || 'min', reasons = x.reasons || [];
+        Object.assign(it, { row: x.row, article: x.art, observed: x.observed, limit: x.limit, unit, dir,
+          excess: dir === 'under' ? x.limit - x.observed : x.observed - x.limit, from: x.from === undefined ? null : x.from, to: x.to === undefined ? null : x.to,
+          shiftStart: x.shift ? x.shift.start : null, reasons,
+          coverage: reasons.some(r => LOW.includes(r)) ? 'partial' : 'full',
+          confidence: reasons.some(r => LOW.includes(r)) ? 'low' : reasons.some(r => MID.includes(r)) ? 'medium' : 'high' });
+      }
+      where.issues.push(it); issues.push(it);
+    };
+    // withRest=false for rules that only look inside the shift (4:30, 9/10 h, 24 h span): a gap in the rest BEFORE the shift does not weaken them
+    const why = (sh, more, withRest = true) => { const r = []; if (sh.unknown) r.push('unknown'); if (withRest && sh.restBefore && sh.restBefore.unknown) r.push('restUnknown'); if (sh.crew) r.push('crew'); if (sh.manual) r.push('manual'); if (sh.driver) r.push('driver'); return r.concat(more || []); };
+    const weeklyKind = k => k === 'weekly' || k === 'weeklyReduced';
+    let reduced = 0, chainUncertain = false;
     for (const sh of shifts) {
       const rb = sh.restBefore;
-      if (rb && (rb.kind === 'weekly' || rb.kind === 'weeklyReduced')) reduced = 0;
+      // C-1: only a PROVEN weekly rest restarts the reduced-rest counter; a data gap is not a rest
+      if (rb && weeklyKind(rb.kind)) { if (weeklyKind(rb.provenKind)) { reduced = 0; chainUncertain = false; } else chainUncertain = true; }
       if (sh.crew) add(sh, 'info', 'crew', 'Экипаж (2 водителя): правило 9 ч за 30 ч не проверяется', sh.start);
       if (sh.unknown) add(sh, 'warn', 'unknown', 'Внутри смены есть неизвестные интервалы: расчёт неполный', sh.start);
       if (rb && rb.unknown) add(sh, 'warn', 'restUnknown', 'Отдых перед сменой содержит неизвестные интервалы', rb.a);
       // daily driving
       const wk = weekOf(sh.start);
-      if (sh.drive > R.driveExt) add(sh, 'violation', 'driveDay', 'Вождение за смену больше 10 ч', sh.start);
-      else if (sh.drive > R.driveDay) { sh.extended = true; if (wk) { wk.ext++; if (wk.ext > R.maxExtPerWeek) add(sh, 'violation', 'extCount', 'Третье и более продление до 10 ч за неделю', sh.start); } }
+      if (sh.drive > R.driveExt) add(sh, 'violation', 'driveDay', 'Вождение за смену больше 10 ч', sh.start, { row: 'DR-01', art: '6(1)', observed: sh.drive, limit: R.driveExt, from: sh.start, to: sh.end, shift: sh, reasons: why(sh, [], false) });
+      else if (sh.drive > R.driveDay) { sh.extended = true; if (wk) { wk.ext++; if (wk.ext > R.maxExtPerWeek) add(sh, 'violation', 'extCount', 'Третье и более продление до 10 ч за неделю', sh.start, { row: 'DR-01', art: '6(1)', observed: wk.ext, limit: R.maxExtPerWeek, unit: 'count', from: sh.start, to: sh.end, shift: sh, reasons: why(sh, [], false) }); } }
       // 4:30 rule
-      if (sh.breaks.overAt !== null) add(sh, 'violation', 'break', 'Вождение больше 4:30 без перерыва 45 мин (или 15 + 30)', sh.breaks.overAt);
+      if (sh.breaks.overAt !== null) add(sh, 'violation', 'break', 'Вождение больше 4:30 без перерыва 45 мин (или 15 + 30)', sh.breaks.overAt, { row: 'BR-01', art: '7', observed: sh.breaks.max, limit: R.cont, from: sh.start, to: sh.end, shift: sh, reasons: why(sh, [], false) });
       // daily rest within 24 h of the shift start
       const winEnd = sh.start + DAY, r = sh.restAfter;
-      if (sh.span > DAY) { add(sh, 'violation', 'span', 'Смена длиннее 24 ч', sh.start); continue; }
+      if (sh.span > DAY) { add(sh, 'violation', 'span', 'Смена длиннее 24 ч', sh.start, { row: 'REST-01', art: '8(2)', observed: sh.span, limit: DAY, from: sh.start, to: sh.end, shift: sh, reasons: why(sh, [], false) }); continue; }
       if (!r) {
         sh.restStatus = 'open';
         const restFrom = trailing ? trailing.a : tl.end;
-        if (tl.endKnown && restFrom > winEnd - R.restReduced) add(sh, 'violation', 'window', 'Суточный отдых не начат вовремя: 9 ч уже не помещаются в 24 ч от начала смены', winEnd - R.restReduced);
+        if (tl.endKnown && restFrom > winEnd - R.restReduced) add(sh, 'violation', 'window', 'Суточный отдых не начат вовремя: 9 ч уже не помещаются в 24 ч от начала смены', winEnd - R.restReduced, { row: 'REST-01', art: '8(2)', observed: restFrom - sh.start, limit: DAY - R.restReduced, from: sh.start, to: winEnd, shift: sh, reasons: why(sh) });
         continue;
       }
-      const inWin = Math.min(r.b, winEnd) - r.a;
+      // C-1: when part of the block is a data gap, only the PROVEN rest minutes count
+      const inWin = r.unknown ? r.runs.reduce((n, x) => n + Math.max(0, Math.min(x[1], winEnd) - Math.max(x[0], r.a)), 0) : Math.min(r.b, winEnd) - r.a;
       sh.restInWindow = inWin;
+      // C-1: the gap would have made this a valid daily rest, the proven minutes do not: neither a rest nor a violation — "no record, manual entry needed"
+      if (r.unknown && Math.min(r.b, winEnd) - r.a >= R.restReduced && inWin < R.restReduced && !(r.ongoing && r.b < winEnd)) { sh.restStatus = 'unproven'; sh.restProven = false; chainUncertain = true; continue; }
       if (inWin >= R.restRegular) sh.restStatus = 'regular';
       else if (inWin >= R.restReduced && sh.splitFirst) sh.restStatus = 'split';
       else if (inWin >= R.restReduced) {
         if (r.ongoing && r.b < winEnd) sh.restStatus = 'pending';
+        else if (weeklyKind(r.provenKind)) sh.restStatus = 'weeklyExt'; // Art. 8(3): the daily rest was extended into a weekly one; a weekly rest is not a "reduced daily" rest
         else { sh.restStatus = 'reduced'; reduced++; sh.reducedNo = reduced;
-          if (reduced > R.maxReduced) add(sh, 'violation', 'reducedCount', 'Больше трёх сокращённых суточных отдыхов между недельными', r.a); }
+          if (reduced > R.maxReduced) add(sh, 'violation', 'reducedCount', 'Больше трёх сокращённых суточных отдыхов между недельными', r.a, { row: 'REST-03', art: '8(2)', observed: reduced, limit: R.maxReduced, unit: 'count', from: r.a, to: r.b, shift: sh, reasons: why(sh, chainUncertain ? ['noRecord'] : []) }); }
       } else if (r.ongoing && r.b < winEnd) sh.restStatus = 'pending';
-      else { sh.restStatus = 'short'; add(sh, 'violation', 'window', 'Суточный отдых не уложился в 24 ч от начала смены: в окне ' + hm(Math.max(0, inWin)) + ', нужно не меньше 9:00', r.a); }
+      else { sh.restStatus = 'short'; add(sh, 'violation', 'window', 'Суточный отдых не уложился в 24 ч от начала смены: в окне ' + hm(Math.max(0, inWin)) + ', нужно не меньше 9:00', r.a, { row: 'REST-01', art: '8(2)', observed: Math.max(0, inWin), limit: R.restReduced, dir: 'under', from: sh.start, to: winEnd, shift: sh, reasons: why(sh, weeklyKind(r.provenKind) ? ['weeklyExt'] : []) }); }
       if (r.unknown && sh.restStatus !== 'pending') sh.restProven = false;
     }
+    const lastShiftOf = w => { const l = shifts.filter(x => x.week === w.start); return l.length ? l[l.length - 1] : null; };
+    // a weekly total is only as sure as the data behind it: any unknown minutes (gaps) in the two weeks make it a lower bound
+    const weekWhy = w => segs.some(x => x.t === 'unknown' && x.a < w.start + 7 * DAY && x.b > w.start - 7 * DAY && x.a < tl.end) ? ['unknown'] : [];
     for (const w of weeks) {
-      if (w.drive > R.driveWeek) add(w, 'violation', 'week', 'Вождение за неделю больше 56 ч', w.start);
-      if (w.fortnight !== null && w.fortnight > R.driveFortnight) add(w, 'violation', 'fortnight', 'Вождение за две недели больше 90 ч', w.start);
+      if (w.drive > R.driveWeek) add(w, 'violation', 'week', 'Вождение за неделю больше 56 ч', w.start, { row: 'DR-02', art: '6(2)', observed: w.drive, limit: R.driveWeek, from: w.start, to: w.start + 7 * DAY, shift: lastShiftOf(w), reasons: weekWhy(w) });
+      if (w.fortnight !== null && w.fortnight > R.driveFortnight) add(w, 'violation', 'fortnight', 'Вождение за две недели больше 90 ч', w.start, { row: 'DR-03', art: '6(3)', observed: w.fortnight, limit: R.driveFortnight, from: w.start - 7 * DAY, to: w.start + 7 * DAY, shift: lastShiftOf(w), reasons: weekWhy(w) });
     }
     // weekly rest no later than 6 x 24 h after the previous one
     const weekly = rests.filter(r => r.kind === 'weekly' || r.kind === 'weeklyReduced');
@@ -2170,7 +2390,7 @@ root.Tacho={parseDDD,totals,breakCounter,withDownload,TYPES,sha256Hex};if(typeof
       const prev = weekly[i - 1], w = weekly[i];
       if (w.a > prev.b + R.weeklyGap && !w.unknown && !prev.unknown) {
         const sh = prev.after || shifts[0];
-        add(sh, 'violation', 'weeklyGap', 'Недельный отдых начат позже 6×24 ч после предыдущего', prev.b + R.weeklyGap);
+        add(sh, 'violation', 'weeklyGap', 'Недельный отдых начат позже 6×24 ч после предыдущего', prev.b + R.weeklyGap, { row: 'WR-01', art: '8(6)', observed: w.a - prev.b, limit: R.weeklyGap, from: prev.b, to: w.a, shift: prev.after || shifts[0], reasons: why(prev.after || shifts[0]) });
       }
       if (w.kind === 'weeklyReduced' && !w.ongoing) w.compensation = R.weeklyRegular - w.len;
     }
@@ -2270,7 +2490,29 @@ root.Tacho={parseDDD,totals,breakCounter,withDownload,TYPES,sha256Hex};if(typeof
     return out;
   }
 
-  const api = { R, STALE, mergeFiles, timeline, analyze, localDays, sums, weekStart, breaks, layers };
+
+  /* Violation candidates for the main screen: the road-check window is today + the 56 days before it (Reg. 165/2014 Art. 36),
+     counted from the moment the app is opened (local calendar days). Older candidates are archived, never shown on the main screen.
+     Gaps (no record at all) are listed apart: they are not rest, the driver has to make a manual entry. */
+  const GAP_MIN = 30; // minutes; shorter holes are not worth a line
+  function controlWindow(nowMin) {
+    const d = new Date(nowMin * 60000);
+    return { from: new Date(d.getFullYear(), d.getMonth(), d.getDate() - 56).getTime() / 60000, to: nowMin, days: 57 };
+  }
+  function review(A, tl, nowMin) {
+    const win = controlWindow(nowMin), all = (A && A.issues ? A.issues : []).filter(i => i.level === 'violation');
+    const newest = (x, y) => y.at - x.at;
+    const gaps = [];
+    for (const s of (tl && tl.segs) || []) {
+      if (s.t !== 'unknown') continue;
+      const a = Math.max(s.a, win.from), b = Math.min(s.b, tl.end, nowMin);
+      if (b - a >= GAP_MIN) gaps.push({ a, b, len: b - a, wholeDays: !!s.gap });
+    }
+    return { window: win, current: all.filter(i => i.at >= win.from).sort(newest), archive: all.filter(i => i.at < win.from).sort(newest),
+      gaps, gapMinutes: gaps.reduce((n, g) => n + g.len, 0) };
+  }
+
+  const api = { R, STALE, GAP_MIN, controlWindow, review, mergeFiles, timeline, analyze, localDays, sums, weekStart, breaks, layers };
   root.Shifts = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -2448,12 +2690,12 @@ function buildView(f) {
   const tl = decl.length ? Shifts.timeline(M.days, M.downloadedAt, decl) : tl0, A = decl.length ? Shifts.analyze(tl) : A0;
   // day view lists only local days that have at least one known minute (the card skips days without activity)
   const local = Shifts.localDays(tl).filter(d => d.intervals.some(x => x.t !== 'unknown' && x.t !== 'future'));
-  return { file: f, files: group.length, days: M.days, tl, A, tl0, A0, key, declared: decl, local, generation: own.generation, dl: M.downloadedAt, dlSource: M.dlSource };
+  return { file: f, files: group.length, days: M.days, conflicts: M.conflicts || [], tl, A, tl0, A0, key, declared: decl, local, generation: own.generation, dl: M.downloadedAt, dlSource: M.dlSource };
 }
 
 // ---------- navigation ----------
-const SCREENS = ['overview', 'calc', 'journal', 'plan', 'finance', 'files', 'settings', 'more'];
-const MORE_SCREENS = ['more', 'plan', 'finance', 'settings']; // reachable through the «Ещё» tab, which stays highlighted
+const SCREENS = ['overview', 'calc', 'journal', 'plan', 'finance', 'files', 'settings', 'archive', 'more'];
+const MORE_SCREENS = ['more', 'plan', 'finance', 'settings', 'archive']; // reachable through the «Ещё» tab, which stays highlighted
 let currentTab = 'overview';
 function show(id) {
   if (!SCREENS.includes(id)) id = 'overview';
@@ -2465,6 +2707,7 @@ function show(id) {
   if (id === 'files') renderFiles();
   if (id === 'calc') renderCalc();
   if (id === 'journal' && typeof renderJournal === 'function') renderJournal();
+  if (id === 'archive') renderArchive();
 }
 // every tab change is a history entry, so Android Back walks back through tabs instead of closing the app (UI-022)
 function go(id) { show(id); try { if (location.hash !== '#' + id) history.pushState(null, '', '#' + id); } catch (e) { /* file:// quirks: navigation still works */ } }
@@ -2578,21 +2821,82 @@ function renderNow(v) {
   if (s.weeklyDeadline && !L.weekly) box.append(kv(T('now.weeklyDeadline'), dtLocal(s.weeklyDeadline)));
 }
 // the card does not move, but "now" does: re-draw the card once a minute and when the app comes back to the foreground
-function refreshNow() { if (currentTab === 'overview' && active && viewMode === 'shifts' && view && !view.demo && !$('cardview').hidden) renderNow(view); }
+function refreshNow() {
+  if (currentTab === 'overview' && active && viewMode === 'shifts' && view && !view.demo && !$('cardview').hidden) { renderNow(view); if (issuesDay !== new Date().toDateString()) renderIssues(view); }
+}
 setInterval(refreshNow, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshNow(); });
 function issueRow(i) { const r = el('div', undefined, 'issue ' + i.level); r.append(el('span', i.level === 'violation' ? '⚠ ' : i.level === 'warn' ? '• ' : 'ℹ '), document.createTextNode(I18n.core(i.text))); return r; }
+// ---------- violation candidates: window "today + 56 days", list, card, archive ----------
+let issuesOpen = false, gapsOpen = false;
+const minOrCount = (i, v) => i.unit === 'count' ? String(v) : fmt(v);
+function violRow(i, v) {
+  const d = el('details', undefined, 'viol ' + i.confidence), sum = el('summary');
+  const head = el('span', undefined, 'viol-head'); head.append(el('span', dtLocal(i.at), 'viol-when'), el('span', T('viol.title.' + i.code), 'viol-title')); sum.append(head);
+  d.append(sum);
+  const body = el('div', undefined, 'viol-card');
+  body.append(el('strong', T('viol.ref', { row: i.row, art: i.article })));
+  body.append(kv(T('viol.observed'), i.unit === 'count' ? T('viol.count', { n: i.observed }) : fmt(i.observed)));
+  const lp = { limit: minOrCount(i, i.limit), excess: minOrCount(i, i.excess) };
+  body.append(el('p', i.dir === 'under' ? T('viol.limitUnder', lp) : T('viol.limitOver', lp)));
+  if (i.from !== null && i.to !== null) body.append(kv(T('viol.period'), dtLocal(i.from) + ' – ' + (sameDay(i.from, i.to) ? '' : dLocal(i.to) + ' ') + tLocal(i.to)));
+  body.append(kv(T('viol.status'), i.coverage === 'full' ? T('viol.status.full') : T('viol.status.partial')));
+  body.append(kv(T('viol.conf'), T('viol.conf.' + i.confidence) + (i.reasons.length ? ' · ' + i.reasons.map(r => T('viol.why.' + r)).join('; ') : '')));
+  body.append(kv(T('viol.check'), T('viol.check.' + i.code)));
+  if (i.shiftStart !== null && i.shiftStart !== undefined) { const b = el('button', T('viol.toShift'), 'secondary'); b.type = 'button'; b.onclick = () => jumpToShift(i.shiftStart); body.append(b); }
+  d.append(body);
+  return d;
+}
+function jumpToShift(start) {
+  if (!active) return;
+  viewMode = 'shifts'; UI.set('view', viewMode);
+  const idx = currentView().A.shifts.slice().reverse().findIndex(x => x.start === start);
+  if (idx < 0) return;
+  if (idx >= shown) shown = idx + 1; // the target may be older than the 14 shifts shown by default
+  renderOverview(); go('overview');
+  const c = document.querySelector('#shiftlist [data-start="' + start + '"]');
+  if (c) { c.scrollIntoView({ block: 'start' }); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 2500); }
+}
+let issuesDay = '';
 function renderIssues(v) {
   const box = $('issuecard'); box.replaceChildren();
-  const all = v.A.issues.filter(i => i.level === 'violation');
-  const since = v.tl.end - 28 * 1440, recent = all.filter(i => i.at >= since);
-  box.append(el('h2', T('issues.title')));
-  box.append(kv(T('issues.28d'), String(recent.length), recent.length ? 'warnrow' : ''), kv(T('issues.all'), String(all.length)));
-  for (const i of recent.slice().reverse()) { const r = issueRow(i); r.append(el('small', dtLocal(i.at))); box.append(r); }
+  issuesDay = new Date().toDateString();
+  const rv = Shifts.review(v.A, v.tl, nowMinutes());
+  box.append(el('h2', T('issues.title')), el('small', T('issues.window', { from: dLocal(rv.window.from) })));
+  const cnt = el('button', undefined, 'counter' + (rv.current.length ? ' warn' : '')); cnt.type = 'button'; cnt.setAttribute('aria-expanded', issuesOpen && rv.current.length ? 'true' : 'false');
+  cnt.append(el('span', T('issues.inWindow')), el('strong', String(rv.current.length)));
+  cnt.onclick = () => { issuesOpen = !issuesOpen; renderIssues(v); };
+  box.append(cnt);
+  if (!rv.current.length) box.append(el('p', T('issues.none'), 'note'));
+  else if (issuesOpen) { const list = el('div', undefined, 'viol-list'); for (const i of rv.current) list.append(violRow(i, v)); box.append(list); }
+  if (rv.gaps.length) {
+    const g = el('button', undefined, 'counter warn'); g.type = 'button'; g.setAttribute('aria-expanded', gapsOpen ? 'true' : 'false');
+    g.append(el('span', T('issues.gaps')), el('strong', T('issues.gapsVal', { n: rv.gaps.length, t: fmt(rv.gapMinutes) })));
+    g.onclick = () => { gapsOpen = !gapsOpen; renderIssues(v); };
+    box.append(g);
+    if (gapsOpen) {
+      const list = el('div', undefined, 'viol-list');
+      for (const x of rv.gaps) list.append(kv(T('issues.gapRow', { from: dtLocal(x.a), to: dtLocal(x.b) }), fmt(x.len)));
+      list.append(el('small', T('issues.gapsHint')));
+      box.append(list);
+    }
+  }
+  if (v.conflicts && v.conflicts.length) box.append(el('p', T('issues.conflict', { n: v.conflicts.length }), 'note'));
   box.append(el('p', T('issues.note'), 'note'));
 }
+function renderArchive() {
+  const box = $('archivelist'); if (!box) return; box.replaceChildren();
+  const v = active ? currentView() : null;
+  if (!v) { box.append(el('p', T('archive.noCard'), 'muted')); return; }
+  const rv = Shifts.review(v.A, v.tl, nowMinutes());
+  box.append(kv(T('archive.count'), String(rv.archive.length)));
+  if (!rv.archive.length) box.append(el('p', T('archive.empty'), 'muted'));
+  const list = el('div', undefined, 'viol-list');
+  for (const i of rv.archive) list.append(violRow(i, v));
+  box.append(list);
+}
 function shiftCard(sh) {
-  const c = el('div', undefined, 'panel shift');
+  const c = el('div', undefined, 'panel shift'); c.dataset.start = String(sh.start);
   const head = el('div', undefined, 'sectionhead');
   head.append(el('strong', dLocal(sh.start) + ' · ' + tLocal(sh.start) + ' → ' + (sameDay(sh.start, sh.end) ? '' : dLocal(sh.end) + ' ') + tLocal(sh.end) + (sh.open ? ' ' + T('common.ongoing') : '')), el('span', fmt(sh.span), 'badge'));
   c.append(head);
@@ -2603,7 +2907,7 @@ function shiftCard(sh) {
   const tags = [(sh.extended ? T('shift.extTag') : ''), (sh.manual ? T('shift.manualTag', { t: fmt(sh.manual) }) : '')].filter(Boolean);
   c.append(el('small', [T('shift.sum', { drive: fmt(sh.drive), work: fmt(sh.work), avail: fmt(sh.availability), brk: fmt(brk) }), ...tags].join(' · ')));
   if (sh.restAfter) {
-    const r = sh.restAfter, parts = [T('shift.restAfter', { len: fmt(r.len) }) + (r.ongoing ? ' ' + T('common.ongoing') : ''), restKind(r.kind) + (sh.restStatus && (r.kind === 'daily' || r.kind === 'dailyShort') ? ', ' + restStatusText(sh.restStatus) + (sh.reducedNo ? ' №' + sh.reducedNo : '') : '')];
+    const r = sh.restAfter, parts = [T('shift.restAfter', { len: fmt(r.len) }) + (r.ongoing ? ' ' + T('common.ongoing') : ''), restKind(r.kind) + (sh.restStatus && (r.kind === 'daily' || r.kind === 'dailyShort' || sh.restStatus === 'weeklyExt' || sh.restStatus === 'unproven') ? ', ' + restStatusText(sh.restStatus) + (sh.reducedNo ? ' №' + sh.reducedNo : '') : '')];
     if (r.unknown) parts.push(T('shift.unknownPart', { t: fmt(r.unknown) }));
     if (r.compensation) parts.push(T('shift.compPart', { t: fmt(r.compensation) }));
     c.append(el('p', parts.join(' · '), 'restline'));
@@ -2779,7 +3083,7 @@ $('clearall').onclick = async () => {
 if (state.files.length) { const last = state.files[state.files.length - 1]; active = withDays(last); if (active) { day = (currentView() || { local: [1] }).local.length - 1; if (UI.get('view') === 'days') viewMode = 'days'; } }
 renderOverview(); renderCalc(); renderFiles();
 // re-render everything that holds generated text (language switch keeps state, UI-003)
-function rerenderAll() { UI.resay(); renderOverview(); renderCalc(); renderFiles(); if (typeof renderJournal === 'function') renderJournal(); if (typeof rerunResults === 'function') rerunResults(); }
+function rerenderAll() { UI.resay(); renderOverview(); if (currentTab === 'archive') renderArchive(); renderCalc(); renderFiles(); if (typeof renderJournal === 'function') renderJournal(); if (typeof rerunResults === 'function') rerunResults(); }
 $('ble').onclick = () => { location.href = 'tacholab://bluetooth'; };
 </script><script>'use strict';
 /* Journal, planner, finance and legal checks (UI layer over legal.js). Strings come from the dictionaries;

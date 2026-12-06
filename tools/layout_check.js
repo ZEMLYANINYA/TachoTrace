@@ -18,7 +18,7 @@ const root = path.resolve(__dirname, '..');
 const a = process.argv.slice(2), opt = (n, d) => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : d; };
 const PAGE = opt('--page', 'index.html'), WIDTHS = opt('--widths', '320,360,412').split(',').map(Number);
 const SHOTS = opt('--shots', null), DDD = opt('--ddd', null), ZOOMS = opt('--zoom', '1,1.3').split(',').map(Number); // 1.3 = Android system font scale
-const SCREENS = ['overview', 'calc', 'files', 'journal', 'plan', 'finance', 'settings', 'more'];
+const SCREENS = ['overview', 'calc', 'files', 'journal', 'plan', 'finance', 'settings', 'archive', 'more'];
 const KEY = 'tacholab-v1', AUDIT_KEY = 'tacholab-audit-v3';
 
 // ---------- synthetic stress data (no personal data) ----------
