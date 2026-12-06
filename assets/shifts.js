@@ -64,7 +64,7 @@
       prevEnd = base + DAY;
     }
     const cardEnd = segs.length ? segs[segs.length - 1].b : null;
-    // What the driver said about the time after the last card record (a rest "по словам водителя"). It is a manual entry:
+    // What the driver said about the time after the last card record (a rest the driver vouches for). It is a manual entry:
     // it is calculated like one, shown with its own tag, and it only ever covers minutes the card has no data for.
     let end = cardEnd, declaredMin = 0;
     if (endKnown && Array.isArray(declared)) {
@@ -299,7 +299,7 @@
   }
 
 
-  /* "Сейчас" in three layers that are never mixed (docs: TachoTrace inspector view, stage 2).
+  /* The "Now" card in three layers that are never mixed (inspector view, stage 2).
        fact     what the card says, as of the last card record (tl0.cardEnd); nothing is extended to "now".
        forecast an assumption ("if you have been standing since the download"); only while the card ends in a rest.
        question set when the data are older than STALE: the driver must say what happened since, we do not guess.

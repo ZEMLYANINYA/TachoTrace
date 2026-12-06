@@ -63,4 +63,5 @@ const check = (n, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? '
   check('bridge rejects garbage without crashing', /Ошибка/.test($('importstatus').textContent), $('importstatus').textContent);
   check('no runtime errors at the end', errors.length === 0, JSON.stringify(errors));
   console.log(`\nRESULT: ${pass} passed, ${fail} failed`);
+  process.exit(fail ? 1 : 0); // the app's once-a-minute refresh timer keeps jsdom alive
 })();

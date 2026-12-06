@@ -56,23 +56,29 @@ function parsed(f) {
 }
 function withDays(f) { const p = parsed(f); return p ? { ...f, days: p.days, generation: p.generation, card: p.card || f.card || null } : null; }
 
+// the driver's answers are kept per card, under a short hash (the card number itself is not copied again)
+function cardKey(card, hash) { let h = 5381; const x = card || hash || ''; for (let i = 0; i < x.length; i++) h = ((h << 5) + h + x.charCodeAt(i)) >>> 0; return (card ? 'c' : 'f') + h.toString(36); }
 // ---------- card view: all downloads of the same card merged ----------
 function buildView(f) {
   if (f.demo) {
     const tl = Shifts.timeline(f.days, null);
     // the teaching example is drawn as given (one day 00:00-24:00), not shifted to local time
     const local = f.days.map(d => ({ date: d.date, start: Date.parse(d.date + 'T00:00:00Z') / 60000, len: 1440, intervals: d.intervals }));
-    return { demo: true, file: f, days: f.days, tl, A: Shifts.analyze(tl), local, generation: f.generation, dl: null, dlSource: null };
+    const A = Shifts.analyze(tl);
+    return { demo: true, file: f, days: f.days, tl, A, tl0: tl, A0: A, key: null, declared: [], local, generation: f.generation, dl: null, dlSource: null };
   }
   const own = withDays(f); if (!own) return null;
   const group = state.files.map((x, order) => ({ x, order })).filter(({ x }) => x.hash === f.hash || (own.card && (parsed(x) || {}).card === own.card))
     .map(({ x, order }) => { const p = parsed(x); return p ? { days: p.days, downloadedAt: x.downloadedAt || null, dlSource: x.dlSource || null, order, name: x.name } : null; })
     .filter(Boolean);
   const M = Shifts.mergeFiles(group);
-  const tl = Shifts.timeline(M.days, M.downloadedAt);
+  // tl0/A0 = what the card says (the "fact" layer); tl/A = card + the driver's answers about the time after the download
+  const key = cardKey(own.card || null, f.hash), decl = (state.declared || []).filter(d => d.key === key);
+  const tl0 = Shifts.timeline(M.days, M.downloadedAt), A0 = Shifts.analyze(tl0);
+  const tl = decl.length ? Shifts.timeline(M.days, M.downloadedAt, decl) : tl0, A = decl.length ? Shifts.analyze(tl) : A0;
   // day view lists only local days that have at least one known minute (the card skips days without activity)
   const local = Shifts.localDays(tl).filter(d => d.intervals.some(x => x.t !== 'unknown' && x.t !== 'future'));
-  return { file: f, files: group.length, days: M.days, tl, A: Shifts.analyze(tl), local, generation: own.generation, dl: M.downloadedAt, dlSource: M.dlSource };
+  return { file: f, files: group.length, days: M.days, tl, A, tl0, A0, key, declared: decl, local, generation: own.generation, dl: M.downloadedAt, dlSource: M.dlSource };
 }
 
 // ---------- navigation ----------
@@ -130,17 +136,27 @@ function dlText(v) {
   if (!v.dl) return T('dl.unknown');
   return T('dl.at', { t: dtLocal(Math.floor(v.dl / 60000)) }) + dlSrc(v.dlSource);
 }
+const nowMinutes = () => Math.floor(Date.now() / 60000);
+const ageText = m => m < 60 ? T('now.ageMin', { n: Math.max(1, m) }) : T('now.ageH', { n: Math.floor(m / 60) });
+let askNo = false; // the driver pressed «Нет, ехал»: show what to do instead of a guess
+function declare(v, L) {
+  const q = L.question; if (!q) return;
+  const keep = (state.declared || []).filter(d => !(d.key === v.key && d.b <= v.tl0.cardEnd)); // answers the card has since overtaken
+  const prev = keep.find(d => d.key === v.key && d.b === q.from);
+  const next = prev ? keep.map(d => d === prev ? { ...d, b: q.to, at: Date.now() } : d) : [...keep, { key: v.key, a: q.from, b: q.to, at: Date.now() }];
+  if (save({ ...state, declared: next })) { askNo = false; renderOverview(); }
+}
+function undeclare(v) { if (save({ ...state, declared: (state.declared || []).filter(d => d.key !== v.key) })) { askNo = false; renderOverview(); } }
 function renderNow(v) {
   const box = $('nowcard'); box.replaceChildren();
-  const s = v.A.state, lb = new Set((s && s.lowerBounds) || []); // TT-IR-001: the core marks values that are only lower bounds
+  const s = v.A0.state, lb = new Set((s && s.lowerBounds) || []); // TT-IR-001: the core marks values that are only lower bounds
   const left = (name, value) => UI.atLeast(fmt(value), lb.has(name));
   box.append(el('h2', T('now.title')), el('small', dlText(v)));
   if (!s || !s.known) { box.append(el('p', T('now.noDl'), 'note')); return; }
-  if (s.mode === 'rest') {
-    box.append(kv(T('now.restOn'), T('now.restFrom', { t: tLocal(s.restStart), d: fmt(s.restSoFar) })));
-    if (s.canStartReduced) box.append(kv(T('now.red9', { n: s.reducedLeft }), T('now.from', { t: dtLocal(s.canStartReduced) })));
-    box.append(kv(T('now.reg11'), T('now.from', { t: dtLocal(s.canStartRegular) })), kv(T('now.weekly24'), dtLocal(s.weeklyAt)), kv(T('now.weekly45'), dtLocal(s.weeklyFullAt)));
-  } else if (s.mode === 'shift' || s.mode === 'break') {
+  const L = Shifts.layers(v.tl0, v.A0, v.tl, v.A, nowMinutes());
+  // layer 1 — FACT: only what the card says, as of its last record
+  if (s.mode === 'rest') box.append(kv(T('now.factRest'), T('now.factRestVal', { d: fmt(s.restSoFar), t: dtLocal(L.at) })));
+  else if (s.mode === 'shift' || s.mode === 'break') {
     box.append(kv(T('now.shiftOn'), T('now.from', { t: dtLocal(s.shiftStart) })));
     if (s.mode === 'break') box.append(kv(T('now.break'), fmt(s.breakSoFar)));
     box.append(kv(T('now.shiftDrive'), fmt(s.shiftDrive)));
@@ -152,10 +168,49 @@ function renderNow(v) {
     if (s.restBySplit) box.append(kv(T('now.restBySplit'), dtLocal(s.restBySplit)));
     else if (s.restByReduced) box.append(kv(T('now.restByReduced', { n: s.reducedLeft }), dtLocal(s.restByReduced)));
   } else box.append(el('p', T('now.none'), 'muted'));
+  if (L.age >= 1) box.append(el('small', T('now.dataAge', { age: ageText(L.age) })));
+  // layer 3 — QUESTION: data are older than the threshold, so the driver says what happened; nothing is guessed
+  if (L.question) {
+    const q = el('div', undefined, 'ask');
+    q.append(el('strong', T('now.ask', { t: dtLocal(L.question.from) })), el('small', T('now.askHint', { age: ageText(L.question.minutes) })));
+    const acts = el('div', undefined, 'ask-actions');
+    const yes = el('button', T('now.askYes'), 'primary'), no = el('button', T('now.askNo'), 'secondary');
+    yes.type = no.type = 'button'; yes.onclick = () => declare(v, L); no.onclick = () => { askNo = true; renderNow(v); };
+    acts.append(yes, no); q.append(acts);
+    if (askNo) {
+      q.append(el('p', T('now.askNoText'), 'note'));
+      const more = el('div', undefined, 'ask-actions'), dl = el('button', T('now.askDl'), 'secondary'), man = el('button', T('now.askManual'), 'secondary');
+      dl.type = man.type = 'button'; dl.onclick = () => go('files'); man.onclick = () => go('calc'); more.append(dl, man); q.append(more);
+    }
+    box.append(q);
+  }
+  // what the driver already said (counted as a manual entry, marked everywhere)
+  if (v.tl.declaredMin > 0) {
+    const d = el('div', undefined, 'declared');
+    d.append(kv(T('now.declared'), T('now.declaredVal', { from: dtLocal(v.tl0.cardEnd), to: dtLocal(v.tl.end), d: fmt(v.tl.declaredMin) })));
+    const undo = el('button', T('now.declaredUndo'), 'secondary'); undo.type = 'button'; undo.onclick = () => undeclare(v); d.append(undo);
+    box.append(d);
+  }
+  if (L.weekly) {
+    box.append(el('p', T('now.weeklyDone', { d: fmt(L.weekly.len) }) + (L.weekly.driver ? ' · ' + T('act.driver') : ''), 'note'), kv(T('now.nextWeekly'), T('now.nextWeeklyVal')));
+  }
+  // layer 2 — FORECAST: grey, labelled as an assumption; marks already passed are in the past tense
+  const marks = L.forecast.filter(f => !(L.weekly && f.passed && (f.id === 'weekly24' || f.id === 'weekly45')));
+  if (marks.length) {
+    const f = el('div', undefined, 'forecast');
+    f.append(el('small', L.question ? T('now.fcHeadAssume') : v.tl.declaredMin > 0 ? T('now.fcHeadDriver') : T('now.fcHeadFresh')));
+    const label = { red9: () => T('now.red9', { n: s.reducedLeft }), reg11: () => T('now.reg11'), weekly24: () => T('now.weekly24'), weekly45: () => T('now.weekly45') };
+    for (const m of marks) f.append(kv(label[m.id](), (m.passed ? T('now.fcPast', { t: dtLocal(m.at) }) : T('now.fcFuture', { t: dtLocal(m.at) }))));
+    box.append(f);
+  }
   box.append(kv(T('now.weekDrive'), T('now.weekVal', { drive: fmt(s.weekDrive), left: left('weekLeft', s.weekLeft) })));
   if (s.fortnightLeft !== null && s.fortnightLeft !== undefined) box.append(kv(T('now.fortnight'), left('fortnightLeft', s.fortnightLeft)));
-  if (s.weeklyDeadline) box.append(kv(T('now.weeklyDeadline'), dtLocal(s.weeklyDeadline)));
+  if (s.weeklyDeadline && !L.weekly) box.append(kv(T('now.weeklyDeadline'), dtLocal(s.weeklyDeadline)));
 }
+// the card does not move, but "now" does: re-draw the card once a minute and when the app comes back to the foreground
+function refreshNow() { if (currentTab === 'overview' && active && viewMode === 'shifts' && view && !view.demo && !$('cardview').hidden) renderNow(view); }
+setInterval(refreshNow, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshNow(); });
 function issueRow(i) { const r = el('div', undefined, 'issue ' + i.level); r.append(el('span', i.level === 'violation' ? '⚠ ' : i.level === 'warn' ? '• ' : 'ℹ '), document.createTextNode(I18n.core(i.text))); return r; }
 function renderIssues(v) {
   const box = $('issuecard'); box.replaceChildren();
@@ -187,7 +242,7 @@ function shiftCard(sh) {
   const det = el('details'), sum = el('summary', T('shift.records', { n: sh.segs.length })); det.append(sum);
   det.addEventListener('toggle', () => {
     if (!det.open || det.childElementCount > 1) return;
-    for (const s of sh.segs) det.append(row(s.t, act(s.t) + (s.manual ? ' · ' + T('act.manual') : '') + (s.open ? ' · ' + T('act.current') : ''), (sameDay(sh.start, s.a) ? '' : dLocal(s.a) + ' ') + tLocal(s.a) + ' – ' + tLocal(s.b), fmt(s.b - s.a)));
+    for (const s of sh.segs) det.append(row(s.t, act(s.t) + (s.driver ? ' · ' + T('act.driver') : s.manual ? ' · ' + T('act.manual') : '') + (s.open ? ' · ' + T('act.current') : ''), (sameDay(sh.start, s.a) ? '' : dLocal(s.a) + ' ') + tLocal(s.a) + ' – ' + tLocal(s.b), fmt(s.b - s.a)));
   });
   c.append(det);
   return c;
@@ -222,7 +277,7 @@ function renderDay() {
   for (const a of d.intervals) {
     const s = el('div', undefined, 'segment ' + a.t + (a.manual ? ' manual' : '')); s.style.width = ((a.b - a.a) / d.len * 100) + '%';
     s.title = `${clock(a.a)}–${clock(a.b)} ${act(a.t)}`; $('timeline').append(s);
-    $('events').append(row(a.t, act(a.t) + (a.manual ? ' · ' + T('act.manual') : '') + (a.open ? ' · ' + T('act.currentAtDl') : ''), `${clock(a.a)} – ${clock(a.b)}`, fmt(a.b - a.a)));
+    $('events').append(row(a.t, act(a.t) + (a.driver ? ' · ' + T('act.driver') : a.manual ? ' · ' + T('act.manual') : '') + (a.open ? ' · ' + T('act.currentAtDl') : ''), `${clock(a.a)} – ${clock(a.b)}`, fmt(a.b - a.a)));
   }
   $('coverage').textContent = T('day.cov', { unk: fmt(t.unknown), wd: fmt(t.work + t.drive) }) + (t.future ? T('day.covFuture', { t: fmt(t.future) }) : '') +
     (d.len !== 1440 ? T('day.covLen', { len: fmt(d.len) }) : '') + T('day.covNote');

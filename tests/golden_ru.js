@@ -123,7 +123,7 @@ const rec = (k, v) => { snap[k] = v; };
   if (mode === 'record') {
     fs.writeFileSync(goldenPath, JSON.stringify(snap, null, 1) + '\n');
     console.log('recorded', Object.keys(snap).length, 'snapshots ->', goldenPath, '| js errors:', errors.length);
-    return;
+    process.exit(0); // the app's once-a-minute refresh timer keeps jsdom alive
   }
   let gold = JSON.parse(fs.readFileSync(goldenPath, 'utf8'));
   // Reviewed, intended wording changes of the TachoTrace UI refactor (v0.5 text -> ui/stage1). With --migrate the old snapshot is

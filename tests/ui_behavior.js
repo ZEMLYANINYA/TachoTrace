@@ -140,6 +140,49 @@ const screens = ['overview', 'calc', 'journal', 'plan', 'finance', 'files', 'set
     check('TT-IR-001 hook: values marked as lower bounds are prefixed with ≥', /≥ \d+:\d\d/.test(txt) || txt === 'NO STATE', txt.slice(0, 200));
     await ctx.close();
   }
+
+  // ---- stage 2: «Сейчас» in three layers (control case, synthetic times; clock = Sun 06.12 20:41 local)
+  {
+    const { ctx, page, errors } = await openApp(browser, bundle, { width: 360, height: 800, theme: 'dark', locale: 'ru', withData: false });
+    const days = [
+      { date: '2026-12-04', intervals: [{ a: 0, b: 325, t: 'rest' }, { a: 325, b: 989, t: 'drive' }, { a: 989, b: 1440, t: 'rest' }] },
+      { date: '2026-12-05', intervals: [{ a: 0, b: 1440, t: 'rest', open: true, openType: 'rest' }] }];
+    await page.evaluate(d => {
+      const f = { hash: 'synthetic-control', name: 'control.ddd', size: 1, days: d, generation: 2, card: 'SYNTH-0001', downloadedAt: Date.UTC(2026, 11, 5, 14, 37), dlSource: 'ble', importedAt: 1, first: '2026-12-04', last: '2026-12-05', dayCount: 2 };
+      save({ ...state, files: [f] }); showFile(state.files[0]);
+    }, days);
+    await page.clock.setSystemTime(new Date(2026, 11, 6, 20, 41));
+    const now = () => page.evaluate(() => { renderNow(currentView()); return document.getElementById('nowcard').textContent; });
+    let t = await now();
+    check('fact: rest by card with its own time, not extended to now', /Отдых по карте22:08 на Сб 05\.12 15:37/.test(t), t.slice(0, 200));
+    check('data age is stated (29 h)', /Данным 29 ч/.test(t), t.slice(0, 200));
+    check('forecast is labelled as an assumption and passed marks are past tense', /Предположение: если стоишь без активности с выкачки/.test(t) && /45 ч \(недельный\)набрано Вс 06\.12 14:29/.test(t), t);
+    check('question is asked with the card end time', /С Сб 05\.12 15:37 ты стоял\?/.test(t), t);
+    check('no "weekly done" claim before the driver answers', !/недельный отдых выполнен/.test(t));
+    await page.evaluate(() => [...document.querySelectorAll('#nowcard .ask-actions button')].find(b => /Нет, ехал/.test(b.textContent)).click());
+    t = await page.evaluate(() => document.getElementById('nowcard').textContent);
+    check('"No" leads to re-download / manual entry, nothing is saved', /Выкачать карту/.test(t) && /Ручной ввод/.test(t) && !(await page.evaluate(() => (state.declared || []).length)), t.slice(-160));
+    await page.evaluate(() => [...document.querySelectorAll('#nowcard .ask-actions button')].find(b => /Да, стоял/.test(b.textContent)).click());
+    t = await page.evaluate(() => document.getElementById('nowcard').textContent);
+    check('"Yes" → driver-tagged rest 29:04 from the card end', /Со слов водителяСб 05\.12 15:37 → Вс 06\.12 20:41 · 29:04/.test(t), t);
+    check('regular weekly rest done, 51:12, marked as the driver\'s word', /Обычный недельный отдых выполнен: набрано 51:12 · со слов водителя/.test(t), t);
+    check('next weekly rule is stated (6×24 h after the end)', /Следующий недельный.*6×24 ч/.test(t), t);
+    check('question is gone after the answer', !/ты стоял\?/.test(t));
+    check('only an additive key is stored next to files/calc', await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('tacholab-v1')); return Object.keys(v).sort().join() === 'calc,declared,files' && v.declared.length === 1 && Object.keys(v.declared[0]).sort().join() === 'a,at,b,key'; }));
+    check('no card number in the stored answer', await page.evaluate(() => !JSON.stringify(JSON.parse(localStorage.getItem('tacholab-v1')).declared).includes('SYNTH')));
+    // a minute later the same answer is extended by a new one, never silently
+    await page.clock.setSystemTime(new Date(2026, 11, 6, 20, 52));
+    t = await now();
+    check('11 min later: not asked again (under the threshold), answer not extended silently', !/ты стоял\?/.test(t) && /→ Вс 06\.12 20:41/.test(t), t);
+    await page.clock.setSystemTime(new Date(2026, 11, 6, 22, 0));
+    t = await now();
+    check('later visit: asked again from the end of the previous answer', /С Вс 06\.12 20:41 ты стоял\?/.test(t), t);
+    await page.evaluate(() => [...document.querySelectorAll('#nowcard button')].find(b => /Убрать ответ/.test(b.textContent)).click());
+    t = await page.evaluate(() => document.getElementById('nowcard').textContent);
+    check('undo removes the answer and the question returns from the card end', /С Сб 05\.12 15:37 ты стоял\?/.test(t) && !(await page.evaluate(() => state.declared.length)), t);
+    check('no page errors in the three-layer flow', errors.length === 0, errors.join('|'));
+    await ctx.close();
+  }
   await browser.close();
   console.log(`\nUI BEHAVIOUR: ${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

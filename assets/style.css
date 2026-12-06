@@ -144,3 +144,12 @@ details[open] summary::before { content: '▾'; }
   .screen.cols > .eyebrow, .screen.cols > h1 { grid-column: 1 / -1; }
   .screen[hidden] { display: none; }
 }
+
+/* "Сейчас": fact (normal) / forecast (grey, an assumption) / question to the driver */
+.forecast { margin-top: var(--space-3); color: var(--muted); }
+.forecast .event strong { font-weight: 500; color: var(--muted); }
+.ask, .declared { margin-top: var(--space-3); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-button); background: var(--panel-quiet); }
+.ask > strong { display: block; overflow-wrap: anywhere; }
+.ask-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.ask-actions button { flex: 1 1 9em; width: auto; margin-top: 0; }
+.declared .event { border-bottom: 0; padding-top: 0; }
