@@ -75,9 +75,10 @@ function buildView(f) {
 }
 
 // ---------- navigation ----------
+const MORE_SCREENS = ['more', 'plan', 'finance', 'settings']; // reachable through the «Ещё» tab
 function go(id) {
   document.querySelectorAll('.screen').forEach(x => x.hidden = x.id !== id);
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x.dataset.go === id));
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x.dataset.go === id || (x.dataset.go === 'more' && MORE_SCREENS.includes(id))));
   window.scrollTo(0, 0);
   if (id === 'files') renderFiles();
   if (id === 'calc') renderCalc();
