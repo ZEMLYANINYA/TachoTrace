@@ -35,13 +35,13 @@
 
   /* Continuous timeline from UTC day records. Missing days become 'unknown' gaps.
      The newest open tail gets its real type up to the download moment; without it, it stays 'unknown'. */
-  function timeline(days, downloadedAt) {
+  function timeline(days, downloadedAt, declared) {
     const dl = Number.isFinite(downloadedAt) ? Math.floor(downloadedAt / 60000) : null;
     const segs = [];
     const push = s => {
       if (s.b <= s.a) return;
       const l = segs[segs.length - 1];
-      if (l && l.b === s.a && l.t === s.t && !!l.manual === !!s.manual && !!l.crew === !!s.crew && !!l.open === !!s.open) l.b = s.b;
+      if (l && l.b === s.a && l.t === s.t && !!l.manual === !!s.manual && !!l.driver === !!s.driver && !!l.crew === !!s.crew && !!l.open === !!s.open) l.b = s.b;
       else segs.push(s);
     };
     let prevEnd = null, endKnown = false;
@@ -63,8 +63,17 @@
       }
       prevEnd = base + DAY;
     }
-    const end = segs.length ? segs[segs.length - 1].b : null;
-    return { segs, end, endKnown };
+    const cardEnd = segs.length ? segs[segs.length - 1].b : null;
+    // What the driver said about the time after the last card record (a rest "по словам водителя"). It is a manual entry:
+    // it is calculated like one, shown with its own tag, and it only ever covers minutes the card has no data for.
+    let end = cardEnd, declaredMin = 0;
+    if (endKnown && Array.isArray(declared)) {
+      for (const d of declared.slice().sort((x, y) => x.a - y.a)) {
+        const a = Math.max(d.a, end);
+        if (Number.isFinite(d.b) && d.b > a) { push({ t: 'rest', a, b: d.b, manual: true, driver: true }); declaredMin += d.b - a; end = d.b; }
+      }
+    }
+    return { segs, end, endKnown, cardEnd, declaredMin };
   }
 
   function classifyRest(len) {
@@ -107,7 +116,7 @@
       const ongoing = b === tl.end; // touches the end of the data
       if (len >= R.restReduced) {
         const r = { a, b, len, unknown, rest: len - unknown, ongoing: ongoing && tl.endKnown, kind: classifyRest(len),
-          manual: idle.some(s => s.manual), before: cur, after: null };
+          manual: idle.some(s => s.manual), driver: idle.some(s => s.driver), before: cur, after: null };
         if (cur) { cur.restAfter = r; cur.closed = true; shifts.push(cur); cur = null; }
         rests.push(r); lastRest = r;
       } else if (cur) cur.segs.push(...idle);
@@ -136,6 +145,7 @@
       sh.drive = sum('drive'); sh.work = sum('work'); sh.availability = sum('availability');
       sh.rest = sum('rest'); sh.unknown = sum('unknown');
       sh.manual = sh.segs.filter(s => s.manual).reduce((n, s) => n + s.b - s.a, 0);
+      sh.driver = sh.segs.filter(s => s.driver).reduce((n, s) => n + s.b - s.a, 0);
       sh.crew = sh.segs.some(s => s.crew);
       sh.open = !sh.closed;
       // longest uninterrupted rest inside the shift (first part of a split daily rest needs >= 3 h)
@@ -270,7 +280,7 @@
       for (let j = i; j < segs.length && segs[j].a < b0; j++) {
         const s = segs[j], a = Math.max(s.a, a0), b = Math.min(s.b, b0);
         if (a > cursor) iv.push({ a: cursor - a0, b: a - a0, t: 'unknown' });
-        if (b > a) { const x = { a: a - a0, b: b - a0, t: s.t }; if (s.manual) x.manual = true; if (s.open) x.open = true; iv.push(x); }
+        if (b > a) { const x = { a: a - a0, b: b - a0, t: s.t }; if (s.manual) x.manual = true; if (s.driver) x.driver = true; if (s.open) x.open = true; iv.push(x); }
         cursor = Math.max(cursor, b);
       }
       if (cursor < b0) iv.push({ a: cursor - a0, b: b0 - a0, t: tl.endKnown && cursor >= tl.end ? 'future' : 'unknown' });
@@ -288,7 +298,30 @@
     return o;
   }
 
-  const api = { R, mergeFiles, timeline, analyze, localDays, sums, weekStart, breaks };
+
+  /* "Сейчас" in three layers that are never mixed (docs: TachoTrace inspector view, stage 2).
+       fact     what the card says, as of the last card record (tl0.cardEnd); nothing is extended to "now".
+       forecast an assumption ("if you have been standing since the download"); only while the card ends in a rest.
+       question set when the data are older than STALE: the driver must say what happened since, we do not guess.
+       weekly   the rest that is running (card + what the driver said) already is a regular weekly rest.
+     tl0/A0 = card only, tl/A = card + the driver's answers. All times are epoch minutes. */
+  const STALE = Object.freeze({ rest: 60, other: 15 }); // minutes: last status rest / drive, work, availability
+  function layers(tl0, A0, tl, A, nowMin) {
+    const s0 = A0 && A0.state;
+    if (!s0 || !s0.known || tl0.end === null) return { known: false };
+    const at = tl0.end, out = { known: true, at, age: Math.max(0, nowMin - at), mode: s0.mode, forecast: [], question: null, weekly: null };
+    if (s0.mode === 'rest') {
+      const f = [['red9', s0.canStartReduced], ['reg11', s0.canStartRegular], ['weekly24', s0.weeklyAt], ['weekly45', s0.weeklyFullAt]];
+      out.forecast = f.filter(x => x[1]).map(([id, t]) => ({ id, at: t, passed: t <= nowMin }));
+    }
+    const last = tl.segs[tl.segs.length - 1], gap = nowMin - tl.end;
+    if (last && gap >= (last.t === 'rest' ? STALE.rest : STALE.other)) out.question = { from: tl.end, to: nowMin, minutes: gap, lastType: last.t };
+    const s = A && A.state, r = A && A.rests[A.rests.length - 1];
+    if (s && s.mode === 'rest' && s.restSoFar >= R.weeklyRegular && r && r.ongoing) out.weekly = { len: s.restSoFar, start: s.restStart, driver: !!r.driver, gapDays: 6 };
+    return out;
+  }
+
+  const api = { R, STALE, mergeFiles, timeline, analyze, localDays, sums, weekStart, breaks, layers };
   root.Shifts = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

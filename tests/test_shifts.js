@@ -105,6 +105,41 @@ if (process.env.TZ === 'Europe/Warsaw') {
   check('DST start day has 23 h', L2.find(x => x.date === '2026-03-29').len, 1380);
 } else console.log('skip (run with TZ=Europe/Warsaw)');
 
+console.log('\n== "Сейчас" layers: fact / forecast / question (control case, synthetic times only) ==');
+{
+  // Fri 04.12 shift 06:25→17:29 local (Warsaw, UTC+1), card downloaded Sat 05.12 15:37 local, looked at Sun 06.12 20:41 local.
+  const m = iso => Date.parse(iso) / 60000, dl = Date.parse('2026-12-05T14:37:00Z'), now = m('2026-12-06T19:41:00Z'); // dl in ms (as stored), the rest in epoch minutes
+  // like a real card: the last day ends with an open interval, the download time is inside it
+  const D = days('2026-12-04', [['rest', 5 * H + 25], ['drive', 11 * H + 4], ['rest', 2 * DAY, { open: true, openType: 'rest' }]]).filter(x => x.date <= '2026-12-05');
+  const tl0 = S.timeline(D, dl), A0 = S.analyze(tl0);
+  let L = S.layers(tl0, A0, tl0, A0, now);
+  check('fact is anchored at the card end, not at "now"', [L.known, L.at === m('2026-12-05T14:37:00Z'), L.mode, L.age], [true, true, 'rest', 29 * H + 4]);
+  check('weekly 45 h mark is Sun 13:29 UTC and already passed', L.forecast.find(f => f.id === 'weekly45'), { id: 'weekly45', at: m('2026-12-06T13:29:00Z'), passed: true });
+  check('reduced/regular daily marks are past too', L.forecast.filter(f => f.id === 'red9' || f.id === 'reg11').every(f => f.passed), true);
+  check('stale data → question with the gap from the card end', L.question && [L.question.from === L.at, L.question.to === now, L.question.lastType], [true, true, 'rest']);
+  check('no weekly "done" claim from the card alone (22 h of data)', L.weekly, null);
+
+  // Answer "yes, standing": declared interval card end → now, taken as a manual rest "со слов водителя".
+  const decl = [{ a: tl0.end, b: now }], tl = S.timeline(D, dl, decl), A = S.analyze(tl);
+  L = S.layers(tl0, A0, tl, A, now);
+  check('declared rest extends only after the card end', [tl.cardEnd === tl0.end, tl.end === now, tl.declaredMin], [true, true, now - tl0.end]);
+  check('layers stay card-only: fact unchanged by the answer', L.at, tl0.end);
+  check('answered → no further question', L.question, null);
+  check('regular weekly rest shown as done: 51:12, from Fri 16:29 UTC, driver-tagged', L.weekly && [L.weekly.len, L.weekly.start === m('2026-12-04T16:29:00Z'), L.weekly.driver], [51 * H + 12, true, true]);
+  const r = A.rests[A.rests.length - 1];
+  check('the rest block carries the driver flag and counts as manual', [r.driver, r.manual], [true, true]);
+  check('declared minutes never overwrite real data (interval inside card data is clipped)', S.timeline(D, dl, [{ a: tl0.end - 600, b: tl0.end + 30 }]).declaredMin, 30);
+  check('declared interval before the card end is ignored', S.timeline(D, dl, [{ a: tl0.end - 600, b: tl0.end - 10 }]).declaredMin, 0);
+
+  // Freshness: no question while the data are fresh; thresholds differ by last status.
+  check('fresh rest data (30 min) → no question', S.layers(tl0, A0, tl0, A0, tl0.end + 30).question, null);
+  check('rest data 60 min old → question', !!S.layers(tl0, A0, tl0, A0, tl0.end + 60).question, true);
+  const Dd = days('2026-12-04', [['rest', 5 * H + 25], ['drive', 11 * H + 4 + 20, { open: true, openType: 'drive' }]]);
+  const t1 = S.timeline(Dd, Date.parse('2026-12-04T16:49:00Z')), a1 = S.analyze(t1);
+  check('after driving: 14 min → no question, 15 min → question', [!!S.layers(t1, a1, t1, a1, t1.end + 14).question, !!S.layers(t1, a1, t1, a1, t1.end + 15).question], [false, true]);
+  check('no forecast while the last status is not rest', S.layers(t1, a1, t1, a1, t1.end + 15).forecast, []);
+}
+
 // Optional: real card + expectations from the driver's own notebook (local fixtures only).
 if (process.argv[5]) {
   const T = require(path.resolve(process.argv[3])), fs = require('fs');
