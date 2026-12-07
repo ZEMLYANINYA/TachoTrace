@@ -258,6 +258,7 @@ const screens = ['overview', 'calc', 'journal', 'plan', 'finance', 'files', 'set
     check('pay: day rate line is 3 × 350', /Днёвка: 3 дн\./.test(t) && /1050/.test(t.replace(/\s| /g, '')), t.slice(0, 400));
     check('pay: countries where each shift opened and closed', /DE → FR/.test(t) && /FR → PL/.test(t) && /PL → PL/.test(t), t.slice(-420));
     check('pay: meal-cost compensation line in EUR (shift 1 closes in FR, shift 2 in PL → none)', /Компенсация питания, EUR/.test(t) && /без компенсации/.test(t), t.slice(0, 600));
+    check('pay: days by the country where the shift closed', /Дни по стране закрытия смены(FR 1 · PL 2|PL 2 · FR 1)/.test(t), t.slice(0, 900));
     check('pay: the result is labelled an estimate', /оценочно/.test(t));
     await page.evaluate(() => { document.querySelector('[data-lang-val="en"]').click(); });
     t = await page.evaluate(() => document.getElementById('ddout').textContent);

@@ -472,6 +472,8 @@ I18n.register("pl", {
     "finance.dn": "To szacunek do własnej kontroli, nie lista płac. Stawka dzienna i „wypłacono” pochodzą z pierwszego bloku tej strony. Rekompensata wyżywienia liczona jest wg stawek z Twojej umowy lub regulaminu: ustawa nie zawiera stawki wyżywienia wg krajów. Art. 26f ust. 1 ustawy o czasie pracy kierowców: kierowca w transporcie międzynarodowym nie jest w podróży służbowej w rozumieniu Kodeksu pracy; art. 26g: pracodawca może zwracać udokumentowane wydatki, a kwota do 60 EUR za dzień pobytu za granicą jest wyłączona z podstawy składek. Tabela orientacyjna (Rozp. MPiPS z 29.01.2013, stawki bez zmian od 29.11.2022) to tylko wskazówka. Noc według Kodeksu pracy: 8 godzin ustalonych przez pracodawcę w przedziale 21:00–07:00; czterogodzinna pora nocna z ustawy z 2004 r. służy tylko do limitów czasu pracy.",
     "fin.dd.h": "h",
     "fin.dd.noCard": "Najpierw otwórz kartę kierowcy na karcie DDD",
+    "fin.dd.byClose": "Dni wg kraju zakończenia zmiany",
+    "fin.dd.byCloseBorder": "W tym kraj pochodzi z granic, a nie z zapisu końca zmiany: {n}",
     "fin.dd.fRates": "Nie udało się odczytać w „Moich stawkach”: {list}",
     "fin.dd.badPeriod": "Sprawdź okres: data „od” nie może być późniejsza niż „do”",
     "fin.dd.none": "W wybranym okresie nie ma zamkniętych zmian",

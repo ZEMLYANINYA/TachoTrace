@@ -472,6 +472,8 @@ I18n.register("en", {
     "finance.dn": "This is an estimate for your own check, not a payslip. The day rate and «paid» come from the first block of this page. Meal-cost compensation uses the rates from your contract or pay regulations: the act has no per-country meal rate. Art. 26f(1) of the driver working-time act: an international driver is not on a business trip under the Labour Code; art. 26g: the employer may reimburse documented expenses, and up to 60 EUR per day abroad is excluded from the contribution base. The reference table (Rozp. MPiPS 29.01.2013, rates unchanged since 29.11.2022) is only a guide. Night follows the Labour Code: the 8 hours set by the employer inside 21:00–07:00; the four-hour night of the 2004 act is for working-time limits only.",
     "fin.dd.h": "h",
     "fin.dd.noCard": "Open a driver card on the DDD tab first",
+    "fin.dd.byClose": "Days by the country where the shift closed",
+    "fin.dd.byCloseBorder": "Of these the country comes from border crossings, not from the end-of-shift record: {n}",
     "fin.dd.fRates": "Could not read in «My rates»: {list}",
     "fin.dd.badPeriod": "Check the period: the «from» date cannot be later than «to»",
     "fin.dd.none": "There are no closed shifts in the selected period",

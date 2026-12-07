@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-MWn+5TVcLlE+uMXXa7a7JBJRH16urgzP893XSDO3FDk=' 'sha256-P/LNbsLDG3PfLNzExXYt8aY00KzUXU1VpGw3gRx2gao=' 'sha256-KSNQYIf9YHu+D2N+h6UXI+/EOp4ND2XtWm0dUFLZBrE=' 'sha256-dftz+b4ixdE5WYtRrivg1zxks51jFBHX2lDzTqM5UsU=' 'sha256-rR3AIJHjPasdFLelLkU8LHB2Etzq2MAQKqEGhfxOcJ0=' 'sha256-v7pAZKUKKAE0F2KCEg4jk5QkJY0cwILKgyEi/egjdqo=' 'sha256-ACQM0IEc/aDBQsVWLpbqVAyRjsi9EPPEQnWXjAjRkRg=' 'sha256-emrPY2/wrvfSTlb3S7NAoTInhBTHT6zmbI3snuAiLj0=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-6e22aVL2mV04dr1wOlNWaY4vs10euX26wfQhD79vkxc=' 'sha256-I06LY4V0FuidOGl5Cckmqbt0Z6Sr5Fz3aC/ALcmi4zE=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-cKyB+JLe4yk1vefIl3HjF0UTvTwPJOtEM4I0qsS8cPQ='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace</title><script>'use strict';
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-MWn+5TVcLlE+uMXXa7a7JBJRH16urgzP893XSDO3FDk=' 'sha256-9A/HnCcy/YyooQZ8NbqLpC6IAo02QN9a8IpI4CybXZM=' 'sha256-bs5PbTELwQsT7mDNVbSa3EiqWgtItFDUZYZqJ0HjwoU=' 'sha256-S0rlxlcIpLSFnp+BjwfXqk0MvVM0CWateim3Pp6+BZQ=' 'sha256-rR3AIJHjPasdFLelLkU8LHB2Etzq2MAQKqEGhfxOcJ0=' 'sha256-v7pAZKUKKAE0F2KCEg4jk5QkJY0cwILKgyEi/egjdqo=' 'sha256-ACQM0IEc/aDBQsVWLpbqVAyRjsi9EPPEQnWXjAjRkRg=' 'sha256-D4t/XbeOXytnrlZKv+TAqDjI1c3fX5MSmd5mjMJ+wQw=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-6e22aVL2mV04dr1wOlNWaY4vs10euX26wfQhD79vkxc=' 'sha256-dU4Ya2FpOpAtPLlr15R3WAwg6ijfTvdMb8XmH1486YY=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-cKyB+JLe4yk1vefIl3HjF0UTvTwPJOtEM4I0qsS8cPQ='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace</title><script>'use strict';
 /* Runs from <head>, before the first paint (bundled as a hashed inline script, so the CSP stays strict).
    Resolves the theme preference (system | light | dark) into <html data-theme>, so a dark phone never flashes a light page.
    The preference lives in the UI-state key 'tacholab-ui-v1' (separate from the data keys, never mixed with stored cards). */
@@ -924,6 +924,8 @@ I18n.register("ru", {
     "finance.dn": "Это оценка для самопроверки, не расчётный листок. Ставка за день и «выплачено» берутся из первого блока страницы. Компенсация питания считается по ставкам из твоего договора или regulaminu: в законе нет ставки питания по странам. Art. 26f ust. 1 закона о времени работы водителей: водитель международных перевозок не в командировке по KP; art. 26g: работодатель может возмещать документально подтверждённые расходы, а сумма до 60 EUR за день за границей исключается из базы взносов. Справочная таблица (Rozp. MPiPS 29.01.2013, ставки без изменений с 29.11.2022) — только ориентир. Ночь считается по Kodeks pracy: 8 часов, которые задал работодатель внутри 21:00–07:00; четырёхчасовая ночь из закона 2004 г. нужна только для лимитов времени работы.",
     "fin.dd.h": "ч",
     "fin.dd.noCard": "Сначала открой карту водителя на вкладке DDD",
+    "fin.dd.byClose": "Дни по стране закрытия смены",
+    "fin.dd.byCloseBorder": "Из них страна взята по границам, а не по записи конца смены: {n}",
     "fin.dd.fRates": "Не разобрал в «Моих ставках»: {list}",
     "fin.dd.badPeriod": "Проверь период: дата «с» не может быть позже «по»",
     "fin.dd.none": "В выбранном периоде нет закрытых смен",
@@ -1499,6 +1501,8 @@ I18n.register("en", {
     "finance.dn": "This is an estimate for your own check, not a payslip. The day rate and «paid» come from the first block of this page. Meal-cost compensation uses the rates from your contract or pay regulations: the act has no per-country meal rate. Art. 26f(1) of the driver working-time act: an international driver is not on a business trip under the Labour Code; art. 26g: the employer may reimburse documented expenses, and up to 60 EUR per day abroad is excluded from the contribution base. The reference table (Rozp. MPiPS 29.01.2013, rates unchanged since 29.11.2022) is only a guide. Night follows the Labour Code: the 8 hours set by the employer inside 21:00–07:00; the four-hour night of the 2004 act is for working-time limits only.",
     "fin.dd.h": "h",
     "fin.dd.noCard": "Open a driver card on the DDD tab first",
+    "fin.dd.byClose": "Days by the country where the shift closed",
+    "fin.dd.byCloseBorder": "Of these the country comes from border crossings, not from the end-of-shift record: {n}",
     "fin.dd.fRates": "Could not read in «My rates»: {list}",
     "fin.dd.badPeriod": "Check the period: the «from» date cannot be later than «to»",
     "fin.dd.none": "There are no closed shifts in the selected period",
@@ -2160,6 +2164,8 @@ I18n.register("pl", {
     "finance.dn": "To szacunek do własnej kontroli, nie lista płac. Stawka dzienna i „wypłacono” pochodzą z pierwszego bloku tej strony. Rekompensata wyżywienia liczona jest wg stawek z Twojej umowy lub regulaminu: ustawa nie zawiera stawki wyżywienia wg krajów. Art. 26f ust. 1 ustawy o czasie pracy kierowców: kierowca w transporcie międzynarodowym nie jest w podróży służbowej w rozumieniu Kodeksu pracy; art. 26g: pracodawca może zwracać udokumentowane wydatki, a kwota do 60 EUR za dzień pobytu za granicą jest wyłączona z podstawy składek. Tabela orientacyjna (Rozp. MPiPS z 29.01.2013, stawki bez zmian od 29.11.2022) to tylko wskazówka. Noc według Kodeksu pracy: 8 godzin ustalonych przez pracodawcę w przedziale 21:00–07:00; czterogodzinna pora nocna z ustawy z 2004 r. służy tylko do limitów czasu pracy.",
     "fin.dd.h": "h",
     "fin.dd.noCard": "Najpierw otwórz kartę kierowcy na karcie DDD",
+    "fin.dd.byClose": "Dni wg kraju zakończenia zmiany",
+    "fin.dd.byCloseBorder": "W tym kraj pochodzi z granic, a nie z zapisu końca zmiany: {n}",
     "fin.dd.fRates": "Nie udało się odczytać w „Moich stawkach”: {list}",
     "fin.dd.badPeriod": "Sprawdź okres: data „od” nie może być późniejsza niż „do”",
     "fin.dd.none": "W wybranym okresie nie ma zamkniętych zmian",
@@ -2985,6 +2991,9 @@ root.Legal={rules,sources,date,shift,journal,sumDDD,planner,minimum,payroll,poli
       rows.push({ start: s.start, end: s.end, span: s.end - s.start, workMin, availMin, unknownMin, nightMin, open: stripGeo(open), close: stripGeo(close), abroad, diem });
     }
 
+    // Days by the country where the shift CLOSED (end-of-shift place record first, border timeline as fallback). Only shifts count: periods without the card are not days.
+    const closeDays = {};
+    for (const r of rows) { const k = r.close.iso || r.open.iso || '?'; const e = closeDays[k] || (closeDays[k] = { days: 0, place: 0, border: 0 }); e.days++; if (r.close.src === 'place') e.place++; else e.border++; }
     const workH = tot.work / 60, availH = tot.avail / 60, nightH = tot.night / 60;
     // Overtime is settled per calendar month (norm = weekdays x 8 h) unless the driver gives one norm for the whole period.
     // Public holidays are not subtracted: enter the exact norm if the month has them.
@@ -3027,7 +3036,7 @@ root.Legal={rules,sources,date,shift,journal,sumDDD,planner,minimum,payroll,poli
       dnevka: { days, rate: o.rate, total: dayPay, effectiveHourly: payableH > 0 && o.rate > 0 ? dayPay / payableH : null, gap: o.rate > 0 ? dayPay - statutory : null },
       paid: o.paid === null ? null : { amount: o.paid, vsDnevka: o.rate > 0 ? o.paid - dayPay : null, vsStatutory: o.paid - statutory },
       dieta: { byCurrency: dietaBy, eurPLN, missing: dietaMissing },
-      tax, mismatches, noGeo, openShift, flags
+      closeDays, tax, mismatches, noGeo, openShift, flags
     };
   }
 
@@ -3804,6 +3813,10 @@ function payFromDDD() {
   const by = r.dieta.byCurrency;
   if (by.EUR) { items.push([T('fin.dd.dEur'), money(by.EUR, 'EUR')]); if (r.dieta.eurPLN !== null) items.push([T('fin.dd.dPln'), money(r.dieta.eurPLN)]); }
   for (const c of Object.keys(by)) if (c !== 'EUR' && by[c]) items.push([T('fin.dd.dCur', { cur: c }), money(by[c], c)]);
+  const cd = Object.entries(r.closeDays).sort((x, y) => y[1].days - x[1].days || (x[0] < y[0] ? -1 : 1));
+  items.push([T('fin.dd.byClose'), cd.map(([k, e]) => k + ' ' + e.days).join(' · ')]);
+  const viaBorder = cd.reduce((n, [, e]) => n + e.border, 0);
+  if (viaBorder) items.push(T('fin.dd.byCloseBorder', { n: viaBorder }));
   items.push([T('fin.dd.abroad'), T('fin.dd.abroadVal', { full: r.tax.full, half: r.tax.half, third: r.tax.third })]);
   const fl = { unknown: T('fin.dd.fUnknown'), geoMismatch: T('fin.dd.fMismatch', { n: r.mismatches }), noGeo: T('fin.dd.fNoGeo'), partialGeo: T('fin.dd.fPartialGeo'), openShift: T('fin.dd.fOpen'),
     dietaMissing: T('fin.dd.fDieta', { list: r.dieta.missing.join(', ') }), belowBaseline: T('fin.dd.fBelow'), partialMonth: T('fin.dd.fPartialMonth') };

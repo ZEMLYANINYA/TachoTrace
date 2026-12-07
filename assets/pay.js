@@ -124,6 +124,9 @@
       rows.push({ start: s.start, end: s.end, span: s.end - s.start, workMin, availMin, unknownMin, nightMin, open: stripGeo(open), close: stripGeo(close), abroad, diem });
     }
 
+    // Days by the country where the shift CLOSED (end-of-shift place record first, border timeline as fallback). Only shifts count: periods without the card are not days.
+    const closeDays = {};
+    for (const r of rows) { const k = r.close.iso || r.open.iso || '?'; const e = closeDays[k] || (closeDays[k] = { days: 0, place: 0, border: 0 }); e.days++; if (r.close.src === 'place') e.place++; else e.border++; }
     const workH = tot.work / 60, availH = tot.avail / 60, nightH = tot.night / 60;
     // Overtime is settled per calendar month (norm = weekdays x 8 h) unless the driver gives one norm for the whole period.
     // Public holidays are not subtracted: enter the exact norm if the month has them.
@@ -166,7 +169,7 @@
       dnevka: { days, rate: o.rate, total: dayPay, effectiveHourly: payableH > 0 && o.rate > 0 ? dayPay / payableH : null, gap: o.rate > 0 ? dayPay - statutory : null },
       paid: o.paid === null ? null : { amount: o.paid, vsDnevka: o.rate > 0 ? o.paid - dayPay : null, vsStatutory: o.paid - statutory },
       dieta: { byCurrency: dietaBy, eurPLN, missing: dietaMissing },
-      tax, mismatches, noGeo, openShift, flags
+      closeDays, tax, mismatches, noGeo, openShift, flags
     };
   }
 

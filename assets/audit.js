@@ -186,6 +186,10 @@ function payFromDDD() {
   const by = r.dieta.byCurrency;
   if (by.EUR) { items.push([T('fin.dd.dEur'), money(by.EUR, 'EUR')]); if (r.dieta.eurPLN !== null) items.push([T('fin.dd.dPln'), money(r.dieta.eurPLN)]); }
   for (const c of Object.keys(by)) if (c !== 'EUR' && by[c]) items.push([T('fin.dd.dCur', { cur: c }), money(by[c], c)]);
+  const cd = Object.entries(r.closeDays).sort((x, y) => y[1].days - x[1].days || (x[0] < y[0] ? -1 : 1));
+  items.push([T('fin.dd.byClose'), cd.map(([k, e]) => k + ' ' + e.days).join(' · ')]);
+  const viaBorder = cd.reduce((n, [, e]) => n + e.border, 0);
+  if (viaBorder) items.push(T('fin.dd.byCloseBorder', { n: viaBorder }));
   items.push([T('fin.dd.abroad'), T('fin.dd.abroadVal', { full: r.tax.full, half: r.tax.half, third: r.tax.third })]);
   const fl = { unknown: T('fin.dd.fUnknown'), geoMismatch: T('fin.dd.fMismatch', { n: r.mismatches }), noGeo: T('fin.dd.fNoGeo'), partialGeo: T('fin.dd.fPartialGeo'), openShift: T('fin.dd.fOpen'),
     dietaMissing: T('fin.dd.fDieta', { list: r.dieta.missing.join(', ') }), belowBaseline: T('fin.dd.fBelow'), partialMonth: T('fin.dd.fPartialMonth') };

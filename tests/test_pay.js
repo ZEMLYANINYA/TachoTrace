@@ -94,6 +94,7 @@ check('per-diem EUR total and PLN at fx 4', [r.dieta.byCurrency.EUR, r.dieta.eur
 const ro = Pay.compute({ ...base, opts: { ...base.opts, dietaBy: 'open' } });
 near('per-diem by opening country: DE 49 full + FR 55 x 1/2 (8 h = 1/3)', ro.dieta.byCurrency.EUR, 49 + 55 / 3);
 check('days abroad for the tax block (shift 1 full, shift 2 touched FR at 8 h = 1/3)', [r.tax.abroadDays, r.tax.full, r.tax.half, r.tax.third], [2, 1, 0, 1]);
+check('days by the country where the shift closed (end-of-shift place records)', r.closeDays, { FR: { days: 1, place: 1, border: 0 }, PL: { days: 1, place: 1, border: 0 } });
 check('no flags in the clean case', r.flags, []);
 
 console.log('\n== pay.js: overtime, flags, edge cases ==');
@@ -105,6 +106,7 @@ const rOpen = Pay.compute({ ...base, shifts: [s1, { ...s2, closed: false }] });
 check('open shift is not counted and flagged', [rOpen.totals.days, rOpen.flags.includes('openShift')], [1, true]);
 const rUnk = Pay.compute({ ...base, shifts: [{ ...s1, unknown: 90 }] });
 check('unknown minutes are reported and flagged, never paid', [rUnk.totals.unknownH, rUnk.flags.includes('unknown'), rUnk.statutory.parts.work], [1.5, true, 300]);
+check('closeDays: border fallback is counted separately, no-geo shifts go under ?', [Pay.compute({ ...base, geo: { places: [], crossings: [{ at: s1.start - 10, left: 0x28, entered: 0x0D }] } }).closeDays.DE, Pay.compute({ ...base, geo: { places: [], crossings: [] } }).closeDays['?'].days], [{ days: 2, place: 0, border: 2 }, 2]);
 check('no geo: shifts still priced, flagged noGeo', Pay.compute({ ...base, geo: { places: [], crossings: [] } }).flags, ['noGeo']);
 check('mismatch counted', Pay.compute({ ...base, geo: { places: geo.places.map(p => ({ ...p, type: p.type + 2 })), crossings: [{ at: s1.start - 10, left: 0x28, entered: 0x01 }] } }).flags.includes('geoMismatch'), true);
 check('country without a reference rate is reported (HR is in the table, MT is not)', Pay.compute({ ...base, geo: { places: [{ at: s1.start, type: 0, country: 0x21 }, { at: s1.end, type: 1, country: 0x21 }], crossings: [] } }).dieta.missing, ['MT']);
