@@ -50,11 +50,11 @@ function parsed(f) {
   if (f.demo) return f;
   if (parsedCache.has(f.hash)) return parsedCache.get(f.hash);
   let p = null;
-  try { p = f.raw ? Tacho.parseDDD(unb64(f.raw)) : (f.days ? { days: f.days, generation: f.generation, card: f.card || null } : null); }
+  try { p = f.raw ? Tacho.parseDDD(unb64(f.raw)) : (f.days ? { days: f.days, generation: f.generation, card: f.card || null, places: f.places || [], crossings: f.crossings || [] } : null); }
   catch (e) { p = null; }
   parsedCache.set(f.hash, p); return p;
 }
-function withDays(f) { const p = parsed(f); return p ? { ...f, days: p.days, generation: p.generation, card: p.card || f.card || null } : null; }
+function withDays(f) { const p = parsed(f); return p ? { ...f, days: p.days, generation: p.generation, card: p.card || f.card || null, places: p.places || [], crossings: p.crossings || [] } : null; }
 
 // the driver's answers are kept per card, under a short hash (the card number itself is not copied again)
 function cardKey(card, hash) { let h = 5381; const x = card || hash || ''; for (let i = 0; i < x.length; i++) h = ((h << 5) + h + x.charCodeAt(i)) >>> 0; return (card ? 'c' : 'f') + h.toString(36); }
@@ -65,11 +65,11 @@ function buildView(f) {
     // the teaching example is drawn as given (one day 00:00-24:00), not shifted to local time
     const local = f.days.map(d => ({ date: d.date, start: Date.parse(d.date + 'T00:00:00Z') / 60000, len: 1440, intervals: d.intervals }));
     const A = Shifts.analyze(tl);
-    return { demo: true, file: f, days: f.days, tl, A, tl0: tl, A0: A, key: null, declared: [], local, generation: f.generation, dl: null, dlSource: null };
+    return { demo: true, file: f, days: f.days, geo: { places: [], crossings: [] }, tl, A, tl0: tl, A0: A, key: null, declared: [], local, generation: f.generation, dl: null, dlSource: null };
   }
   const own = withDays(f); if (!own) return null;
   const group = state.files.map((x, order) => ({ x, order })).filter(({ x }) => x.hash === f.hash || (own.card && (parsed(x) || {}).card === own.card))
-    .map(({ x, order }) => { const p = parsed(x); return p ? { days: p.days, downloadedAt: x.downloadedAt || null, dlSource: x.dlSource || null, order, name: x.name } : null; })
+    .map(({ x, order }) => { const p = parsed(x); return p ? { days: p.days, places: p.places || [], crossings: p.crossings || [], downloadedAt: x.downloadedAt || null, dlSource: x.dlSource || null, order, name: x.name } : null; })
     .filter(Boolean);
   const M = Shifts.mergeFiles(group);
   // tl0/A0 = what the card says (the "fact" layer); tl/A = card + the driver's answers about the time after the download
@@ -78,7 +78,7 @@ function buildView(f) {
   const tl = decl.length ? Shifts.timeline(M.days, M.downloadedAt, decl) : tl0, A = decl.length ? Shifts.analyze(tl) : A0;
   // day view lists only local days that have at least one known minute (the card skips days without activity)
   const local = Shifts.localDays(tl).filter(d => d.intervals.some(x => x.t !== 'unknown' && x.t !== 'future'));
-  return { file: f, files: group.length, days: M.days, conflicts: M.conflicts || [], tl, A, tl0, A0, key, declared: decl, local, generation: own.generation, dl: M.downloadedAt, dlSource: M.dlSource };
+  return { file: f, files: group.length, days: M.days, geo: Pay.mergeGeo(group), conflicts: M.conflicts || [], tl, A, tl0, A0, key, declared: decl, local, generation: own.generation, dl: M.downloadedAt, dlSource: M.dlSource };
 }
 
 // ---------- navigation ----------

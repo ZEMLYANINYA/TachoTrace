@@ -235,6 +235,42 @@ const screens = ['overview', 'calc', 'journal', 'plan', 'finance', 'files', 'set
     check('no page errors in the stage-3 flow', errors.length === 0, errors.join('|'));
     await ctx.close();
   }
+  // ---- stage 4: pay from DDD (synthetic card with places and border crossings; no real card data)
+  {
+    const { ctx, page, errors } = await openApp(browser, bundle, { width: 360, height: 800, theme: 'dark', locale: 'ru', withData: false });
+    const U = (d, h, m = 0) => Date.UTC(2026, 11, d, h, m) / 60000;
+    const days = [
+      { date: '2026-12-01', intervals: [{ a: 0, b: 360, t: 'rest' }, { a: 360, b: 390, t: 'work' }, { a: 390, b: 600, t: 'drive' }, { a: 600, b: 645, t: 'rest' }, { a: 645, b: 870, t: 'drive' }, { a: 870, b: 900, t: 'work' }, { a: 900, b: 1440, t: 'rest' }] },
+      { date: '2026-12-02', intervals: [{ a: 0, b: 420, t: 'rest' }, { a: 420, b: 450, t: 'work' }, { a: 450, b: 900, t: 'drive' }, { a: 900, b: 1440, t: 'rest' }] },
+      { date: '2026-12-03', intervals: [{ a: 0, b: 300, t: 'rest' }, { a: 300, b: 330, t: 'work' }, { a: 330, b: 600, t: 'drive' }, { a: 600, b: 1440, t: 'rest' }] },
+      { date: '2026-12-04', intervals: [{ a: 0, b: 1440, t: 'rest', open: true, openType: 'rest' }] }];
+    const places = [{ at: U(1, 6), type: 0, country: 0x0D }, { at: U(1, 15), type: 1, country: 0x11 }, { at: U(2, 7), type: 0, country: 0x11 }, { at: U(2, 15), type: 1, country: 0x28 }, { at: U(3, 5), type: 0, country: 0x28 }, { at: U(3, 10), type: 1, country: 0x28 }];
+    const crossings = [{ at: U(1, 5, 30), left: 0x28, entered: 0x0D }, { at: U(1, 12), left: 0x0D, entered: 0x11 }, { at: U(2, 14), left: 0x11, entered: 0x28 }];
+    await page.evaluate(([d, pl, cr]) => {
+      const f = { hash: 'synthetic-pay', name: 'pay.ddd', size: 1, days: d, places: pl, crossings: cr, generation: 2, card: '1:SYNTH0003', downloadedAt: Date.UTC(2026, 11, 4, 14, 37), dlSource: 'ble', importedAt: 1, first: '2026-12-01', last: '2026-12-04', dayCount: 4 };
+      save({ ...state, files: [f] }); showFile(state.files[0]);
+    }, [days, places, crossings]);
+    await go(page, 'finance');
+    await page.fill('#frate', '350'); await page.fill('#ddhourly', '30'); await page.fill('#ddfx', '4');
+    await page.click('#ddcalc');
+    let t = await page.evaluate(() => document.getElementById('ddout').textContent);
+    check('pay: error-free result, 3 shifts counted', !/Ошибка/.test(t) && /Смены \(дни по днёвке\)3/.test(t), t.slice(0, 160));
+    check('pay: day rate line is 3 × 350', /Днёвка: 3 дн\./.test(t) && /1050/.test(t.replace(/\s| /g, '')), t.slice(0, 400));
+    check('pay: countries where each shift opened and closed', /DE → FR/.test(t) && /FR → PL/.test(t) && /PL → PL/.test(t), t.slice(-420));
+    check('pay: reference per-diem line in EUR (shift 1 closes in FR, shift 2 in PL → none)', /Справочные суточные, EUR/.test(t) && /без суточных/.test(t), t.slice(0, 600));
+    check('pay: the result is labelled an estimate', /оценочно/.test(t));
+    await page.evaluate(() => { document.querySelector('[data-lang-val="en"]').click(); });
+    t = await page.evaluate(() => document.getElementById('ddout').textContent);
+    check('pay: result re-renders in English after a language change', /Shifts \(days at the day rate\)3/.test(t), t.slice(0, 120));
+    await page.click('#ddtax');
+    const tax = await page.evaluate(() => ['tfull', 'thalf', 'tthird'].map(i => document.getElementById(i).value).join());
+    check('pay: days abroad moved to the tax block (1 at 1/2, 1 at 1/3)', tax === '0,1,1', tax);
+    await page.fill('#ddfrom', '2026-12-05'); await page.fill('#ddto', '2026-12-06'); await page.click('#ddcalc');
+    t = await page.evaluate(() => document.getElementById('ddout').textContent);
+    check('pay: period without closed shifts gives a clear message', /no closed shifts/.test(t), t.slice(0, 160));
+    check('pay: no page errors', errors.length === 0, errors.join('|'));
+    await ctx.close();
+  }
   await browser.close();
   console.log(`\nUI BEHAVIOUR: ${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

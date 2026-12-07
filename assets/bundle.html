@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-MWn+5TVcLlE+uMXXa7a7JBJRH16urgzP893XSDO3FDk=' 'sha256-Ty6jlATCP44/NXI5h2ABqEfLWyU+stsuVuoV3zxbelY=' 'sha256-xxG+qYT14hvK2cAAL+FXBsZSjUsSgRE/M52K+WVpTOA=' 'sha256-fqIc5MfTjvqqe188dcHLVcDlyVODiFygBuurfSraXyM=' 'sha256-gEouo4iBw2qdLkYKFnRRUzTPXvK1Bgfu3s3fTK6pK84=' 'sha256-v7pAZKUKKAE0F2KCEg4jk5QkJY0cwILKgyEi/egjdqo=' 'sha256-5o+doXuVNFRKYcKh77g3JfMfAg9+E2OAU95mDN8wg1Y=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-MsmDM6Kv3PadeuVOldYVGWT9OhXv3hOOQ3wdW37Fq5w=' 'sha256-RGAAKS+b00Xp9OzoL1eRzXg38175A4vK8FvtAv3plUs=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-mOYEo49PDyuf8LO0yOAf93+3yhD82FcZSnoeuEe+6ng='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace</title><script>'use strict';
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-MWn+5TVcLlE+uMXXa7a7JBJRH16urgzP893XSDO3FDk=' 'sha256-xZdDmaAYKGwMJz0zXFlmtAElIFjgF19cnZojlH4RiVg=' 'sha256-QY+rlxmPB2Ps1DN64E6bey8QeX0tXfBoyJEcw+Ibw2Y=' 'sha256-gAoqDO1w8flIkVigcbIMnAWsUEo+xY/5W+Esd06/qrg=' 'sha256-rR3AIJHjPasdFLelLkU8LHB2Etzq2MAQKqEGhfxOcJ0=' 'sha256-v7pAZKUKKAE0F2KCEg4jk5QkJY0cwILKgyEi/egjdqo=' 'sha256-ACQM0IEc/aDBQsVWLpbqVAyRjsi9EPPEQnWXjAjRkRg=' 'sha256-FlA9ybdgFLJOaiFkcSVtaLJ241MhAo4kHzNyyU0g5EI=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-6e22aVL2mV04dr1wOlNWaY4vs10euX26wfQhD79vkxc=' 'sha256-XXg0MwyXOlUlNVz4RL+GC8YNUQ7KgiuGhuudHG3oYzU=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-mOYEo49PDyuf8LO0yOAf93+3yhD82FcZSnoeuEe+6ng='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace</title><script>'use strict';
 /* Runs from <head>, before the first paint (bundled as a hashed inline script, so the CSP stays strict).
    Resolves the theme preference (system | light | dark) into <html data-theme>, so a dark phone never flashes a light page.
    The preference lives in the UI-state key 'tacholab-ui-v1' (separate from the data keys, never mixed with stored cards). */
@@ -341,7 +341,7 @@ details[open] summary::before { content: '▾'; }
 <main><section id="overview" class="screen"><div class="eyebrow" data-i18n="overview.eyebrow1"></div><h1 data-i18n="overview.title1"></h1><div id="empty" class="panel hero"><h2 data-i18n="overview.h1"></h2><p data-i18n="overview.p1"></p><button data-go="files" class="primary" data-i18n="overview.btn1"></button><button id="demo" class="secondary" data-i18n="overview.btn2"></button></div><div id="cardview" hidden><div class="seg"><button data-view="shifts" data-i18n="overview.btn3"></button><button data-view="days" data-i18n="overview.btn4"></button></div><p id="tzinfo" class="muted"></p><div id="shiftview"><small id="shiftinfo"></small><div id="nowcard" class="panel"></div><div id="issuecard" class="panel"></div><div id="shiftlist"></div><button id="moreshifts" class="secondary" hidden data-i18n="overview.btn5"></button></div><div id="dayview" hidden><div class="daytop"><button id="prev" data-i18n-attrs="aria-label:overview.a1">‹</button><div><div id="daydate" class="daydate"></div><small id="dayinfo"></small><input id="datejump" type="date" data-i18n-attrs="aria-label:overview.a2"></div><button id="next" data-i18n-attrs="aria-label:overview.a3">›</button></div><div id="summary" class="metrics"></div><div class="panel"><h2><span data-i18n="overview.h2"></span> <small data-i18n="overview.small1"></small></h2><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div id="timeline" class="timeline"></div><p id="coverage" class="muted"></p></div><div class="panel"><h2 data-i18n="overview.h3"></h2><div id="events"></div></div></div></div></section>
 <section id="calc" class="screen cols" hidden><div class="eyebrow" data-i18n="calc.eyebrow1"></div><h1 data-i18n="calc.title1"></h1><div class="panel"><div class="muted" data-i18n="calc.txt1"></div><div id="remaining" class="big">4:30</div><progress id="driveprogress" max="270" value="0"></progress><p id="calcstatus"></p><p class="note" data-i18n="calc.note1"></p></div><div class="panel"><h2 data-i18n="calc.h1"></h2><label><span data-i18n="calc.lbl1"></span><select id="activity"><option value="drive" data-i18n="calc.opt1"></option><option value="work" data-i18n="calc.opt2"></option><option value="availability" data-i18n="calc.opt3"></option><option value="rest" data-i18n="calc.opt4"></option><option value="unknown" data-i18n="calc.opt5"></option></select></label><label><span data-i18n="calc.lbl2"></span><input id="minutes" type="number" min="1" max="10080" value="45" inputmode="numeric"></label><div class="quick"><button data-min="15">15</button><button data-min="30">30</button><button data-min="45">45</button><button data-min="60">60</button><button data-min="270">270</button></div><button id="add" class="primary" data-i18n="calc.btn1"></button><p id="calcerror" class="error" role="status"></p></div><div class="panel"><div class="sectionhead"><h2 data-i18n="calc.h2"></h2><button id="clearcalc" class="small" data-i18n="calc.btn2"></button></div><div id="calclist"></div></div></section>
 <section id="files" class="screen cols" hidden><div class="eyebrow" data-i18n="files.eyebrow1"></div><h1 data-i18n="files.title1"></h1><div class="panel"><h2>Bluetooth</h2><p data-i18n="files.p1"></p><button id="ble" class="primary" data-i18n="files.btn1"></button></div><div class="panel"><h2 data-i18n="files.h1"></h2><p data-i18n="files.p2"></p><label class="pick"><span data-i18n="files.lbl1"></span><input id="picker" type="file" accept="*/*"></label><p id="importstatus" role="status"></p></div><div class="panel"><h2 data-i18n="files.h2"></h2><div id="filelist"></div></div></section>
-<section id="journal" class="screen cols" hidden><div class="eyebrow" data-i18n="journal.eyebrow1"></div><h1 data-i18n="journal.title1"></h1><div class="panel"><h2 data-i18n="journal.h1"></h2><div class="fields"><label><span data-i18n="journal.lbl1"></span><input id="jstart" type="datetime-local" value=""></label><label><span data-i18n="journal.lbl2"></span><input id="jend" type="datetime-local" value=""></label></div><div class="fields"><label><span data-i18n="journal.lbl3"></span><input id="jdrive" type="number" min="0" step="1" value=""></label><label><span data-i18n="journal.lbl4"></span><input id="jwork" type="number" min="0" step="1" value=""></label><label><span data-i18n="journal.lbl5"></span><input id="jother" type="number" min="0" step="1" value=""></label></div><p class="note" data-i18n="journal.note1"></p><button id="jadd" class="primary" data-i18n="journal.btn1"></button><div id="jmsg" class="result" role="status"></div></div><div class="panel"><h2 data-i18n="journal.h2"></h2><div class="fields"><label><span data-i18n="journal.lbl6"></span><input id="jfrom" type="date" value=""></label><label><span data-i18n="journal.lbl7"></span><input id="jto" type="date" value=""></label></div><button id="jrefresh" class="secondary" data-i18n="journal.btn2"></button><div id="jtot" class="result" role="status"></div><div id="jlist"></div></div><div class="panel"><h2 data-i18n="journal.h3"></h2><p data-i18n="journal.p1"></p><div class="fields"><label><span data-i18n="journal.lbl8"></span><input id="dfrom" type="date" value=""></label><label><span data-i18n="journal.lbl9"></span><input id="dto" type="date" value=""></label></div><button id="dcalc" class="primary" data-i18n="journal.btn3"></button><div id="dout" class="result" role="status"></div><p class="note" data-i18n="journal.note2"></p></div><div class="panel"><h2 data-i18n="journal.h4"></h2><div class="fields"><label><span data-i18n="journal.lbl10"></span><input id="rend" type="datetime-local" value=""></label><label><span data-i18n="journal.lbl11"></span><input id="rstart" type="datetime-local" value=""></label><label><span data-i18n="journal.lbl12"></span><input id="rminutes" type="number" min="0" step="1" value="2700"></label></div><button id="rcalc" class="primary" data-i18n="journal.btn4"></button><div id="rout" class="result" role="status"></div><p class="note" data-i18n="journal.note3"></p></div></section><section id="plan" class="screen cols" hidden><div class="eyebrow" data-i18n="plan.eyebrow1"></div><h1 data-i18n="plan.title1"></h1><div class="panel"><h2 data-i18n="plan.h1"></h2><div class="fields"><label><span data-i18n="plan.lbl1"></span><input id="pstart" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl2"></span><input id="pnow" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl3"></span><input id="pdrive" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl4"></span><input id="psince" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl5"></span><input id="pweek" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl6"></span><input id="pprev" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl7"></span><input id="pextensions" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl8"></span><input id="preductions" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl9"></span><input id="pdoneWork" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl10"></span><input id="pworkWeek" type="number" min="0" step="1" value=""></label></div><label class="check"><input id="pnight" type="checkbox"><span data-i18n="plan.lbl11"></span></label><label class="check"><input id="pextended" type="checkbox"><span data-i18n="plan.lbl12"></span></label><label class="check"><input id="preduced" type="checkbox"><span data-i18n="plan.lbl13"></span></label><label><span data-i18n="plan.lbl14"></span><input id="pweeklyDeadline" type="datetime-local" value=""></label></div><div class="panel"><h2 data-i18n="plan.h2"></h2><div class="fields"><label><span data-i18n="plan.lbl15"></span><input id="pslot" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl16"></span><input id="pclose" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl17"></span><input id="proute" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl18"></span><input id="pservice" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl19"></span><input id="pparking" type="number" min="0" step="1" value="45"></label><label><span data-i18n="plan.lbl20"></span><input id="pextra" type="number" min="0" step="1" value="30"></label></div><button id="pcalc" class="primary" data-i18n="plan.btn1"></button><div id="pout" class="result" role="status"></div><p class="note" data-i18n="plan.note1"></p></div><div class="panel"><h2 data-i18n="plan.h3"></h2><div class="fields"><label><span data-i18n="plan.lbl21"></span><input id="cloading" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl22"></span><input id="cdelivery" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl23"></span><input id="cdoc" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl24"></span><input id="capp" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl25"></span><input id="crefA" type="text" value=""></label><label><span data-i18n="plan.lbl26"></span><input id="crefB" type="text" value=""></label></div><button id="ccalc" class="primary" data-i18n="plan.btn2"></button><div id="cout" class="result" role="status"></div><p class="note" data-i18n="plan.note2"></p></div></section><section id="finance" class="screen cols" hidden><div class="eyebrow" data-i18n="finance.eyebrow1"></div><h1 data-i18n="finance.title1"></h1><div class="panel"><h2 data-i18n="finance.h1"></h2><div class="fields"><label><span data-i18n="finance.lbl1"></span><input id="fdays" type="number" min="0" step="1" value=""></label><label><span data-i18n="finance.lbl2"></span><input id="frate" type="number" min="0" step="0.01" value="420"></label><label><span data-i18n="finance.lbl3"></span><input id="fhours" type="number" min="0" step="0.01" value=""></label><label><span data-i18n="finance.lbl4"></span><input id="fpaid" type="number" min="0" step="0.01" value=""></label></div><label class="check"><input id="fcomparable" type="checkbox"><span data-i18n="finance.lbl5"></span></label><button id="fjournal" class="secondary" data-i18n="finance.btn1"></button><p class="note" data-i18n="finance.note1"></p></div><div class="panel"><h2 data-i18n="finance.h2"></h2><div class="fields"><label><span data-i18n="finance.lbl6"></span><input id="fbase" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl7"></span><input id="fnominal" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl8"></span><input id="fotBase" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl9"></span><input id="fot50" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl10"></span><input id="fot100" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl11"></span><input id="fnight" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl12"></span><input id="fotCredit" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl13"></span><input id="fnightCredit" type="number" min="0" step="0.01" value="0"></label></div><label class="check"><input id="fmincheck" type="checkbox"><span data-i18n="finance.lbl14"></span></label><label><span data-i18n="finance.lbl15"></span><input id="fmineligible" type="number" min="0" step="0.01" value="0"></label><button id="fcalc" class="primary" data-i18n="finance.btn2"></button><div id="fout" class="result" role="status"></div><p class="note" data-i18n="finance.note2"></p></div><div class="panel"><h2 data-i18n="finance.h3"></h2><div class="fields"><label><span data-i18n="finance.lbl16"></span><input id="tfull" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl17"></span><input id="thalf" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl18"></span><input id="tthird" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl19"></span><input id="tgross" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl20"></span><input id="tfx" type="number" min="0" step="0.0001" value=""></label></div><button id="tcalc" class="primary" data-i18n="finance.btn3"></button><div id="tout" class="result" role="status"></div><p class="note" data-i18n="finance.note3"></p></div><div class="panel"><h2 data-i18n="finance.h4"></h2><div class="fields"><label><span data-i18n="finance.lbl21"></span><input id="gfull" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl22"></span><input id="gshort" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl23"></span><input id="gcabEligible" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl24"></span><input id="gcab" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl25"></span><input id="gbreakfast" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl26"></span><input id="glunch" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl27"></span><input id="gdinner" type="number" min="0" step="1" value="0"></label></div><button id="gcalc" class="primary" data-i18n="finance.btn4"></button><div id="gout" class="result" role="status"></div><p class="note" data-i18n="finance.note4"></p></div><div class="panel"><h2 data-i18n="finance.h5"></h2><label><span data-i18n="finance.lbl28"></span><select id="pkind"><option value="unknown" data-i18n="finance.opt1"></option><option value="cross" data-i18n="finance.opt5"></option><option value="cabotage" data-i18n="finance.opt2"></option><option value="bilateral" data-i18n="finance.opt3"></option><option value="transit" data-i18n="finance.opt4"></option></select></label><label><span data-i18n="finance.lbl29"></span><input id="pcountry" type="text" value=""></label><div class="fields"><label><span data-i18n="finance.lbl30"></span><input id="phours" type="number" min="0" step="0.01" value=""></label><label><span data-i18n="finance.lbl31"></span><input id="prate" type="number" min="0" step="0.01" value=""></label><label><span data-i18n="finance.lbl32"></span><input id="pcredit" type="number" min="0" step="0.01" value=""></label></div><button id="postcalc" class="primary" data-i18n="finance.btn5"></button><div id="postout" class="result" role="status"></div><p class="note" data-i18n="finance.note5"></p></div><div class="panel"><h2 data-i18n="finance.h6"></h2><p data-i18n="finance.p1"></p><div id="sources"></div></div></section><section id="settings" class="screen cols" hidden><div class="eyebrow" data-i18n="settings.eyebrow1"></div><h1 data-i18n="settings.title1"></h1><div class="panel" data-golden-skip><h2 data-i18n="settings.themeH"></h2><p data-i18n="settings.themeP"></p><div class="seg wrap" role="group" data-theme><button type="button" data-theme-val="system" aria-pressed="false" data-i18n="settings.theme.system"></button><button type="button" data-theme-val="light" aria-pressed="false" data-i18n="settings.theme.light"></button><button type="button" data-theme-val="dark" aria-pressed="false" data-i18n="settings.theme.dark"></button></div></div><div class="panel" data-golden-skip><h2 data-i18n="settings.langH"></h2><p data-i18n="settings.langP"></p><div class="seg wrap" role="group" data-lang><button type="button" data-lang-val="auto" aria-pressed="false" data-i18n="settings.lang.auto"></button><button type="button" data-lang-val="ru" aria-pressed="false" data-i18n="settings.lang.ru"></button><button type="button" data-lang-val="en" aria-pressed="false" data-i18n="settings.lang.en"></button><button type="button" data-lang-val="pl" aria-pressed="false" data-i18n="settings.lang.pl"></button></div><p class="note" data-i18n="settings.i18nNote"></p></div><div class="panel"><h2 data-i18n="settings.h1"></h2><p data-i18n="settings.p1"></p><p class="note" data-i18n="settings.note1"></p><p data-i18n="settings.p2"></p><p data-i18n="settings.p3"></p><button id="clearall" class="danger" data-i18n="settings.btn1"></button><p id="settingstatus" role="status"></p></div></section><section id="more" class="screen" hidden><div class="eyebrow" data-i18n="more.eyebrow"></div><h1 data-i18n="more.title"></h1><div class="panel"><button data-go="plan" class="secondary"><span aria-hidden="true">◈</span> <span data-i18n="more.plan"></span></button><button data-go="finance" class="secondary"><span aria-hidden="true">zł</span> <span data-i18n="more.finance"></span></button><button data-go="archive" class="secondary"><span aria-hidden="true">▦</span> <span data-i18n="more.archive"></span></button><button data-go="settings" class="secondary"><span aria-hidden="true">⚙</span> <span data-i18n="more.settings"></span></button></div></section><section id="archive" class="screen" hidden><div class="eyebrow" data-i18n="archive.eyebrow"></div><h1 data-i18n="archive.title"></h1><div class="panel"><p class="muted" data-i18n="archive.intro"></p><div id="archivelist"></div></div></section></main>
+<section id="journal" class="screen cols" hidden><div class="eyebrow" data-i18n="journal.eyebrow1"></div><h1 data-i18n="journal.title1"></h1><div class="panel"><h2 data-i18n="journal.h1"></h2><div class="fields"><label><span data-i18n="journal.lbl1"></span><input id="jstart" type="datetime-local" value=""></label><label><span data-i18n="journal.lbl2"></span><input id="jend" type="datetime-local" value=""></label></div><div class="fields"><label><span data-i18n="journal.lbl3"></span><input id="jdrive" type="number" min="0" step="1" value=""></label><label><span data-i18n="journal.lbl4"></span><input id="jwork" type="number" min="0" step="1" value=""></label><label><span data-i18n="journal.lbl5"></span><input id="jother" type="number" min="0" step="1" value=""></label></div><p class="note" data-i18n="journal.note1"></p><button id="jadd" class="primary" data-i18n="journal.btn1"></button><div id="jmsg" class="result" role="status"></div></div><div class="panel"><h2 data-i18n="journal.h2"></h2><div class="fields"><label><span data-i18n="journal.lbl6"></span><input id="jfrom" type="date" value=""></label><label><span data-i18n="journal.lbl7"></span><input id="jto" type="date" value=""></label></div><button id="jrefresh" class="secondary" data-i18n="journal.btn2"></button><div id="jtot" class="result" role="status"></div><div id="jlist"></div></div><div class="panel"><h2 data-i18n="journal.h3"></h2><p data-i18n="journal.p1"></p><div class="fields"><label><span data-i18n="journal.lbl8"></span><input id="dfrom" type="date" value=""></label><label><span data-i18n="journal.lbl9"></span><input id="dto" type="date" value=""></label></div><button id="dcalc" class="primary" data-i18n="journal.btn3"></button><div id="dout" class="result" role="status"></div><p class="note" data-i18n="journal.note2"></p></div><div class="panel"><h2 data-i18n="journal.h4"></h2><div class="fields"><label><span data-i18n="journal.lbl10"></span><input id="rend" type="datetime-local" value=""></label><label><span data-i18n="journal.lbl11"></span><input id="rstart" type="datetime-local" value=""></label><label><span data-i18n="journal.lbl12"></span><input id="rminutes" type="number" min="0" step="1" value="2700"></label></div><button id="rcalc" class="primary" data-i18n="journal.btn4"></button><div id="rout" class="result" role="status"></div><p class="note" data-i18n="journal.note3"></p></div></section><section id="plan" class="screen cols" hidden><div class="eyebrow" data-i18n="plan.eyebrow1"></div><h1 data-i18n="plan.title1"></h1><div class="panel"><h2 data-i18n="plan.h1"></h2><div class="fields"><label><span data-i18n="plan.lbl1"></span><input id="pstart" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl2"></span><input id="pnow" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl3"></span><input id="pdrive" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl4"></span><input id="psince" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl5"></span><input id="pweek" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl6"></span><input id="pprev" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl7"></span><input id="pextensions" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl8"></span><input id="preductions" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl9"></span><input id="pdoneWork" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl10"></span><input id="pworkWeek" type="number" min="0" step="1" value=""></label></div><label class="check"><input id="pnight" type="checkbox"><span data-i18n="plan.lbl11"></span></label><label class="check"><input id="pextended" type="checkbox"><span data-i18n="plan.lbl12"></span></label><label class="check"><input id="preduced" type="checkbox"><span data-i18n="plan.lbl13"></span></label><label><span data-i18n="plan.lbl14"></span><input id="pweeklyDeadline" type="datetime-local" value=""></label></div><div class="panel"><h2 data-i18n="plan.h2"></h2><div class="fields"><label><span data-i18n="plan.lbl15"></span><input id="pslot" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl16"></span><input id="pclose" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl17"></span><input id="proute" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl18"></span><input id="pservice" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl19"></span><input id="pparking" type="number" min="0" step="1" value="45"></label><label><span data-i18n="plan.lbl20"></span><input id="pextra" type="number" min="0" step="1" value="30"></label></div><button id="pcalc" class="primary" data-i18n="plan.btn1"></button><div id="pout" class="result" role="status"></div><p class="note" data-i18n="plan.note1"></p></div><div class="panel"><h2 data-i18n="plan.h3"></h2><div class="fields"><label><span data-i18n="plan.lbl21"></span><input id="cloading" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl22"></span><input id="cdelivery" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl23"></span><input id="cdoc" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl24"></span><input id="capp" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl25"></span><input id="crefA" type="text" value=""></label><label><span data-i18n="plan.lbl26"></span><input id="crefB" type="text" value=""></label></div><button id="ccalc" class="primary" data-i18n="plan.btn2"></button><div id="cout" class="result" role="status"></div><p class="note" data-i18n="plan.note2"></p></div></section><section id="finance" class="screen cols" hidden><div class="eyebrow" data-i18n="finance.eyebrow1"></div><h1 data-i18n="finance.title1"></h1><div class="panel"><h2 data-i18n="finance.h1"></h2><div class="fields"><label><span data-i18n="finance.lbl1"></span><input id="fdays" type="number" min="0" step="1" value=""></label><label><span data-i18n="finance.lbl2"></span><input id="frate" type="number" min="0" step="0.01" value="420"></label><label><span data-i18n="finance.lbl3"></span><input id="fhours" type="number" min="0" step="0.01" value=""></label><label><span data-i18n="finance.lbl4"></span><input id="fpaid" type="number" min="0" step="0.01" value=""></label></div><label class="check"><input id="fcomparable" type="checkbox"><span data-i18n="finance.lbl5"></span></label><button id="fjournal" class="secondary" data-i18n="finance.btn1"></button><p class="note" data-i18n="finance.note1"></p></div><div class="panel"><h2 data-i18n="finance.dh"></h2><p data-i18n="finance.dp"></p><div class="fields"><label><span data-i18n="finance.dl1"></span><input id="ddfrom" type="date" value=""></label><label><span data-i18n="finance.dl2"></span><input id="ddto" type="date" value=""></label><label><span data-i18n="finance.dl3"></span><select id="ddyear"><option value="2026" data-i18n="finance.dy1"></option><option value="2027" data-i18n="finance.dy2"></option></select></label><label><span data-i18n="finance.dl4"></span><input id="ddhourly" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.dl5"></span><input id="ddavail" type="number" min="0" max="100" step="1" value="60"></label><label><span data-i18n="finance.dl6"></span><input id="ddnfrom" type="number" min="0" max="23" step="1" value="22"></label><label><span data-i18n="finance.dl7"></span><input id="ddnto" type="number" min="0" max="23" step="1" value="6"></label><label><span data-i18n="finance.dl8"></span><input id="ddnominal" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.dl9"></span><select id="dddieta"><option value="close" data-i18n="finance.dopt1"></option><option value="open" data-i18n="finance.dopt2"></option></select></label><label><span data-i18n="finance.dl10"></span><input id="ddfx" type="number" min="0" step="0.0001" value="0"></label></div><button id="ddcalc" class="primary" data-i18n="finance.dbtn1"></button> <button id="ddtax" class="secondary" data-i18n="finance.dbtn2"></button><div id="ddout" class="result" role="status"></div><div id="ddmsg" class="result" role="status"></div><p class="note" data-i18n="finance.dn"></p></div><div class="panel"><h2 data-i18n="finance.h2"></h2><div class="fields"><label><span data-i18n="finance.lbl6"></span><input id="fbase" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl7"></span><input id="fnominal" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl8"></span><input id="fotBase" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl9"></span><input id="fot50" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl10"></span><input id="fot100" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl11"></span><input id="fnight" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl12"></span><input id="fotCredit" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl13"></span><input id="fnightCredit" type="number" min="0" step="0.01" value="0"></label></div><label class="check"><input id="fmincheck" type="checkbox"><span data-i18n="finance.lbl14"></span></label><label><span data-i18n="finance.lbl15"></span><input id="fmineligible" type="number" min="0" step="0.01" value="0"></label><button id="fcalc" class="primary" data-i18n="finance.btn2"></button><div id="fout" class="result" role="status"></div><p class="note" data-i18n="finance.note2"></p></div><div class="panel"><h2 data-i18n="finance.h3"></h2><div class="fields"><label><span data-i18n="finance.lbl16"></span><input id="tfull" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl17"></span><input id="thalf" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl18"></span><input id="tthird" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl19"></span><input id="tgross" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl20"></span><input id="tfx" type="number" min="0" step="0.0001" value=""></label></div><button id="tcalc" class="primary" data-i18n="finance.btn3"></button><div id="tout" class="result" role="status"></div><p class="note" data-i18n="finance.note3"></p></div><div class="panel"><h2 data-i18n="finance.h4"></h2><div class="fields"><label><span data-i18n="finance.lbl21"></span><input id="gfull" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl22"></span><input id="gshort" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl23"></span><input id="gcabEligible" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl24"></span><input id="gcab" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl25"></span><input id="gbreakfast" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl26"></span><input id="glunch" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl27"></span><input id="gdinner" type="number" min="0" step="1" value="0"></label></div><button id="gcalc" class="primary" data-i18n="finance.btn4"></button><div id="gout" class="result" role="status"></div><p class="note" data-i18n="finance.note4"></p></div><div class="panel"><h2 data-i18n="finance.h5"></h2><label><span data-i18n="finance.lbl28"></span><select id="pkind"><option value="unknown" data-i18n="finance.opt1"></option><option value="cross" data-i18n="finance.opt5"></option><option value="cabotage" data-i18n="finance.opt2"></option><option value="bilateral" data-i18n="finance.opt3"></option><option value="transit" data-i18n="finance.opt4"></option></select></label><label><span data-i18n="finance.lbl29"></span><input id="pcountry" type="text" value=""></label><div class="fields"><label><span data-i18n="finance.lbl30"></span><input id="phours" type="number" min="0" step="0.01" value=""></label><label><span data-i18n="finance.lbl31"></span><input id="prate" type="number" min="0" step="0.01" value=""></label><label><span data-i18n="finance.lbl32"></span><input id="pcredit" type="number" min="0" step="0.01" value=""></label></div><button id="postcalc" class="primary" data-i18n="finance.btn5"></button><div id="postout" class="result" role="status"></div><p class="note" data-i18n="finance.note5"></p></div><div class="panel"><h2 data-i18n="finance.h6"></h2><p data-i18n="finance.p1"></p><div id="sources"></div></div></section><section id="settings" class="screen cols" hidden><div class="eyebrow" data-i18n="settings.eyebrow1"></div><h1 data-i18n="settings.title1"></h1><div class="panel" data-golden-skip><h2 data-i18n="settings.themeH"></h2><p data-i18n="settings.themeP"></p><div class="seg wrap" role="group" data-theme><button type="button" data-theme-val="system" aria-pressed="false" data-i18n="settings.theme.system"></button><button type="button" data-theme-val="light" aria-pressed="false" data-i18n="settings.theme.light"></button><button type="button" data-theme-val="dark" aria-pressed="false" data-i18n="settings.theme.dark"></button></div></div><div class="panel" data-golden-skip><h2 data-i18n="settings.langH"></h2><p data-i18n="settings.langP"></p><div class="seg wrap" role="group" data-lang><button type="button" data-lang-val="auto" aria-pressed="false" data-i18n="settings.lang.auto"></button><button type="button" data-lang-val="ru" aria-pressed="false" data-i18n="settings.lang.ru"></button><button type="button" data-lang-val="en" aria-pressed="false" data-i18n="settings.lang.en"></button><button type="button" data-lang-val="pl" aria-pressed="false" data-i18n="settings.lang.pl"></button></div><p class="note" data-i18n="settings.i18nNote"></p></div><div class="panel"><h2 data-i18n="settings.h1"></h2><p data-i18n="settings.p1"></p><p class="note" data-i18n="settings.note1"></p><p data-i18n="settings.p2"></p><p data-i18n="settings.p3"></p><button id="clearall" class="danger" data-i18n="settings.btn1"></button><p id="settingstatus" role="status"></p></div></section><section id="more" class="screen" hidden><div class="eyebrow" data-i18n="more.eyebrow"></div><h1 data-i18n="more.title"></h1><div class="panel"><button data-go="plan" class="secondary"><span aria-hidden="true">◈</span> <span data-i18n="more.plan"></span></button><button data-go="finance" class="secondary"><span aria-hidden="true">zł</span> <span data-i18n="more.finance"></span></button><button data-go="archive" class="secondary"><span aria-hidden="true">▦</span> <span data-i18n="more.archive"></span></button><button data-go="settings" class="secondary"><span aria-hidden="true">⚙</span> <span data-i18n="more.settings"></span></button></div></section><section id="archive" class="screen" hidden><div class="eyebrow" data-i18n="archive.eyebrow"></div><h1 data-i18n="archive.title"></h1><div class="panel"><p class="muted" data-i18n="archive.intro"></p><div id="archivelist"></div></div></section></main>
 <nav data-i18n-attrs="aria-label:nav.aria"><button data-go="overview" class="active"><span class="nav-icon" aria-hidden="true">◫</span><span class="nav-label" data-i18n="nav.overview"></span></button><button data-go="calc"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label" data-i18n="nav.calc"></span></button><button data-go="journal"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label" data-i18n="nav.journal"></span></button><button data-go="files"><span class="nav-icon" aria-hidden="true">⇩</span><span class="nav-label" data-i18n="nav.files"></span></button><button data-go="more"><span class="nav-icon" aria-hidden="true">⋯</span><span class="nav-label" data-i18n="nav.more"></span></button></nav><script>'use strict';
 /* TachoTrace i18n (UI-003). Locales: ru-RU, en-GB, pl-PL. English is the fallback language.
    Rules this module enforces and tests/ui_contract.js verifies:
@@ -896,6 +896,68 @@ I18n.register("ru", {
     "fin.min": "Минимум PL 2026",
     "fin.minGap": "Разница до минимума (заданные компоненты)",
     "fin.note": "Суммы сравнения и доплат независимы: не складывать автоматически.",
+    "finance.dh": "Оплата по данным DDD",
+    "finance.dp": "Часы берутся из смен на карте водителя. Страны открытия и закрытия смены — из записей карты: места начала и конца рабочего дня и пересечения границ. Днёвка сравнивается с базой по польскому праву за те же часы.",
+    "finance.dl1": "Период с",
+    "finance.dl2": "по",
+    "finance.dl3": "Год правил",
+    "finance.dy1": "2026",
+    "finance.dy2": "2027 (предварительно)",
+    "finance.dl4": "Ставка за час brutto, PLN (0 = минималка PL / 168 ч)",
+    "finance.dl5": "Дежурство (availability), % от ставки",
+    "finance.dl6": "Ночь: с часа",
+    "finance.dl7": "до часа",
+    "finance.dl8": "Норма часов за период (0 = по месяцам: будни × 8)",
+    "finance.dl9": "Страна для справочных суточных",
+    "finance.dopt1": "Где смена закрылась",
+    "finance.dopt2": "Где смена открылась",
+    "finance.dl10": "Курс EUR/PLN (0 = не пересчитывать)",
+    "finance.dbtn1": "Рассчитать по DDD",
+    "finance.dbtn2": "Перенести дни за границей в налоговый блок",
+    "finance.dn": "Это оценка для самопроверки, не расчётный листок. Ставка за день и «выплачено» берутся из первого блока страницы. Суточные по странам — справочные (Rozp. MPiPS 29.01.2013, ставки без изменений с 29.11.2022). По ст. 26f ч. 1 закона о времени работы водителей водителю международных перевозок законные диеты не положены: это условие твоего работодателя. Ночь — по Kodeks pracy: 8 часов, которые задал работодатель внутри 21:00–07:00; четырёхчасовая ночь из закона 2004 г. нужна только для лимитов времени работы.",
+    "fin.dd.h": "ч",
+    "fin.dd.noCard": "Сначала открой карту водителя на вкладке DDD",
+    "fin.dd.badPeriod": "Проверь период: дата «с» не может быть позже «по»",
+    "fin.dd.none": "В выбранном периоде нет закрытых смен",
+    "fin.dd.shifts": "Смены (дни по днёвке)",
+    "fin.dd.work": "Вождение и работа",
+    "fin.dd.avail": "Дежурство (availability)",
+    "fin.dd.night": "Ночная работа",
+    "fin.dd.unknown": "Неизвестное время (не оплачивается)",
+    "fin.dd.hourly": "Почасовая база",
+    "fin.dd.stat": "База по закону PL за эти часы",
+    "fin.dd.pWork": "· работа",
+    "fin.dd.pAvail": "· дежурство",
+    "fin.dd.pOt": "· надбавка за сверхурочные (+50%)",
+    "fin.dd.pNight": "· ночная надбавка",
+    "fin.dd.dnevka": "Днёвка: {days} дн. × {rate}",
+    "fin.dd.eff": "Днёвка за оплачиваемый час",
+    "fin.dd.gap": "Днёвка минус база по закону",
+    "fin.dd.paidD": "Выплачено минус днёвка",
+    "fin.dd.paidS": "Выплачено минус база по закону",
+    "fin.dd.paidNo": "суммы выплаты не подтверждены как сопоставимые",
+    "fin.dd.month": "Месяц {ym}",
+    "fin.dd.monthVal": "{work}, норма {nom}, сверх {over}",
+    "fin.dd.dEur": "Справочные суточные, EUR",
+    "fin.dd.dPln": "Они же в PLN по заданному курсу",
+    "fin.dd.dCur": "Справочные суточные, {cur}",
+    "fin.dd.abroad": "Дней за границей (оценка по длительности смены)",
+    "fin.dd.abroadVal": "{full} полных · {half} по 1/2 · {third} по 1/3",
+    "fin.dd.moved": "В налоговый блок перенесено: полных {full}, по 1/2 — {half}, по 1/3 — {third}",
+    "fin.dd.noRun": "Сначала выполни расчёт по DDD",
+    "fin.dd.row": "{open} → {close}{mark} · {dur} · {diem}",
+    "fin.dd.fUnknown": "В сменах есть неизвестное время: оно не оплачивается и может занижать часы.",
+    "fin.dd.fMismatch": "В {n} сменах страна по записи места не совпала с пересечениями границ (⚠). Проверь вручную.",
+    "fin.dd.fNoGeo": "В карте нет записей мест и границ: страны не определены.",
+    "fin.dd.fPartialGeo": "Для части смен страна неизвестна: журнал мест на карте хранит только последние записи.",
+    "fin.dd.fOpen": "Незакрытая смена не учтена.",
+    "fin.dd.fDieta": "Нет справочной ставки для: {list}.",
+    "fin.dd.fBelow": "Днёвка за оплачиваемый час ниже почасовой базы по закону: проверь договор.",
+    "fin.dd.fPartialMonth": "Период охватывает месяц не полностью: сверхурочные за такой месяц занижены, задай норму вручную.",
+    "fin.dd.fProv": "Правила {year} предварительные: проверь актуальные акты.",
+    "fin.dd.est": "Суммы brutto, оценочно. Не складывать с блоками ниже автоматически.",
+    "fin.dd.unk": "?",
+    "fin.dd.dietaNone": "без суточных",
     "tax.units": "Расчётные дни",
     "tax.pitPot": "Потенциальное освобождение PIT",
     "tax.pitEx": "PIT: исключено из заданного дохода (оценка)",
@@ -1401,6 +1463,68 @@ I18n.register("en", {
     "fin.min": "PL minimum 2026",
     "fin.minGap": "Difference to the minimum (given components)",
     "fin.note": "The comparison and top-up sums are independent: do not add them automatically.",
+    "finance.dh": "Pay from DDD data",
+    "finance.dp": "Hours come from the shifts on the driver card. The countries where a shift was opened and closed come from the card: places of daily work period start and end, and border crossings. The day rate is compared with the Polish statutory baseline for the same hours.",
+    "finance.dl1": "Period from",
+    "finance.dl2": "to",
+    "finance.dl3": "Rules year",
+    "finance.dy1": "2026",
+    "finance.dy2": "2027 (provisional)",
+    "finance.dl4": "Hourly rate gross, PLN (0 = PL minimum wage / 168 h)",
+    "finance.dl5": "Availability (on-call), % of the rate",
+    "finance.dl6": "Night: from hour",
+    "finance.dl7": "to hour",
+    "finance.dl8": "Working-time norm for the period (0 = per month: weekdays × 8)",
+    "finance.dl9": "Country for reference per-diems",
+    "finance.dopt1": "Where the shift closed",
+    "finance.dopt2": "Where the shift opened",
+    "finance.dl10": "EUR/PLN rate (0 = do not convert)",
+    "finance.dbtn1": "Calculate from DDD",
+    "finance.dbtn2": "Move days abroad to the tax block",
+    "finance.dn": "This is an estimate for your own check, not a payslip. The day rate and «paid» come from the first block of this page. Per-diems by country are a reference table (Rozp. MPiPS 29.01.2013, rates unchanged since 29.11.2022). Under art. 26f(1) of the driver working-time act an international driver has no statutory diet: it is a condition of your employer. Night follows the Labour Code: the 8 hours set by the employer inside 21:00–07:00; the four-hour night of the 2004 act is for working-time limits only.",
+    "fin.dd.h": "h",
+    "fin.dd.noCard": "Open a driver card on the DDD tab first",
+    "fin.dd.badPeriod": "Check the period: the «from» date cannot be later than «to»",
+    "fin.dd.none": "There are no closed shifts in the selected period",
+    "fin.dd.shifts": "Shifts (days at the day rate)",
+    "fin.dd.work": "Driving and other work",
+    "fin.dd.avail": "Availability (on-call)",
+    "fin.dd.night": "Night work",
+    "fin.dd.unknown": "Unknown time (not paid)",
+    "fin.dd.hourly": "Hourly baseline",
+    "fin.dd.stat": "Polish statutory baseline for these hours",
+    "fin.dd.pWork": "· work",
+    "fin.dd.pAvail": "· availability",
+    "fin.dd.pOt": "· overtime premium (+50%)",
+    "fin.dd.pNight": "· night supplement",
+    "fin.dd.dnevka": "Day rate: {days} d × {rate}",
+    "fin.dd.eff": "Day rate per paid hour",
+    "fin.dd.gap": "Day rate minus statutory baseline",
+    "fin.dd.paidD": "Paid minus day rate",
+    "fin.dd.paidS": "Paid minus statutory baseline",
+    "fin.dd.paidNo": "the paid sum is not confirmed as comparable",
+    "fin.dd.month": "Month {ym}",
+    "fin.dd.monthVal": "{work}, norm {nom}, over {over}",
+    "fin.dd.dEur": "Reference per-diems, EUR",
+    "fin.dd.dPln": "Same in PLN at the given rate",
+    "fin.dd.dCur": "Reference per-diems, {cur}",
+    "fin.dd.abroad": "Days abroad (estimated from shift length)",
+    "fin.dd.abroadVal": "{full} full · {half} at 1/2 · {third} at 1/3",
+    "fin.dd.moved": "Moved to the tax block: {full} full, {half} at 1/2, {third} at 1/3",
+    "fin.dd.noRun": "Run the DDD calculation first",
+    "fin.dd.row": "{open} → {close}{mark} · {dur} · {diem}",
+    "fin.dd.fUnknown": "The shifts contain unknown time: it is not paid and may understate the hours.",
+    "fin.dd.fMismatch": "In {n} shifts the country from the place record disagrees with the border crossings (⚠). Check manually.",
+    "fin.dd.fNoGeo": "The card has no place or border records: countries are unknown.",
+    "fin.dd.fPartialGeo": "The country is unknown for some shifts: the card keeps only the latest place records.",
+    "fin.dd.fOpen": "The open shift is not included.",
+    "fin.dd.fDieta": "No reference rate for: {list}.",
+    "fin.dd.fBelow": "The day rate per paid hour is below the statutory hourly baseline: check the contract.",
+    "fin.dd.fPartialMonth": "The period covers a month only partly: overtime for it is understated, enter the norm manually.",
+    "fin.dd.fProv": "The {year} rules are provisional: check the current acts.",
+    "fin.dd.est": "Gross amounts, estimate. Do not add them to the blocks below automatically.",
+    "fin.dd.unk": "?",
+    "fin.dd.dietaNone": "no per-diem",
     "tax.units": "Calculation days",
     "tax.pitPot": "Potential PIT exemption",
     "tax.pitEx": "PIT: excluded from the given income (estimate)",
@@ -1487,6 +1611,8 @@ I18n.register("en", {
     "ЕС 561/2006, ст. 6–8, 10, 12": "EU 561/2006, art. 6–8, 10, 12",
     "PL: Dz.U. 2026 poz. 477, ст. 6, 11–15, 21, 26f–h, 27": "PL: Dz.U. 2026 item 477, art. 6, 11–15, 21, 26f–h, 27",
     "PL: Kodeks pracy, ст. 151¹, 151⁸": "PL: Kodeks pracy, art. 151¹, 151⁸",
+    "PL: Dz.U. 2026 poz. 477, ст. 2 п. 6a (ночь), ст. 9 (дежурство)": "PL: Dz.U. 2026 item 477, art. 2 pt 6a (night), art. 9 (on-call)",
+    "PL: Rozp. MPiPS 29.01.2013, диеты (справочно), Dz.U. 2023 poz. 2190": "PL: Rozp. MPiPS 29.01.2013, per-diems (reference), Dz.U. 2023 item 2190",
     "PL: PIT, ст. 21(1)(23d)": "PL: PIT, art. 21(1)(23d)",
     "PL: минимум 2026, Dz.U. 2025 poz. 1242": "PL: minimum 2026, Dz.U. 2025 item 1242",
     "PL: ZUS 2026, прогноз 9420 PLN": "PL: ZUS 2026, forecast PLN 9,420",
@@ -1990,6 +2116,68 @@ I18n.register("pl", {
     "fin.min": "Minimum PL 2026",
     "fin.minGap": "Różnica do minimum (podane składniki)",
     "fin.note": "Sumy porównania i dopłat są niezależne: nie sumować automatycznie.",
+    "finance.dh": "Wynagrodzenie z danych DDD",
+    "finance.dp": "Godziny pochodzą ze zmian na karcie kierowcy. Kraje otwarcia i zamknięcia zmiany pochodzą z karty: miejsca początku i końca dobowego okresu pracy oraz przekroczenia granic. Dniówka jest porównywana z podstawą wynikającą z prawa polskiego za te same godziny.",
+    "finance.dl1": "Okres od",
+    "finance.dl2": "do",
+    "finance.dl3": "Rok przepisów",
+    "finance.dy1": "2026",
+    "finance.dy2": "2027 (wstępnie)",
+    "finance.dl4": "Stawka godzinowa brutto, PLN (0 = płaca minimalna PL / 168 h)",
+    "finance.dl5": "Dyżur (availability), % stawki",
+    "finance.dl6": "Noc: od godziny",
+    "finance.dl7": "do godziny",
+    "finance.dl8": "Norma czasu pracy za okres (0 = miesięcznie: dni robocze × 8)",
+    "finance.dl9": "Kraj do orientacyjnych diet",
+    "finance.dopt1": "Gdzie zmiana się zakończyła",
+    "finance.dopt2": "Gdzie zmiana się rozpoczęła",
+    "finance.dl10": "Kurs EUR/PLN (0 = nie przeliczać)",
+    "finance.dbtn1": "Oblicz z DDD",
+    "finance.dbtn2": "Przenieś dni za granicą do bloku podatkowego",
+    "finance.dn": "To szacunek do własnej kontroli, nie lista płac. Stawka dzienna i „wypłacono” pochodzą z pierwszego bloku tej strony. Diety według krajów są tabelą orientacyjną (Rozp. MPiPS z 29.01.2013, stawki bez zmian od 29.11.2022). Zgodnie z art. 26f ust. 1 ustawy o czasie pracy kierowców kierowcy w transporcie międzynarodowym nie przysługuje ustawowa dieta: to warunek Twojego pracodawcy. Noc według Kodeksu pracy: 8 godzin ustalonych przez pracodawcę w przedziale 21:00–07:00; czterogodzinna pora nocna z ustawy z 2004 r. służy tylko do limitów czasu pracy.",
+    "fin.dd.h": "h",
+    "fin.dd.noCard": "Najpierw otwórz kartę kierowcy na karcie DDD",
+    "fin.dd.badPeriod": "Sprawdź okres: data „od” nie może być późniejsza niż „do”",
+    "fin.dd.none": "W wybranym okresie nie ma zamkniętych zmian",
+    "fin.dd.shifts": "Zmiany (dni według dniówki)",
+    "fin.dd.work": "Prowadzenie i inna praca",
+    "fin.dd.avail": "Dyżur (availability)",
+    "fin.dd.night": "Praca w nocy",
+    "fin.dd.unknown": "Czas nieznany (nieopłacany)",
+    "fin.dd.hourly": "Stawka bazowa za godzinę",
+    "fin.dd.stat": "Podstawa wg prawa PL za te godziny",
+    "fin.dd.pWork": "· praca",
+    "fin.dd.pAvail": "· dyżur",
+    "fin.dd.pOt": "· dodatek za nadgodziny (+50%)",
+    "fin.dd.pNight": "· dodatek nocny",
+    "fin.dd.dnevka": "Dniówka: {days} d × {rate}",
+    "fin.dd.eff": "Dniówka za godzinę płatną",
+    "fin.dd.gap": "Dniówka minus podstawa ustawowa",
+    "fin.dd.paidD": "Wypłacono minus dniówka",
+    "fin.dd.paidS": "Wypłacono minus podstawa ustawowa",
+    "fin.dd.paidNo": "wypłata nie potwierdzona jako porównywalna",
+    "fin.dd.month": "Miesiąc {ym}",
+    "fin.dd.monthVal": "{work}, norma {nom}, ponad {over}",
+    "fin.dd.dEur": "Diety orientacyjne, EUR",
+    "fin.dd.dPln": "To samo w PLN po podanym kursie",
+    "fin.dd.dCur": "Diety orientacyjne, {cur}",
+    "fin.dd.abroad": "Dni za granicą (szacunek wg długości zmiany)",
+    "fin.dd.abroadVal": "{full} pełnych · {half} po 1/2 · {third} po 1/3",
+    "fin.dd.moved": "Przeniesiono do bloku podatkowego: pełnych {full}, po 1/2 — {half}, po 1/3 — {third}",
+    "fin.dd.noRun": "Najpierw wykonaj obliczenie z DDD",
+    "fin.dd.row": "{open} → {close}{mark} · {dur} · {diem}",
+    "fin.dd.fUnknown": "W zmianach jest czas nieznany: nie jest opłacany i może zaniżać godziny.",
+    "fin.dd.fMismatch": "W {n} zmianach kraj z zapisu miejsca nie zgadza się z przekroczeniami granic (⚠). Sprawdź ręcznie.",
+    "fin.dd.fNoGeo": "Na karcie brak zapisów miejsc i granic: kraje nieznane.",
+    "fin.dd.fPartialGeo": "Dla części zmian kraj jest nieznany: karta przechowuje tylko ostatnie zapisy miejsc.",
+    "fin.dd.fOpen": "Niezakończona zmiana nie jest uwzględniona.",
+    "fin.dd.fDieta": "Brak stawki orientacyjnej dla: {list}.",
+    "fin.dd.fBelow": "Dniówka za godzinę płatną jest niższa od stawki bazowej: sprawdź umowę.",
+    "fin.dd.fPartialMonth": "Okres obejmuje miesiąc tylko częściowo: nadgodziny są zaniżone, wpisz normę ręcznie.",
+    "fin.dd.fProv": "Przepisy na {year} są wstępne: sprawdź aktualne akty.",
+    "fin.dd.est": "Kwoty brutto, szacunkowo. Nie sumować automatycznie z blokami poniżej.",
+    "fin.dd.unk": "?",
+    "fin.dd.dietaNone": "bez diety",
     "tax.units": "Doby rozliczeniowe",
     "tax.pitPot": "Potencjalne zwolnienie z PIT",
     "tax.pitEx": "PIT: wyłączone z podanego przychodu (szacunek)",
@@ -2076,6 +2264,8 @@ I18n.register("pl", {
     "ЕС 561/2006, ст. 6–8, 10, 12": "UE 561/2006, art. 6–8, 10, 12",
     "PL: Dz.U. 2026 poz. 477, ст. 6, 11–15, 21, 26f–h, 27": "PL: Dz.U. 2026 poz. 477, art. 6, 11–15, 21, 26f–h, 27",
     "PL: Kodeks pracy, ст. 151¹, 151⁸": "PL: Kodeks pracy, art. 151¹, 151⁸",
+    "PL: Dz.U. 2026 poz. 477, ст. 2 п. 6a (ночь), ст. 9 (дежурство)": "PL: Dz.U. 2026 poz. 477, art. 2 pkt 6a (noc), art. 9 (dyżur)",
+    "PL: Rozp. MPiPS 29.01.2013, диеты (справочно), Dz.U. 2023 poz. 2190": "PL: Rozp. MPiPS 29.01.2013, diety (orientacyjnie), Dz.U. 2023 poz. 2190",
     "PL: PIT, ст. 21(1)(23d)": "PL: PIT, art. 21 ust. 1 pkt 23d",
     "PL: минимум 2026, Dz.U. 2025 poz. 1242": "PL: minimum 2026, Dz.U. 2025 poz. 1242",
     "PL: ZUS 2026, прогноз 9420 PLN": "PL: ZUS 2026, prognoza 9420 PLN",
@@ -2147,7 +2337,27 @@ function parseDDD(bytes){
  for(let k=0;k<5000;k++){const prev=u16(p),len=u16(p+2),stamp=u32(p+4)*1000;if(len<14||len%2||len>cap||used+len>cap)fail('Некорректная длина записи');if(prior!==null&&prev!==prior)fail('Нарушена цепочка записей');if(stamp<Date.UTC(1997,0,1)||stamp%dayMs!==0||stamp<=priorDate)fail('Некорректная дата записи');const changes=[];for(let n=12;n<len;n+=2){const w=u16(p+n),m=w&2047;if(m>1439||(changes.length&&m<changes[changes.length-1].m))fail('Некорректное время события');let t=TYPES[(w>>>11)&3];const out=!!(w&0x2000),c=!!(w&0x4000);if(out&&!c)t='unknown';changes.push({m,t,word:w,out,manual:out&&c,crew:!out&&c});}
  const intervals=[];if(changes[0].m>0)intervals.push({a:0,b:changes[0].m,t:'unknown',word:null});for(let n=0;n<changes.length;n++){let a=changes[n],end=n+1<changes.length?changes[n+1].m:1440;if(end>a.m){const tail=p===newest&&n===changes.length-1;const iv={a:a.m,b:end,t:tail?'unknown':a.t,word:a.word};if(a.out)iv.out=true;if(a.manual)iv.manual=true;if(a.crew)iv.crew=true;if(tail){iv.open=true;iv.openType=a.t;}intervals.push(iv);}}days.push({date:new Date(stamp).toISOString().slice(0,10),offset:b.offset+4+p,intervals});used+=len;if(p===newest)return days;prior=len;priorDate=stamp;p=(p+len)%cap;}
  fail('Цикл записей не завершён');}
- const g2=blocks.find(b=>b.tag===0x0504&&b.kind===2),g1=blocks.find(b=>b.tag===0x0504&&b.kind===0);let days=[],generation='';if(g2){days=decode(g2);generation='G2';}if(!days.length&&g1){days=decode(g1);generation='G1';}if(!days.length)fail('Нет поддерживаемых записей карты водителя');let card=null;const id=blocks.find(b=>b.tag===0x0520&&(b.kind===2||b.kind===0)&&b.length>=17);if(id){const r=bytes.subarray(id.offset,id.offset+17);let num='';for(let k=1;k<15;k++)num+=(r[k]>=32&&r[k]<127)?String.fromCharCode(r[k]):'?';card=r[0]+':'+num.trim();}return {generation,days,blocks:blocks.length,card,signature:'not_checked'};
+ const g2=blocks.find(b=>b.tag===0x0504&&b.kind===2),g1=blocks.find(b=>b.tag===0x0504&&b.kind===0);let days=[],generation='';if(g2){days=decode(g2);generation='G2';}if(!days.length&&g1){days=decode(g1);generation='G1';}if(!days.length)fail('Нет поддерживаемых записей карты водителя');let card=null;const id=blocks.find(b=>b.tag===0x0520&&(b.kind===2||b.kind===0)&&b.length>=17);if(id){const r=bytes.subarray(id.offset,id.offset+17);let num='';for(let k=1;k<15;k++)num+=(r[k]>=32&&r[k]<127)?String.fromCharCode(r[k]):'?';card=r[0]+':'+num.trim();}const geo=parseGeo(bytes,blocks);return {generation,days,blocks:blocks.length,card,signature:'not_checked',places:geo.places,crossings:geo.crossings};
+}
+// Where each shift began/ended: EF Places (0x0506) and EF Border crossings (0x0528). Never throws: geo is optional, activity must still load.
+// G2 places: 2-byte pointer + 112 x 21 bytes; G1: 1-byte pointer + 112 x 10 bytes. Record: time u32, entryType u8 (0/1 nominal begin/end, 2/3 manual, 4/5 unknown time), country u8, region u8, odometer u24.
+// G2 border crossings: 2-byte pointer + 1120 x 17 bytes: left u8, entered u8, time u32, accuracy u8, lat u24, lon u24, authentication u8, odometer u24.
+function parseGeo(bytes,blocks){
+ const out={places:[],crossings:[]};
+ try{
+  const lo=Date.UTC(1997,0,1)/1000,hi=Date.UTC(2100,0,1)/1000;
+  const u32=(r,o)=>r[o]*16777216+(r[o+1]<<16)+(r[o+2]<<8)+r[o+3],u24=(r,o)=>(r[o]<<16)+(r[o+1]<<8)+r[o+2];
+  const pick=(tag,k)=>blocks.find(b=>b.tag===tag&&b.kind===k);
+  const g2=pick(0x0506,2),g1=pick(0x0506,0);
+  const scan=(b,head,size,max)=>{const r=bytes.subarray(b.offset,b.offset+b.length),res=[];for(let k=0;k<max;k++){const o=head+k*size;if(o+size>r.length)break;const ts=u32(r,o);if(ts<lo||ts>hi)continue;res.push({r,o,ts});}return res;};
+  let rows=[];
+  if(g2&&g2.length>=2+112*21)rows=scan(g2,2,21,112);else if(g1&&g1.length>=1+112*10)rows=scan(g1,1,10,112);
+  for(const x of rows){const type=x.r[x.o+4];if(type>5)continue;out.places.push({at:Math.floor(x.ts/60),type,country:x.r[x.o+5],odo:u24(x.r,x.o+7)});}
+  const cb=pick(0x0528,2);
+  if(cb&&cb.length>=2+1120*17){const r=bytes.subarray(cb.offset,cb.offset+cb.length);for(let k=0;k<1120;k++){const o=2+k*17,ts=u32(r,o+2);if(ts<lo||ts>hi)continue;out.crossings.push({at:Math.floor(ts/60),left:r[o],entered:r[o+1],odo:u24(r,o+14)});}}
+ }catch(e){out.places=[];out.crossings=[];}
+ out.places.sort((a,b)=>a.at-b.at);out.crossings.sort((a,b)=>a.at-b.at);
+ return out;
 }
 function totals(intervals){const out={drive:0,work:0,availability:0,rest:0,unknown:0,future:0};for(const x of intervals){if(!(x.t in out)||!Number.isInteger(x.a)||!Number.isInteger(x.b)||x.a<0||x.b>1440||x.b<=x.a)fail('Некорректный интервал');out[x.t]+=x.b-x.a;}return out;}
 // Freight, solo driver. Known continuous history beginning after a qualifying break.
@@ -2165,7 +2375,7 @@ function sha256Hex(data){
 // The card stores only activity CHANGES; the last activity lasts until the download, which is not on the card.
 // Given the download moment (ms), the newest tail gets its real type up to that moment and 'future' after it.
 function withDownload(days,atMs){if(!days.length||!Number.isFinite(atMs))return days;const last=days[days.length-1],ix=last.intervals.findIndex(x=>x.open);if(ix<0)return days;const iv=last.intervals[ix],base=Date.parse(last.date+'T00:00:00Z'),m=Math.floor((atMs-base)/60000);if(m<iv.a||m>iv.b)return days;const cut=m,parts=[{...iv,t:iv.openType,b:cut}];if(cut<iv.b)parts.push({a:cut,b:iv.b,t:'future',word:null});const copy=days.slice(0,-1);copy.push({...last,intervals:[...last.intervals.slice(0,ix),...parts,...last.intervals.slice(ix+1)]});return copy;}
-root.Tacho={parseDDD,totals,breakCounter,withDownload,TYPES,sha256Hex};if(typeof module!=='undefined')module.exports=root.Tacho;
+root.Tacho={parseDDD,parseGeo,totals,breakCounter,withDownload,TYPES,sha256Hex};if(typeof module!=='undefined')module.exports=root.Tacho;
 })(typeof globalThis!=='undefined'?globalThis:this);
 </script><script>/* TachoLab 0.5: shifts (work periods between daily/weekly rests) on a continuous timeline.
    Pure logic, no DOM, no network. Times are epoch MINUTES in UTC; only the UI converts to local time.
@@ -2593,7 +2803,7 @@ root.Tacho={parseDDD,totals,breakCounter,withDownload,TYPES,sha256Hex};if(typeof
 </script><script>/* TachoLab 0.3: independent, deliberately bounded rules, no network. */
 (function(root){'use strict';
 const rules=Object.freeze({version:'2026.12.02',year:2026,driveDay:540,driveExtended:600,driveWeek:3360,driveFortnight:5400,breakDrive:270,restRegular:660,restReduced:540,workWeekMax:3600,workWeekAverage:2880,workNightMax:600,plMinimum:4806,plZusFloor:9420,plPitEUR:20,plZusEUR:60,deMealShort:14,deMealFull:28,deCab:9});
-const sources=[['ЕС 561/2006, ст. 6–8, 10, 12','https://eur-lex.europa.eu/eli/reg/2006/561/2024-12-31/eng/'],['PL: Dz.U. 2026 poz. 477, ст. 6, 11–15, 21, 26f–h, 27','https://eli.gov.pl/eli/DU/2026/477/ogl'],['PL: Kodeks pracy, ст. 151¹, 151⁸','https://eli.gov.pl/eli/DU/2025/277/ogl'],['PL: PIT, ст. 21(1)(23d)','https://eli.gov.pl/eli/DU/2024/226/ogl'],['PL: минимум 2026, Dz.U. 2025 poz. 1242','https://eli.gov.pl/eli/DU/2025/1242/ogl'],['PL: ZUS 2026, прогноз 9420 PLN','https://www.zus.pl/documents/10182/13364587/Sk%C5%82adki%2Bprzedsi%C4%99biorc%C3%B3w%2Bw%2B2026%2Broku_DFF.pdf'],['DE: EStG §9 (1)(5b), (4a)','https://www.gesetze-im-internet.de/estg/__9.html'],['ЕС 2020/1057, ст. 1','https://eur-lex.europa.eu/eli/dir/2020/1057/oj'],['Еврокомиссия: делегирование','https://transport.ec.europa.eu/transport-modes/road/mobility-package-i/posting-rules_en']];
+const sources=[['ЕС 561/2006, ст. 6–8, 10, 12','https://eur-lex.europa.eu/eli/reg/2006/561/2024-12-31/eng/'],['PL: Dz.U. 2026 poz. 477, ст. 6, 11–15, 21, 26f–h, 27','https://eli.gov.pl/eli/DU/2026/477/ogl'],['PL: Kodeks pracy, ст. 151¹, 151⁸','https://eli.gov.pl/eli/DU/2025/277/ogl'],['PL: Dz.U. 2026 poz. 477, ст. 2 п. 6a (ночь), ст. 9 (дежурство)','https://eli.gov.pl/eli/DU/2026/477/ogl'],['PL: Rozp. MPiPS 29.01.2013, диеты (справочно), Dz.U. 2023 poz. 2190','https://eli.gov.pl/eli/DU/2023/2190/ogl'],['PL: PIT, ст. 21(1)(23d)','https://eli.gov.pl/eli/DU/2024/226/ogl'],['PL: минимум 2026, Dz.U. 2025 poz. 1242','https://eli.gov.pl/eli/DU/2025/1242/ogl'],['PL: ZUS 2026, прогноз 9420 PLN','https://www.zus.pl/documents/10182/13364587/Sk%C5%82adki%2Bprzedsi%C4%99biorc%C3%B3w%2Bw%2B2026%2Broku_DFF.pdf'],['DE: EStG §9 (1)(5b), (4a)','https://www.gesetze-im-internet.de/estg/__9.html'],['ЕС 2020/1057, ст. 1','https://eur-lex.europa.eu/eli/dir/2020/1057/oj'],['Еврокомиссия: делегирование','https://transport.ec.europa.eu/transport-modes/road/mobility-package-i/posting-rules_en']];
 function num(x,name,max=1e9){if(x===null||x===undefined||x===''||!Number.isFinite(Number(x))||Number(x)<0||Number(x)>max)throw Error('Проверь поле: '+name);return Number(x)}
 function integer(x,name,max=1e9){let n=num(x,name,max);if(!Number.isInteger(n))throw Error('Нужно целое число: '+name);return n}
 function date(s){if(typeof s!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s))throw Error('Укажи дату и время');let d=new Date(s);if(!Number.isFinite(+d))throw Error('Неверная дата');let f=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');if(f!==s)throw Error('Несуществующее локальное время');return +d/60000}
@@ -2609,8 +2819,195 @@ function german(x){let n=(k,max=1e9)=>integer(x[k],k,max),full=n('full',366),sho
 function posting(x){let hours=num(x.hours,'часы',744),rate=num(x.rate,'ставка'),credit=num(x.credit,'зачтённая оплата'),required=hours*rate;return {required,gap:Math.max(0,required-credit),status:['cross','cabotage'].includes(x.kind)?'В общем случае делегирование; проверь исключения.':x.kind==='unknown'?'Нужно определить операцию.':'Обычно вне делегирования; проверь дополнительные операции.'};}
 function docs(x){let a=date(x.loading),b=date(x.delivery),c=x.doc?date(x.doc):null,issues=[];if(b<a)issues.push('Доставка раньше фактической загрузки');if(c!==null&&b<c)issues.push('Термин раньше даты/времени оформления');if(x.app&&date(x.app)!==b)issues.push('Термин в задании отличается от документа (проверь, не окно ли это)');if(x.refA&&x.refB&&x.refA.trim()!==x.refB.trim())issues.push('Reference не совпадает');return issues;}
 function weeklyRest(x){let end=date(x.end),start=date(x.start);if(start<end)throw Error('Отдых раньше предыдущего отдыха');let minutes=integer(x.minutes,'длительность отдыха',10080);return {deadline:end+8640,late:start>end+8640,comp:minutes>=1440&&minutes<2700?2700-minutes:null,kind:minutes>=2700?'регулярный':minutes>=1440?'сокращённый':'менее 24 ч — не еженедельный отдых'};}
-root.Legal={rules,sources,date,shift,journal,sumDDD,planner,minimum,payroll,polishTax,german,posting,docs,weeklyRest};if(typeof module!=='undefined')module.exports=root.Legal;
+// Year-dependent PL figures. 2026: Dz.U. 2025 poz. 1242 (minimum), ZUS forecast average wage. 2027 values are from secondary sources until the official acts are re-checked: provisional=true.
+const yearRules=Object.freeze({2026:Object.freeze({plMinimum:4806,plZusFloor:9420,provisional:false}),2027:Object.freeze({plMinimum:4950,plZusFloor:10033,provisional:true})});
+function rulesFor(year){const y=Number(year);return yearRules[y]||yearRules[2026];}
+// Tachograph NationNumeric (Reg. 2016/799 Annex 1C, Appendix 1) -> ISO 3166-1 alpha-2. Unknown codes are returned as null, never guessed.
+const nation=Object.freeze({1:'AT',2:'AL',3:'AD',4:'AM',5:'AZ',6:'BE',7:'BG',8:'BA',9:'BY',10:'CH',11:'CY',12:'CZ',13:'DE',14:'DK',15:'ES',16:'EE',17:'FR',18:'FI',19:'LI',20:'FO',21:'GB',22:'GE',23:'GR',24:'HU',25:'HR',26:'IT',27:'IE',28:'IS',29:'KZ',30:'LU',31:'LT',32:'LV',33:'MT',34:'MC',35:'MD',36:'MK',37:'NO',38:'NL',39:'PT',40:'PL',41:'RO',42:'SM',43:'RU',44:'SE',45:'SK',46:'SI',47:'TM',48:'TR',49:'UA',50:'VA',52:'ME',53:'RS'});
+function nationIso(code){return Object.prototype.hasOwnProperty.call(nation,code)?nation[code]:null;}
+// Reference only: foreign per-diem (dieta za dobę) and hotel limit per Rozp. MPiPS 29.01.2013 (Dz.U. 2023 poz. 2190), unchanged since 29.11.2022 (checked against pit.pl and infor.pl, 2026-12-06).
+// For a Polish-employed international driver these are NOT a statutory entitlement (art. 26f(1) of the 2004 act); employers may use them as a company scheme.
+const diety=Object.freeze({AT:[57,'EUR',150],BE:[55,'EUR',200],BG:[40,'EUR',120],HR:[42,'EUR',125],CZ:[41,'EUR',120],DK:[446,'DKK',1430],EE:[45,'EUR',110],FI:[53,'EUR',180],FR:[55,'EUR',200],GR:[50,'EUR',160],ES:[50,'EUR',200],NL:[50,'EUR',150],LT:[45,'EUR',150],LU:[55,'EUR',200],LV:[57,'EUR',132],DE:[49,'EUR',170],NO:[496,'NOK',1650],PT:[49,'EUR',150],RO:[42,'EUR',110],SK:[47,'EUR',132],SI:[45,'EUR',143],CH:[88,'CHF',220],SE:[510,'SEK',2000],HU:[44,'EUR',143],GB:[45,'GBP',220],IT:[53,'EUR',192],TR:[53,'USD',185],RS:[40,'EUR',110],ME:[40,'EUR',110],BA:[41,'EUR',100],MK:[43,'EUR',138],AL:[41,'EUR',120],UA:[41,'EUR',180],BY:[42,'EUR',130],RU:[48,'EUR',200],KZ:[45,'EUR',155],UZ:[41,'EUR',140],KG:[41,'USD',150],MD:[45,'EUR',94],GE:[48,'EUR',160]});
+function dietaFor(iso){const r=iso&&Object.prototype.hasOwnProperty.call(diety,iso)?diety[iso]:null;return r?{amount:r[0],cur:r[1],limit:r[2]}:null;}
+// Part of the per-diem for a period shorter than 24 h: up to 8 h = 1/3, 8..12 h = 1/2, 12 h or more = full (Rozp. 2013 §16-17 / art. 26h logic).
+function dietaFraction(spanMin){const m=Number(spanMin);if(!Number.isFinite(m)||m<=0)return 0;return m<=480?1/3:m<720?1/2:1;}
+// Night window for the supplement: employer-defined 8 h inside 21:00-07:00 (KP art. 151^7). The 4-hour night of the 2004 driver act (art. 2 pkt 6a) is for working-time limits only.
+function nightMinutes(a,b,fromH,toH){a=Math.floor(a);b=Math.floor(b);if(!(b>a))return 0;let n=0;for(let t=a;t<b;t++){const d=new Date(t*60000),h=d.getHours()+d.getMinutes()/60;if(fromH>toH?(h>=fromH||h<toH):(h>=fromH&&h<toH))n++;}return n;}
+root.Legal={rules,sources,date,shift,journal,sumDDD,planner,minimum,payroll,polishTax,german,posting,docs,weeklyRest,yearRules,rulesFor,nation,nationIso,diety,dietaFor,dietaFraction,nightMinutes};if(typeof module!=='undefined')module.exports=root.Legal;
 })(typeof globalThis!=='undefined'?globalThis:this);
+</script><script>/* TachoLab: payroll from the tachograph card (DDD). Pure logic, no DOM, no network.
+   Inputs: shifts from Shifts.analyze() (epoch MINUTES UTC) and geo from Tacho.parseDDD() (places + border crossings).
+   Output: per-shift hours (work / availability / night), country where each shift was opened and closed, a reference per-diem,
+   and a comparison of the "dnevka" (days x daily rate) with the Polish statutory baseline for the same hours.
+   Everything here is an ESTIMATE for the driver's own check; it is not a payslip and not legal advice. */
+(function (root) {
+  'use strict';
+  const L = root.Legal || (typeof require !== 'undefined' ? require('./legal.js') : null);
+
+  const DEFAULTS = Object.freeze({
+    year: 2026,
+    rate: 0,          // PLN per day ("dnevka"), entered by the driver
+    baseHourly: 0,    // PLN gross per working hour; 0 = minimum wage / monthNorm
+    monthNorm: 168,   // hours in a standard month, used for the hourly equivalent of the minimum wage
+    availPct: 60,     // share of the hourly rate paid for availability (dyzur), art. 9 of the 2004 driver act; check the contract
+    nightFrom: 22,    // employer-defined 8 h night inside 21:00-07:00 (KP art. 151^7)
+    nightTo: 6,
+    nominal: 0,       // working-time norm for the period, hours; 0 = weekdays x 8
+    dietaBy: 'close', // 'open' | 'close': which country sets the reference per-diem of a shift
+    fx: 0,            // EUR/PLN to convert EUR per-diems; 0 = do not convert
+    paid: null        // what was actually paid for the period (same base), PLN; null = unknown
+  });
+
+  const num = (x, d) => (Number.isFinite(Number(x)) && x !== '' && x !== null && x !== undefined ? Number(x) : d);
+  const round2 = x => Math.round(x * 100) / 100;
+
+  /* Last border crossing at or before t gives the country we are in; before the first crossing it is the country that was left. */
+  function borderAt(crossings, t) {
+    if (!crossings || !crossings.length) return null;
+    let c = null;
+    for (let i = 0; i < crossings.length; i++) { if (crossings[i].at > t) break; c = crossings[i].entered; }
+    return c === null ? crossings[0].left : c;
+  }
+
+  /* Place record nearest to the shift edge. Begin records are even types (0 nominal, 2 manual, 4 unknown time), end records odd.
+     Tolerance comes from calibration on a real card: records sit within +-1 min of the shift edge, the window is wide for manual entries. */
+  function placeNear(places, t, isBegin) {
+    if (!places || !places.length) return null;
+    const lo = isBegin ? t - 120 : t - 240, hi = isBegin ? t + 240 : t + 120;
+    let best = null;
+    for (const p of places) {
+      if (p.type % 2 !== (isBegin ? 0 : 1) || p.at < lo || p.at > hi) continue;
+      if (!best || Math.abs(p.at - t) < Math.abs(best.at - t)) best = p;
+    }
+    return best;
+  }
+
+  const brief = code => ({ code, iso: code === null || code === undefined ? null : L.nationIso(code) });
+
+  /* Country at a shift edge. Place record is preferred, but a manually entered one (types 2-5) loses to the GNSS border timeline.
+     Disagreement between the two is flagged, never hidden. */
+  function countryAt(geo, t, isBegin) {
+    const pl = placeNear(geo && geo.places, t, isBegin);
+    const bc = borderAt(geo && geo.crossings, t);
+    const border = bc === null ? null : brief(bc);
+    if (!pl && !border) return { code: null, iso: null, src: 'none', border: null, mismatch: false, manual: false };
+    if (!pl) return { ...brief(bc), src: 'border', border, mismatch: false, manual: false };
+    const manual = pl.type >= 2;
+    const useBorder = manual && border && border.code !== 0 && border.code !== pl.country;
+    const chosen = useBorder ? border : brief(pl.country);
+    return { ...chosen, src: useBorder ? 'border' : 'place', border, manual, mismatch: !!border && border.code !== pl.country, place: brief(pl.country) };
+  }
+
+  function weekdaysInMonth(y, m) { let n = 0; for (let d = 1, last = new Date(y, m + 1, 0).getDate(); d <= last; d++) { const w = new Date(y, m, d).getDay(); if (w !== 0 && w !== 6) n++; } return n; }
+
+  /* Union of geo records from several downloads of the same card. */
+  function mergeGeo(list) {
+    const pk = new Set(), ck = new Set(), places = [], crossings = [];
+    for (const g of list || []) {
+      if (!g) continue;
+      for (const p of g.places || []) { const k = p.at + ':' + p.type + ':' + p.country; if (!pk.has(k)) { pk.add(k); places.push(p); } }
+      for (const c of g.crossings || []) { const k = c.at + ':' + c.left + ':' + c.entered; if (!ck.has(k)) { ck.add(k); crossings.push(c); } }
+    }
+    places.sort((a, b) => a.at - b.at); crossings.sort((a, b) => a.at - b.at);
+    return { places, crossings };
+  }
+
+  function weekdays(a, b) { // calendar days Mon-Fri between two epoch-minute instants, local time, inclusive
+    const d0 = new Date(a * 60000), d1 = new Date(b * 60000);
+    let n = 0;
+    for (let d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate()); d <= d1; d.setDate(d.getDate() + 1)) { const w = d.getDay(); if (w !== 0 && w !== 6) n++; }
+    return n;
+  }
+
+  function compute(input) {
+    const o = Object.assign({}, DEFAULTS), src = input.opts || {};
+    for (const k of Object.keys(DEFAULTS)) if (src[k] !== undefined) o[k] = k === 'dietaBy' ? (src[k] === 'open' ? 'open' : 'close') : (k === 'paid' ? (src[k] === null || src[k] === '' ? null : num(src[k], null)) : num(src[k], DEFAULTS[k]));
+    const R = L.rulesFor(o.year);
+    const from = Number.isFinite(input.from) ? input.from : -Infinity, to = Number.isFinite(input.to) ? input.to : Infinity;
+    const geo = input.geo || { places: [], crossings: [] };
+    const all = (input.shifts || []).filter(s => s.start >= from && s.start <= to);
+    const shifts = all.filter(s => s.closed);
+    const openShift = all.length > shifts.length;
+    const hourly = o.baseHourly > 0 ? o.baseHourly : R.plMinimum / o.monthNorm;
+    const nightRate = R.plMinimum / o.monthNorm * 0.2; // KP art. 151^8: 20% of the minimum-wage hourly rate
+
+    const rows = [];
+    const tot = { work: 0, avail: 0, unknown: 0, night: 0, span: 0 };
+    const tax = { full: 0, half: 0, third: 0, abroadDays: 0 };
+    const dietaBy = { EUR: 0 }; const dietaMissing = [];
+    let mismatches = 0, noGeo = 0;
+    for (const s of shifts) {
+      const workMin = (s.drive || 0) + (s.work || 0), availMin = s.availability || 0, unknownMin = s.unknown || 0;
+      let nightMin = 0;
+      for (const g of s.segs || []) if (g.t === 'drive' || g.t === 'work') nightMin += L.nightMinutes(g.a, g.b, o.nightFrom, o.nightTo);
+      const open = countryAt(geo, s.start, true), close = countryAt(geo, s.end, false);
+      if (open.mismatch || close.mismatch) mismatches++;
+      if (!open.iso && !close.iso) noGeo++;
+      const fraction = L.dietaFraction(s.end - s.start);
+      const chosen = (o.dietaBy === 'open' ? open : close).iso ? (o.dietaBy === 'open' ? open : close) : (open.iso ? open : close);
+      const abroad = [open.iso, close.iso].some(x => x && x !== 'PL');
+      const rate = chosen.iso && chosen.iso !== 'PL' ? L.dietaFor(chosen.iso) : null;
+      let diem = null;
+      if (rate) {
+        diem = { iso: chosen.iso, cur: rate.cur, full: rate.amount, amount: round2(rate.amount * fraction), fraction };
+        dietaBy[rate.cur] = round2((dietaBy[rate.cur] || 0) + diem.amount);
+      } else if (abroad && chosen.iso && chosen.iso !== 'PL' && dietaMissing.indexOf(chosen.iso) < 0) dietaMissing.push(chosen.iso);
+      if (abroad) { tax.abroadDays++; if (fraction === 1) tax.full++; else if (fraction === 1 / 2) tax.half++; else tax.third++; }
+      tot.work += workMin; tot.avail += availMin; tot.unknown += unknownMin; tot.night += nightMin; tot.span += s.end - s.start;
+      rows.push({ start: s.start, end: s.end, span: s.end - s.start, workMin, availMin, unknownMin, nightMin, open: stripGeo(open), close: stripGeo(close), abroad, diem });
+    }
+
+    const workH = tot.work / 60, availH = tot.avail / 60, nightH = tot.night / 60;
+    // Overtime is settled per calendar month (norm = weekdays x 8 h) unless the driver gives one norm for the whole period.
+    // Public holidays are not subtracted: enter the exact norm if the month has them.
+    const buckets = new Map();
+    rows.forEach(r => {
+      const d = new Date(r.start * 60000), ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      const key = o.nominal > 0 ? 'period' : ym;
+      if (!buckets.has(key)) buckets.set(key, { ym: key, days: 0, workMin: 0, availMin: 0, nightMin: 0, y: d.getFullYear(), m: d.getMonth() });
+      const b = buckets.get(key); b.days++; b.workMin += r.workMin; b.availMin += r.availMin; b.nightMin += r.nightMin;
+    });
+    const months = [...buckets.values()].map(b => {
+      const nominal = o.nominal > 0 ? o.nominal : weekdaysInMonth(b.y, b.m) * 8, wh = b.workMin / 60, ah = b.availMin / 60, nh = b.nightMin / 60;
+      const overH = Math.max(0, wh - nominal);
+      const parts = { work: wh * hourly, avail: ah * hourly * o.availPct / 100, overtime: overH * hourly * 0.5, night: nh * nightRate };
+      const m0 = new Date(b.y, b.m, 1).getTime() / 60000, m1 = new Date(b.y, b.m + 1, 1).getTime() / 60000;
+      const partial = o.nominal <= 0 && ((Number.isFinite(from) && from > m0) || (Number.isFinite(to) && to < m1 - 1));
+      return { ym: b.ym, days: b.days, workH: wh, availH: ah, nightH: nh, nominal, overH, partial, parts, total: parts.work + parts.avail + parts.overtime + parts.night };
+    });
+    const sum = k => months.reduce((n, m) => n + m.parts[k], 0);
+    const parts = { work: sum('work'), avail: sum('avail'), overtime: sum('overtime'), night: sum('night') };
+    const statutory = parts.work + parts.avail + parts.overtime + parts.night;
+    const nominal = months.reduce((n, m) => n + m.nominal, 0), overH = months.reduce((n, m) => n + m.overH, 0);
+    const days = shifts.length, dayPay = days * o.rate;
+    const payableH = workH + availH * o.availPct / 100;
+    const eurPLN = o.fx > 0 ? round2((dietaBy.EUR || 0) * o.fx) : null;
+    const flags = [];
+    if (tot.unknown > 0) flags.push('unknown');
+    if (mismatches) flags.push('geoMismatch');
+    if (noGeo === shifts.length && shifts.length) flags.push('noGeo');
+    else if (noGeo) flags.push('partialGeo');
+    if (openShift) flags.push('openShift');
+    if (months.some(m => m.partial)) flags.push('partialMonth');
+    if (dietaMissing.length) flags.push('dietaMissing');
+    if (o.rate > 0 && payableH > 0 && dayPay / payableH < hourly) flags.push('belowBaseline');
+    return {
+      opts: o, rules: { year: o.year, plMinimum: R.plMinimum, provisional: !!R.provisional },
+      hourly, nightRate, shifts: rows, months,
+      totals: { days, workH, availH, nightH, unknownH: tot.unknown / 60, nominal, overH, payableH },
+      statutory: { total: statutory, parts },
+      dnevka: { days, rate: o.rate, total: dayPay, effectiveHourly: payableH > 0 && o.rate > 0 ? dayPay / payableH : null, gap: o.rate > 0 ? dayPay - statutory : null },
+      paid: o.paid === null ? null : { amount: o.paid, vsDnevka: o.rate > 0 ? o.paid - dayPay : null, vsStatutory: o.paid - statutory },
+      dieta: { byCurrency: dietaBy, eurPLN, missing: dietaMissing },
+      tax, mismatches, noGeo, openShift, flags
+    };
+  }
+
+  function stripGeo(c) { return { iso: c.iso, code: c.code, src: c.src, manual: c.manual, mismatch: c.mismatch, borderIso: c.border ? c.border.iso : null }; }
+
+  root.Pay = { DEFAULTS, compute, mergeGeo, countryAt, borderAt, placeNear, weekdays, weekdaysInMonth };
+  if (typeof module !== 'undefined') module.exports = root.Pay;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
 </script><script>'use strict';
 /* UI shell services (Layout Integrity Contract, UI-016…030). Loaded before app.js. No business logic here.
    - UI.state:    small persisted UI state ('tacholab-ui-v1': theme, language, last tab, shift/day mode). Never mixed with data keys.
@@ -2736,11 +3133,11 @@ function parsed(f) {
   if (f.demo) return f;
   if (parsedCache.has(f.hash)) return parsedCache.get(f.hash);
   let p = null;
-  try { p = f.raw ? Tacho.parseDDD(unb64(f.raw)) : (f.days ? { days: f.days, generation: f.generation, card: f.card || null } : null); }
+  try { p = f.raw ? Tacho.parseDDD(unb64(f.raw)) : (f.days ? { days: f.days, generation: f.generation, card: f.card || null, places: f.places || [], crossings: f.crossings || [] } : null); }
   catch (e) { p = null; }
   parsedCache.set(f.hash, p); return p;
 }
-function withDays(f) { const p = parsed(f); return p ? { ...f, days: p.days, generation: p.generation, card: p.card || f.card || null } : null; }
+function withDays(f) { const p = parsed(f); return p ? { ...f, days: p.days, generation: p.generation, card: p.card || f.card || null, places: p.places || [], crossings: p.crossings || [] } : null; }
 
 // the driver's answers are kept per card, under a short hash (the card number itself is not copied again)
 function cardKey(card, hash) { let h = 5381; const x = card || hash || ''; for (let i = 0; i < x.length; i++) h = ((h << 5) + h + x.charCodeAt(i)) >>> 0; return (card ? 'c' : 'f') + h.toString(36); }
@@ -2751,11 +3148,11 @@ function buildView(f) {
     // the teaching example is drawn as given (one day 00:00-24:00), not shifted to local time
     const local = f.days.map(d => ({ date: d.date, start: Date.parse(d.date + 'T00:00:00Z') / 60000, len: 1440, intervals: d.intervals }));
     const A = Shifts.analyze(tl);
-    return { demo: true, file: f, days: f.days, tl, A, tl0: tl, A0: A, key: null, declared: [], local, generation: f.generation, dl: null, dlSource: null };
+    return { demo: true, file: f, days: f.days, geo: { places: [], crossings: [] }, tl, A, tl0: tl, A0: A, key: null, declared: [], local, generation: f.generation, dl: null, dlSource: null };
   }
   const own = withDays(f); if (!own) return null;
   const group = state.files.map((x, order) => ({ x, order })).filter(({ x }) => x.hash === f.hash || (own.card && (parsed(x) || {}).card === own.card))
-    .map(({ x, order }) => { const p = parsed(x); return p ? { days: p.days, downloadedAt: x.downloadedAt || null, dlSource: x.dlSource || null, order, name: x.name } : null; })
+    .map(({ x, order }) => { const p = parsed(x); return p ? { days: p.days, places: p.places || [], crossings: p.crossings || [], downloadedAt: x.downloadedAt || null, dlSource: x.dlSource || null, order, name: x.name } : null; })
     .filter(Boolean);
   const M = Shifts.mergeFiles(group);
   // tl0/A0 = what the card says (the "fact" layer); tl/A = card + the driver's answers about the time after the download
@@ -2764,7 +3161,7 @@ function buildView(f) {
   const tl = decl.length ? Shifts.timeline(M.days, M.downloadedAt, decl) : tl0, A = decl.length ? Shifts.analyze(tl) : A0;
   // day view lists only local days that have at least one known minute (the card skips days without activity)
   const local = Shifts.localDays(tl).filter(d => d.intervals.some(x => x.t !== 'unknown' && x.t !== 'future'));
-  return { file: f, files: group.length, days: M.days, conflicts: M.conflicts || [], tl, A, tl0, A0, key, declared: decl, local, generation: own.generation, dl: M.downloadedAt, dlSource: M.dlSource };
+  return { file: f, files: group.length, days: M.days, geo: Pay.mergeGeo(group), conflicts: M.conflicts || [], tl, A, tl0, A0, key, declared: decl, local, generation: own.generation, dl: M.downloadedAt, dlSource: M.dlSource };
 }
 
 // ---------- navigation ----------
@@ -3333,6 +3730,68 @@ $('fcalc').onclick = () => run('fout', () => {
   put('fout', [[T('fin.expected'), money(r.expected)], [T('fin.hourly'), r.hourlyEffective === null ? T('fin.noHours') : money(r.hourlyEffective)], [T('fin.diff'), r.diff === null ? T('fin.baseUnconfirmed') : money(r.diff)],
     [T('fin.overtime'), money(r.overtime)], [T('fin.night'), money(r.nightPay)], [T('fin.otGap'), money(r.otGap)], [T('fin.nightGap'), money(r.nightGap)],
     ...(min ? [[T('fin.min'), money(min.minimum)], [T('fin.minGap'), money(min.gap)]] : []), T('fin.note')]);
+});
+// ---- pay from DDD: shifts + places/border crossings of the open card (pay.js) ----
+let lastPay = null;
+const ymd = m => { const d = new Date(m * 60000); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const dayStart = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s); return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() / 60000 : NaN; };
+const hrs = x => I18n.num(x, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' ' + T('fin.dd.h');
+const hm = m => { const d = new Date(m * 60000); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const ctry = c => (c.iso || (c.code === null ? T('fin.dd.unk') : '0x' + Number(c.code).toString(16).toUpperCase().padStart(2, '0')));
+function payFromDDD() {
+  const v = typeof currentView === 'function' ? currentView() : null;
+  if (!v || v.demo) throw Error(T('fin.dd.noCard'));
+  const from = val('ddfrom') ? dayStart(val('ddfrom')) : -Infinity, toDay = val('ddto') ? dayStart(val('ddto')) : NaN;
+  const to = Number.isFinite(toDay) ? toDay + 1439 : Infinity;
+  if (from > to) throw Error(T('fin.dd.badPeriod'));
+  const r = Pay.compute({ shifts: v.A.shifts, geo: v.geo, from, to, opts: {
+    year: val('ddyear'), rate: val('frate'), baseHourly: val('ddhourly'), availPct: val('ddavail'), nightFrom: val('ddnfrom'), nightTo: val('ddnto'),
+    nominal: val('ddnominal'), dietaBy: val('dddieta'), fx: val('ddfx'), paid: val('fpaid') === '' ? null : val('fpaid') } });
+  if (!r.shifts.length) throw Error(T('fin.dd.none'));
+  lastPay = r;
+  const t = r.totals, o = r.opts, same = $('fcomparable').checked;
+  const items = [[T('fin.dd.shifts'), String(t.days)], [T('fin.dd.work'), hrs(t.workH)], [T('fin.dd.avail'), hrs(t.availH)],
+    [T('fin.dd.night'), hrs(t.nightH)], [T('fin.dd.unknown'), hrs(t.unknownH)], [T('fin.dd.hourly'), money(r.hourly)],
+    [T('fin.dd.stat'), money(r.statutory.total)], [T('fin.dd.pWork'), money(r.statutory.parts.work)], [T('fin.dd.pAvail'), money(r.statutory.parts.avail)],
+    [T('fin.dd.pOt'), money(r.statutory.parts.overtime)], [T('fin.dd.pNight'), money(r.statutory.parts.night)]];
+  if (o.rate > 0) {
+    items.push([T('fin.dd.dnevka', { days: r.dnevka.days, rate: money(o.rate) }), money(r.dnevka.total)]);
+    if (r.dnevka.effectiveHourly !== null) items.push([T('fin.dd.eff'), money(r.dnevka.effectiveHourly)]);
+    items.push([T('fin.dd.gap'), money(r.dnevka.gap)]);
+  }
+  if (r.paid) { if (same) { if (o.rate > 0) items.push([T('fin.dd.paidD'), money(r.paid.vsDnevka)]); items.push([T('fin.dd.paidS'), money(r.paid.vsStatutory)]); } else items.push(T('fin.dd.paidNo')); }
+  for (const m of r.months) items.push([T('fin.dd.month', { ym: m.ym }), T('fin.dd.monthVal', { work: hrs(m.workH), nom: hrs(m.nominal), over: hrs(m.overH) })]);
+  const by = r.dieta.byCurrency;
+  if (by.EUR) { items.push([T('fin.dd.dEur'), money(by.EUR, 'EUR')]); if (r.dieta.eurPLN !== null) items.push([T('fin.dd.dPln'), money(r.dieta.eurPLN)]); }
+  for (const c of Object.keys(by)) if (c !== 'EUR' && by[c]) items.push([T('fin.dd.dCur', { cur: c }), money(by[c], c)]);
+  items.push([T('fin.dd.abroad'), T('fin.dd.abroadVal', { full: r.tax.full, half: r.tax.half, third: r.tax.third })]);
+  const fl = { unknown: T('fin.dd.fUnknown'), geoMismatch: T('fin.dd.fMismatch', { n: r.mismatches }), noGeo: T('fin.dd.fNoGeo'), partialGeo: T('fin.dd.fPartialGeo'), openShift: T('fin.dd.fOpen'),
+    dietaMissing: T('fin.dd.fDieta', { list: r.dieta.missing.join(', ') }), belowBaseline: T('fin.dd.fBelow'), partialMonth: T('fin.dd.fPartialMonth') };
+  for (const f of r.flags) items.push(fl[f]);
+  if (r.rules.provisional) items.push(T('fin.dd.fProv', { year: r.rules.year }));
+  items.push(T('fin.dd.est'));
+  for (const s of r.shifts.slice(-62)) {
+    const mark = s.open.mismatch || s.close.mismatch ? ' ⚠' : '';
+    items.push([dLocal(s.start) + ' ' + hm(s.start) + '–' + hm(s.end), T('fin.dd.row', { open: ctry(s.open), close: ctry(s.close), mark, dur: fmt(s.span), diem: s.diem ? money(s.diem.amount, s.diem.cur) : T('fin.dd.dietaNone') })]);
+  }
+  put('ddout', items);
+}
+$('ddcalc').onclick = () => {
+  // default period = calendar month of the latest closed shift; filled BEFORE run() so the result's input signature stays valid on a language change
+  const v = typeof currentView === 'function' ? currentView() : null, closed = v && !v.demo ? v.A.shifts.filter(x => x.closed) : [];
+  if (!val('ddfrom') && !val('ddto') && closed.length) {
+    const d = new Date(closed[closed.length - 1].start * 60000);
+    $('ddfrom').value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-01';
+    $('ddto').value = ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0).getTime() / 60000);
+  }
+  run('ddout', payFromDDD);
+};
+$('ddtax').onclick = () => runOnce('ddmsg', () => {
+  if (!lastPay) throw Error(T('fin.dd.noRun'));
+  const x = lastPay.tax;
+  $('tfull').value = x.full; $('thalf').value = x.half; $('tthird').value = x.third;
+  storeAudit({ ...audit, fields: { ...audit.fields, tfull: val('tfull'), thalf: val('thalf'), tthird: val('tthird') } });
+  put('ddmsg', [T('fin.dd.moved', { full: x.full, half: x.half, third: x.third })]);
 });
 $('tcalc').onclick = () => run('tout', () => {
   const r = Legal.polishTax(read('t', 'full half third gross fx'));

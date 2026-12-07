@@ -152,6 +152,68 @@ $('fcalc').onclick = () => run('fout', () => {
     [T('fin.overtime'), money(r.overtime)], [T('fin.night'), money(r.nightPay)], [T('fin.otGap'), money(r.otGap)], [T('fin.nightGap'), money(r.nightGap)],
     ...(min ? [[T('fin.min'), money(min.minimum)], [T('fin.minGap'), money(min.gap)]] : []), T('fin.note')]);
 });
+// ---- pay from DDD: shifts + places/border crossings of the open card (pay.js) ----
+let lastPay = null;
+const ymd = m => { const d = new Date(m * 60000); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const dayStart = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s); return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() / 60000 : NaN; };
+const hrs = x => I18n.num(x, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' ' + T('fin.dd.h');
+const hm = m => { const d = new Date(m * 60000); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const ctry = c => (c.iso || (c.code === null ? T('fin.dd.unk') : '0x' + Number(c.code).toString(16).toUpperCase().padStart(2, '0')));
+function payFromDDD() {
+  const v = typeof currentView === 'function' ? currentView() : null;
+  if (!v || v.demo) throw Error(T('fin.dd.noCard'));
+  const from = val('ddfrom') ? dayStart(val('ddfrom')) : -Infinity, toDay = val('ddto') ? dayStart(val('ddto')) : NaN;
+  const to = Number.isFinite(toDay) ? toDay + 1439 : Infinity;
+  if (from > to) throw Error(T('fin.dd.badPeriod'));
+  const r = Pay.compute({ shifts: v.A.shifts, geo: v.geo, from, to, opts: {
+    year: val('ddyear'), rate: val('frate'), baseHourly: val('ddhourly'), availPct: val('ddavail'), nightFrom: val('ddnfrom'), nightTo: val('ddnto'),
+    nominal: val('ddnominal'), dietaBy: val('dddieta'), fx: val('ddfx'), paid: val('fpaid') === '' ? null : val('fpaid') } });
+  if (!r.shifts.length) throw Error(T('fin.dd.none'));
+  lastPay = r;
+  const t = r.totals, o = r.opts, same = $('fcomparable').checked;
+  const items = [[T('fin.dd.shifts'), String(t.days)], [T('fin.dd.work'), hrs(t.workH)], [T('fin.dd.avail'), hrs(t.availH)],
+    [T('fin.dd.night'), hrs(t.nightH)], [T('fin.dd.unknown'), hrs(t.unknownH)], [T('fin.dd.hourly'), money(r.hourly)],
+    [T('fin.dd.stat'), money(r.statutory.total)], [T('fin.dd.pWork'), money(r.statutory.parts.work)], [T('fin.dd.pAvail'), money(r.statutory.parts.avail)],
+    [T('fin.dd.pOt'), money(r.statutory.parts.overtime)], [T('fin.dd.pNight'), money(r.statutory.parts.night)]];
+  if (o.rate > 0) {
+    items.push([T('fin.dd.dnevka', { days: r.dnevka.days, rate: money(o.rate) }), money(r.dnevka.total)]);
+    if (r.dnevka.effectiveHourly !== null) items.push([T('fin.dd.eff'), money(r.dnevka.effectiveHourly)]);
+    items.push([T('fin.dd.gap'), money(r.dnevka.gap)]);
+  }
+  if (r.paid) { if (same) { if (o.rate > 0) items.push([T('fin.dd.paidD'), money(r.paid.vsDnevka)]); items.push([T('fin.dd.paidS'), money(r.paid.vsStatutory)]); } else items.push(T('fin.dd.paidNo')); }
+  for (const m of r.months) items.push([T('fin.dd.month', { ym: m.ym }), T('fin.dd.monthVal', { work: hrs(m.workH), nom: hrs(m.nominal), over: hrs(m.overH) })]);
+  const by = r.dieta.byCurrency;
+  if (by.EUR) { items.push([T('fin.dd.dEur'), money(by.EUR, 'EUR')]); if (r.dieta.eurPLN !== null) items.push([T('fin.dd.dPln'), money(r.dieta.eurPLN)]); }
+  for (const c of Object.keys(by)) if (c !== 'EUR' && by[c]) items.push([T('fin.dd.dCur', { cur: c }), money(by[c], c)]);
+  items.push([T('fin.dd.abroad'), T('fin.dd.abroadVal', { full: r.tax.full, half: r.tax.half, third: r.tax.third })]);
+  const fl = { unknown: T('fin.dd.fUnknown'), geoMismatch: T('fin.dd.fMismatch', { n: r.mismatches }), noGeo: T('fin.dd.fNoGeo'), partialGeo: T('fin.dd.fPartialGeo'), openShift: T('fin.dd.fOpen'),
+    dietaMissing: T('fin.dd.fDieta', { list: r.dieta.missing.join(', ') }), belowBaseline: T('fin.dd.fBelow'), partialMonth: T('fin.dd.fPartialMonth') };
+  for (const f of r.flags) items.push(fl[f]);
+  if (r.rules.provisional) items.push(T('fin.dd.fProv', { year: r.rules.year }));
+  items.push(T('fin.dd.est'));
+  for (const s of r.shifts.slice(-62)) {
+    const mark = s.open.mismatch || s.close.mismatch ? ' ⚠' : '';
+    items.push([dLocal(s.start) + ' ' + hm(s.start) + '–' + hm(s.end), T('fin.dd.row', { open: ctry(s.open), close: ctry(s.close), mark, dur: fmt(s.span), diem: s.diem ? money(s.diem.amount, s.diem.cur) : T('fin.dd.dietaNone') })]);
+  }
+  put('ddout', items);
+}
+$('ddcalc').onclick = () => {
+  // default period = calendar month of the latest closed shift; filled BEFORE run() so the result's input signature stays valid on a language change
+  const v = typeof currentView === 'function' ? currentView() : null, closed = v && !v.demo ? v.A.shifts.filter(x => x.closed) : [];
+  if (!val('ddfrom') && !val('ddto') && closed.length) {
+    const d = new Date(closed[closed.length - 1].start * 60000);
+    $('ddfrom').value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-01';
+    $('ddto').value = ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0).getTime() / 60000);
+  }
+  run('ddout', payFromDDD);
+};
+$('ddtax').onclick = () => runOnce('ddmsg', () => {
+  if (!lastPay) throw Error(T('fin.dd.noRun'));
+  const x = lastPay.tax;
+  $('tfull').value = x.full; $('thalf').value = x.half; $('tthird').value = x.third;
+  storeAudit({ ...audit, fields: { ...audit.fields, tfull: val('tfull'), thalf: val('thalf'), tthird: val('tthird') } });
+  put('ddmsg', [T('fin.dd.moved', { full: x.full, half: x.half, third: x.third })]);
+});
 $('tcalc').onclick = () => run('tout', () => {
   const r = Legal.polishTax(read('t', 'full half third gross fx'));
   put('tout', [[T('tax.units'), I18n.num(r.units, { minimumFractionDigits: 3, maximumFractionDigits: 3 })], [T('tax.pitPot'), money(r.pitPotential)], [T('tax.pitEx'), money(r.pitExcluded)], [T('tax.zusPot'), money(r.zusPotential)], [T('tax.zusBase'), money(r.base)], [T('tax.zusRed'), money(r.zusReduction)], T('tax.note')]);

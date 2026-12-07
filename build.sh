@@ -12,6 +12,7 @@ echo "== 1. tests"
 node tests/test_engine.js assets/engine.js | tail -1 | grep -q ", 0 failed" || { echo "engine tests failed"; exit 1; }
 TZ=Europe/Warsaw node tests/test_legal.js assets/legal.js | tail -1 | grep -q ", 0 failed" || { echo "legal tests failed"; exit 1; }
 TZ=Europe/Warsaw node tests/test_shifts.js assets/shifts.js ${REAL_ENGINE:-} ${REAL_DDD_SHIFTS:-} ${REAL_EXPECT:-} | tail -1 | grep -q ", 0 failed" || { echo "shift tests failed"; exit 1; }
+TZ=Europe/Warsaw node tests/test_pay.js assets | tail -1 | grep -q ", 0 failed" || { echo "pay tests failed"; exit 1; }
 
 echo "== 2. bundle.html + CSP"
 python3 -I make_bundle.py assets

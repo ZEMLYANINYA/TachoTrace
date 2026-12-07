@@ -87,7 +87,7 @@ check('every key used in code/html exists in the dictionary', !missingUsed.lengt
 const unused = keys.filter(k => !used.has(k) && !k.startsWith('field.') && !/^(settings\.lang\.|settings\.theme\.|core\.)/.test(k) && !k.startsWith('app.'));
 check('no dictionary key is unused (dead strings rot)', !unused.length, unused.join(', '));
 // core messages: every Cyrillic literal of the calculation core has a translation
-const coreSrc = ['engine.js', 'shifts.js', 'legal.js'].map(read).join('\n');
+const coreSrc = ['engine.js', 'shifts.js', 'legal.js', 'pay.js'].map(read).join('\n');
 const lits = [...coreSrc.matchAll(/(['"`])((?:(?!\1)[^\\\n])*?[А-Яа-яЁё](?:(?!\1)[^\\\n])*?)\1/g)].map(m => m[2]);
 const covered = s => ['en', 'pl'].every(l => s in D[l].core) || /^(Проверь поле: |Нужно целое число: )$/.test(s) || s === 'Суточный отдых не уложился в 24 ч от начала смены: в окне ' || s === ', нужно не меньше 9:00';
 const uncovered = [...new Set(lits)].filter(s => !covered(s));
