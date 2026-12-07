@@ -167,7 +167,7 @@ function payFromDDD() {
   if (from > to) throw Error(T('fin.dd.badPeriod'));
   const own = Pay.parseRates(val('ddrates'));
   const r = Pay.compute({ shifts: v.A.shifts, geo: v.geo, from, to, opts: {
-    year: val('ddyear'), rate: val('frate'), baseHourly: val('ddhourly'), availPct: val('ddavail'), nightFrom: val('ddnfrom'), nightTo: val('ddnto'),
+    year: val('ddyear'), rate: val('frate'), baseHourly: val('ddhourly'), baseSalary: val('ddbase'), flatAvail: val('ddflata'), flatNight: val('ddflatn'), flatOver: val('ddflato'), availPct: val('ddavail'), nightFrom: val('ddnfrom'), nightTo: val('ddnto'),
     nominal: val('ddnominal'), dietaBy: val('dddieta'), fx: val('ddfx'), source: val('ddsrc'), fraction: val('ddfrac'), rates: own.rates, paid: val('fpaid') === '' ? null : val('fpaid') } });
   if (!r.shifts.length) throw Error(T('fin.dd.none'));
   lastPay = r;
@@ -182,8 +182,17 @@ function payFromDDD() {
     items.push([T('fin.dd.gap'), money(r.dnevka.gap)]);
   }
   if (r.paid) { if (same) { if (o.rate > 0) items.push([T('fin.dd.paidD'), money(r.paid.vsDnevka)]); items.push([T('fin.dd.paidS'), money(r.paid.vsStatutory)]); } else items.push(T('fin.dd.paidNo')); }
+  if (r.flats) {
+    const fc = r.flats.comp, row = (key, label) => { const c = fc[key]; if (c) items.push([label, T('fin.dd.flVal', { owed: money(c.owed), flat: money(c.paid), short: money(c.short) })]); };
+    row('avail', T('fin.dd.flAvail')); row('night', T('fin.dd.flNight')); row('over', T('fin.dd.flOver'));
+    items.push([T('fin.dd.flTotal'), money(r.flats.short)]);
+    const h = k => fc[k] && fc[k].coverH !== null ? hrs(fc[k].coverH) : T('fin.dd.flNo');
+    items.push([T('fin.dd.flCover'), T('fin.dd.flCoverVal', { a: h('avail'), n: h('night'), o: h('over') })]);
+    items.push(T('fin.dd.flNote'));
+  }
   for (const m of r.months) items.push([T('fin.dd.month', { ym: m.ym }), T('fin.dd.monthVal', { work: hrs(m.workH), nom: hrs(m.nominal), over: hrs(m.overH) })]);
   const by = r.dieta.byCurrency;
+  if (o.source === 'none') items.push(T('fin.dd.mealNone'));
   if (by.EUR) { items.push([T('fin.dd.dEur'), money(by.EUR, 'EUR')]); if (r.dieta.eurPLN !== null) items.push([T('fin.dd.dPln'), money(r.dieta.eurPLN)]); }
   for (const c of Object.keys(by)) if (c !== 'EUR' && by[c]) items.push([T('fin.dd.dCur', { cur: c }), money(by[c], c)]);
   const cd = Object.entries(r.closeDays).sort((x, y) => y[1].days - x[1].days || (x[0] < y[0] ? -1 : 1));

@@ -10,7 +10,11 @@
   const DEFAULTS = Object.freeze({
     year: 2026,
     rate: 0,          // PLN per day ("dnevka"), entered by the driver
-    baseHourly: 0,    // PLN gross per working hour; 0 = minimum wage / monthNorm
+    baseHourly: 0,    // PLN gross per working hour; 0 = baseSalary / monthNorm, or the minimum wage / monthNorm if no baseSalary
+    baseSalary: 0,    // PLN gross per month, the basic pay from the contract; used for the hourly rate when baseHourly is 0
+    flatAvail: 0,     // contract lump sums PLN per month (ryczalt) for availability / night work / overtime; 0 = none
+    flatNight: 0,
+    flatOver: 0,
     monthNorm: 168,   // hours in a standard month, used for the hourly equivalent of the minimum wage
     availPct: 60,     // share of the hourly rate paid for availability (dyzur), art. 9 of the 2004 driver act; check the contract
     nightFrom: 22,    // employer-defined 8 h night inside 21:00-07:00 (KP art. 151^7)
@@ -19,7 +23,7 @@
     dietaBy: 'close', // 'open' | 'close': which country sets the reference per-diem of a shift
     fx: 0,            // EUR/PLN to convert EUR amounts; 0 = do not convert
     rates: null,      // the employer's meal-cost compensation per country: { DE: {amount, cur}, ... } (see parseRates)
-    source: 'table',  // 'table' = reference table Rozp. 2013 | 'own' = only the rates above
+    source: 'table',  // 'table' = reference table Rozp. 2013 | 'own' = only the rates above | 'none' = no per-day meal compensation (receipts / by agreement)
     fraction: 'shift',// 'shift' = 1/3, 1/2, full by shift length | 'full' = the whole rate for every shift
     paid: null        // what was actually paid for the period (same base), PLN; null = unknown
   });
@@ -87,14 +91,14 @@
 
   function compute(input) {
     const o = Object.assign({}, DEFAULTS), src = input.opts || {};
-    for (const k of Object.keys(DEFAULTS)) if (src[k] !== undefined) o[k] = k === 'dietaBy' ? (src[k] === 'open' ? 'open' : 'close') : k === 'source' ? (src[k] === 'own' ? 'own' : 'table') : k === 'fraction' ? (src[k] === 'full' ? 'full' : 'shift') : k === 'rates' ? (src[k] && typeof src[k] === 'object' ? src[k] : null) : (k === 'paid' ? (src[k] === null || src[k] === '' ? null : num(src[k], null)) : num(src[k], DEFAULTS[k]));
+    for (const k of Object.keys(DEFAULTS)) if (src[k] !== undefined) o[k] = k === 'dietaBy' ? (src[k] === 'open' ? 'open' : 'close') : k === 'source' ? (src[k] === 'own' || src[k] === 'none' ? src[k] : 'table') : k === 'fraction' ? (src[k] === 'full' ? 'full' : 'shift') : k === 'rates' ? (src[k] && typeof src[k] === 'object' ? src[k] : null) : (k === 'paid' ? (src[k] === null || src[k] === '' ? null : num(src[k], null)) : num(src[k], DEFAULTS[k]));
     const R = L.rulesFor(o.year);
     const from = Number.isFinite(input.from) ? input.from : -Infinity, to = Number.isFinite(input.to) ? input.to : Infinity;
     const geo = input.geo || { places: [], crossings: [] };
     const all = (input.shifts || []).filter(s => s.start >= from && s.start <= to);
     const shifts = all.filter(s => s.closed);
     const openShift = all.length > shifts.length;
-    const hourly = o.baseHourly > 0 ? o.baseHourly : R.plMinimum / o.monthNorm;
+    const hourly = o.baseHourly > 0 ? o.baseHourly : (o.baseSalary > 0 && o.monthNorm > 0 ? o.baseSalary / o.monthNorm : R.plMinimum / o.monthNorm);
     const nightRate = R.plMinimum / o.monthNorm * 0.2; // KP art. 151^8: 20% of the minimum-wage hourly rate
 
     const rows = [];
@@ -112,13 +116,13 @@
       const fraction = L.dietaFraction(s.end - s.start), payFraction = o.fraction === 'full' ? 1 : fraction;
       const chosen = (o.dietaBy === 'open' ? open : close).iso ? (o.dietaBy === 'open' ? open : close) : (open.iso ? open : close);
       const abroad = [open.iso, close.iso].some(x => x && x !== 'PL');
-      const own = chosen.iso && o.rates && Object.prototype.hasOwnProperty.call(o.rates, chosen.iso) ? o.rates[chosen.iso] : null;
+      const own = o.source !== 'none' && chosen.iso && o.rates && Object.prototype.hasOwnProperty.call(o.rates, chosen.iso) ? o.rates[chosen.iso] : null;
       const rate = own ? { amount: own.amount, cur: own.cur } : (o.source === 'table' && chosen.iso && chosen.iso !== 'PL' ? L.dietaFor(chosen.iso) : null);
       let diem = null;
       if (rate) {
         diem = { iso: chosen.iso, cur: rate.cur, full: rate.amount, amount: round2(rate.amount * payFraction), fraction: payFraction, own: !!own };
         dietaBy[rate.cur] = round2((dietaBy[rate.cur] || 0) + diem.amount);
-      } else if (abroad && chosen.iso && chosen.iso !== 'PL' && dietaMissing.indexOf(chosen.iso) < 0) dietaMissing.push(chosen.iso);
+      } else if (o.source !== 'none' && abroad && chosen.iso && chosen.iso !== 'PL' && dietaMissing.indexOf(chosen.iso) < 0) dietaMissing.push(chosen.iso);
       if (abroad) { tax.abroadDays++; if (fraction === 1) tax.full++; else if (fraction === 1 / 2) tax.half++; else tax.third++; }
       tot.work += workMin; tot.avail += availMin; tot.unknown += unknownMin; tot.night += nightMin; tot.span += s.end - s.start;
       rows.push({ start: s.start, end: s.end, span: s.end - s.start, workMin, availMin, unknownMin, nightMin, open: stripGeo(open), close: stripGeo(close), abroad, diem });
@@ -152,6 +156,28 @@
     const days = shifts.length, dayPay = days * o.rate;
     const payableH = workH + availH * o.availPct / 100;
     const eurPLN = o.fx > 0 ? round2((dietaBy.EUR || 0) * o.fx) : null;
+    // Contract lump sums (ryczalt) against what the card shows per calendar month. Overtime owed = every hour above the month norm at 150% (no 100% for nights/Sundays/holidays).
+    // A component without a lump sum is not compared. A month with less than the lump sum gives nothing back, so only the shortfall counts.
+    const flatSet = { avail: o.flatAvail > 0, night: o.flatNight > 0, over: o.flatOver > 0 };
+    let flats = null;
+    if (flatSet.avail || flatSet.night || flatSet.over) {
+      const flat = { avail: o.flatAvail, night: o.flatNight, over: o.flatOver };
+      const unit = { avail: hourly * o.availPct / 100, night: nightRate, over: hourly * 1.5 };
+      const comp = {}, total = { short: 0 };
+      for (const k of ['avail', 'night', 'over']) comp[k] = flatSet[k] ? { flat: flat[k], months: 0, owed: 0, paid: 0, short: 0, coverH: unit[k] > 0 ? flat[k] / unit[k] : null } : null;
+      const perMonth = months.map(m => {
+        const owed = { avail: m.parts.avail, night: m.parts.night, over: m.overH * hourly * 1.5 };
+        const row = { ym: m.ym, partial: m.partial };
+        for (const k of ['avail', 'night', 'over']) {
+          if (!comp[k]) continue;
+          const short = Math.max(0, owed[k] - flat[k]);
+          row[k] = { owed: owed[k], flat: flat[k], short };
+          comp[k].months++; comp[k].owed += owed[k]; comp[k].paid += flat[k]; comp[k].short += short; total.short += short;
+        }
+        return row;
+      });
+      flats = { comp, months: perMonth, short: total.short };
+    }
     const flags = [];
     if (tot.unknown > 0) flags.push('unknown');
     if (mismatches) flags.push('geoMismatch');
@@ -169,6 +195,7 @@
       dnevka: { days, rate: o.rate, total: dayPay, effectiveHourly: payableH > 0 && o.rate > 0 ? dayPay / payableH : null, gap: o.rate > 0 ? dayPay - statutory : null },
       paid: o.paid === null ? null : { amount: o.paid, vsDnevka: o.rate > 0 ? o.paid - dayPay : null, vsStatutory: o.paid - statutory },
       dieta: { byCurrency: dietaBy, eurPLN, missing: dietaMissing },
+      flats,
       closeDays, tax, mismatches, noGeo, openShift, flags
     };
   }

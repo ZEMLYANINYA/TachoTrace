@@ -132,5 +132,33 @@ const rFull = Pay.compute({ ...base, opts: { ...base.opts, dietaBy: 'open', frac
 check('full-rate mode: every shift gets the whole rate (DE 49 + FR 55), tax buckets still follow shift length', [rFull.dieta.byCurrency.EUR, rFull.tax.third], [104, 1]);
 check('table mode never charges PL', Pay.compute({ ...base, geo: { places: [{ at: s1.start, type: 0, country: 0x28 }, { at: s1.end, type: 1, country: 0x28 }], crossings: [] } }).shifts[0].diem, null);
 
+console.log('\n== contract mode: basic salary, lump sums (ryczalt), meals by receipts ==');
+const rb = Pay.compute({ ...base, opts: { year: 2026, baseSalary: 4200, nominal: 0 } });
+check('hourly rate from the monthly basic pay: 4200 / 168 = 25', rb.hourly, 25);
+check('explicit hourly rate wins over the monthly basic pay', Pay.compute({ ...base, opts: { ...base.opts, baseSalary: 4200 } }).hourly, 30);
+check('no lump sums: no comparison block', r.flats, null);
+// March fixture: 1 h availability (60% of 30 = 18), 6 night h (4806/168 x 20% = 5.7214 each), no overtime (176 h norm).
+const rf = Pay.compute({ ...base, opts: { ...base.opts, flatAvail: 600, flatNight: 100, flatOver: 250 } });
+near('lump sum covers availability: shortfall 0 (18 owed vs 600)', rf.flats.comp.avail.short, 0);
+near('availability owed 18', rf.flats.comp.avail.owed, 18);
+near('night owed 6 x 5.7214', rf.flats.comp.night.owed, 6 * 4806 / 168 * 0.2);
+check('night and overtime covered too: total shortfall 0', rf.flats.short, 0);
+near('coverage: 600 / (30 x 60%) = 33.3 availability hours a month', rf.flats.comp.avail.coverH, 600 / 18);
+near('coverage: 250 / (30 x 1.5) = 5.56 overtime hours a month', rf.flats.comp.over.coverH, 250 / 45);
+// Small lump sums with an explicit norm of 10 h: 8 h overtime x 30 x 1.5 = 360 owed vs 250 flat -> 110 short; availability 18 vs 10 -> 8 short; night 34.33 vs 5 -> 29.33 short.
+const rs = Pay.compute({ ...base, opts: { ...base.opts, nominal: 10, flatAvail: 10, flatNight: 5, flatOver: 250 } });
+near('overtime shortfall = 360 - 250', rs.flats.comp.over.short, 110);
+near('availability shortfall = 18 - 10', rs.flats.comp.avail.short, 8);
+near('night shortfall = 6 x 5.7214 - 5', rs.flats.comp.night.short, 6 * 4806 / 168 * 0.2 - 5);
+near('total shortfall is the sum of the three', rs.flats.short, 110 + 8 + (6 * 4806 / 168 * 0.2 - 5));
+check('only set components are compared', Pay.compute({ ...base, opts: { ...base.opts, flatOver: 250 } }).flats.comp, { avail: null, night: null, over: { flat: 250, months: 1, owed: 0, paid: 250, short: 0, coverH: 250 / 45 } });
+check('a month below the lump sum gives nothing back (shortfall never negative)', rf.flats.months[0].over.short, 0);
+const twoMonths = Pay.compute({ ...base, shifts: [s1, { ...s2, start: at(12, 20) + 31 * 1440, end: at(13, 4) + 31 * 1440 }], to: at(30, 23, 59) + 31 * 1440, opts: { ...base.opts, flatOver: 250 } });
+check('lump sum is counted per calendar month', twoMonths.flats.comp.over.months, 2);
+const rNone = Pay.compute({ ...base, opts: { ...base.opts, source: 'none', rates: own } });
+check('meals "by receipts": no per-day compensation even with rates typed in', [rNone.shifts.map(x => x.diem), rNone.dieta.byCurrency.EUR, rNone.dieta.missing, rNone.flags.includes('dietaMissing')], [[null, null], 0, [], false]);
+check('meals "by receipts": days abroad for the tax block are still counted', [rNone.tax.abroadDays, rNone.tax.full, rNone.tax.third], [2, 1, 1]);
+check('garbage lump sums fall back to none', Pay.compute({ ...base, opts: { ...base.opts, flatAvail: 'x', flatNight: -5 } }).flats, null);
+
 console.log(`\nRESULT: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
