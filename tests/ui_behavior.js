@@ -257,7 +257,7 @@ const screens = ['overview', 'calc', 'journal', 'plan', 'finance', 'files', 'set
     check('pay: error-free result, 3 shifts counted', !/Ошибка/.test(t) && /Смены \(дни по днёвке\)3/.test(t), t.slice(0, 160));
     check('pay: day rate line is 3 × 350', /Днёвка: 3 дн\./.test(t) && /1050/.test(t.replace(/\s| /g, '')), t.slice(0, 400));
     check('pay: countries where each shift opened and closed', /DE → FR/.test(t) && /FR → PL/.test(t) && /PL → PL/.test(t), t.slice(-420));
-    check('pay: reference per-diem line in EUR (shift 1 closes in FR, shift 2 in PL → none)', /Справочные суточные, EUR/.test(t) && /без суточных/.test(t), t.slice(0, 600));
+    check('pay: meal-cost compensation line in EUR (shift 1 closes in FR, shift 2 in PL → none)', /Компенсация питания, EUR/.test(t) && /без компенсации/.test(t), t.slice(0, 600));
     check('pay: the result is labelled an estimate', /оценочно/.test(t));
     await page.evaluate(() => { document.querySelector('[data-lang-val="en"]').click(); });
     t = await page.evaluate(() => document.getElementById('ddout').textContent);
@@ -265,6 +265,9 @@ const screens = ['overview', 'calc', 'journal', 'plan', 'finance', 'files', 'set
     await page.click('#ddtax');
     const tax = await page.evaluate(() => ['tfull', 'thalf', 'tthird'].map(i => document.getElementById(i).value).join());
     check('pay: days abroad moved to the tax block (1 at 1/2, 1 at 1/3)', tax === '0,1,1', tax);
+    await page.selectOption('#ddsrc', 'own'); await page.fill('#ddrates', 'FR=60, DE=50, XX'); await page.click('#ddcalc');
+    t = await page.evaluate(() => document.getElementById('ddout').textContent);
+    check('pay: own rates are used (FR 60 at 12.5 h... shift 1 is 9 h = 1/2 → 30) and a bad token is reported', /Meal-cost compensation, EUR/.test(t) && /Could not read[^]*XX/.test(t), t.slice(-500));
     await page.fill('#ddfrom', '2026-12-05'); await page.fill('#ddto', '2026-12-06'); await page.click('#ddcalc');
     t = await page.evaluate(() => document.getElementById('ddout').textContent);
     check('pay: period without closed shifts gives a clear message', /no closed shifts/.test(t), t.slice(0, 160));

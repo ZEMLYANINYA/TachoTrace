@@ -17,7 +17,10 @@
     nightTo: 6,
     nominal: 0,       // working-time norm for the period, hours; 0 = weekdays x 8
     dietaBy: 'close', // 'open' | 'close': which country sets the reference per-diem of a shift
-    fx: 0,            // EUR/PLN to convert EUR per-diems; 0 = do not convert
+    fx: 0,            // EUR/PLN to convert EUR amounts; 0 = do not convert
+    rates: null,      // the employer's meal-cost compensation per country: { DE: {amount, cur}, ... } (see parseRates)
+    source: 'table',  // 'table' = reference table Rozp. 2013 | 'own' = only the rates above
+    fraction: 'shift',// 'shift' = 1/3, 1/2, full by shift length | 'full' = the whole rate for every shift
     paid: null        // what was actually paid for the period (same base), PLN; null = unknown
   });
 
@@ -84,7 +87,7 @@
 
   function compute(input) {
     const o = Object.assign({}, DEFAULTS), src = input.opts || {};
-    for (const k of Object.keys(DEFAULTS)) if (src[k] !== undefined) o[k] = k === 'dietaBy' ? (src[k] === 'open' ? 'open' : 'close') : (k === 'paid' ? (src[k] === null || src[k] === '' ? null : num(src[k], null)) : num(src[k], DEFAULTS[k]));
+    for (const k of Object.keys(DEFAULTS)) if (src[k] !== undefined) o[k] = k === 'dietaBy' ? (src[k] === 'open' ? 'open' : 'close') : k === 'source' ? (src[k] === 'own' ? 'own' : 'table') : k === 'fraction' ? (src[k] === 'full' ? 'full' : 'shift') : k === 'rates' ? (src[k] && typeof src[k] === 'object' ? src[k] : null) : (k === 'paid' ? (src[k] === null || src[k] === '' ? null : num(src[k], null)) : num(src[k], DEFAULTS[k]));
     const R = L.rulesFor(o.year);
     const from = Number.isFinite(input.from) ? input.from : -Infinity, to = Number.isFinite(input.to) ? input.to : Infinity;
     const geo = input.geo || { places: [], crossings: [] };
@@ -106,13 +109,14 @@
       const open = countryAt(geo, s.start, true), close = countryAt(geo, s.end, false);
       if (open.mismatch || close.mismatch) mismatches++;
       if (!open.iso && !close.iso) noGeo++;
-      const fraction = L.dietaFraction(s.end - s.start);
+      const fraction = L.dietaFraction(s.end - s.start), payFraction = o.fraction === 'full' ? 1 : fraction;
       const chosen = (o.dietaBy === 'open' ? open : close).iso ? (o.dietaBy === 'open' ? open : close) : (open.iso ? open : close);
       const abroad = [open.iso, close.iso].some(x => x && x !== 'PL');
-      const rate = chosen.iso && chosen.iso !== 'PL' ? L.dietaFor(chosen.iso) : null;
+      const own = chosen.iso && o.rates && Object.prototype.hasOwnProperty.call(o.rates, chosen.iso) ? o.rates[chosen.iso] : null;
+      const rate = own ? { amount: own.amount, cur: own.cur } : (o.source === 'table' && chosen.iso && chosen.iso !== 'PL' ? L.dietaFor(chosen.iso) : null);
       let diem = null;
       if (rate) {
-        diem = { iso: chosen.iso, cur: rate.cur, full: rate.amount, amount: round2(rate.amount * fraction), fraction };
+        diem = { iso: chosen.iso, cur: rate.cur, full: rate.amount, amount: round2(rate.amount * payFraction), fraction: payFraction, own: !!own };
         dietaBy[rate.cur] = round2((dietaBy[rate.cur] || 0) + diem.amount);
       } else if (abroad && chosen.iso && chosen.iso !== 'PL' && dietaMissing.indexOf(chosen.iso) < 0) dietaMissing.push(chosen.iso);
       if (abroad) { tax.abroadDays++; if (fraction === 1) tax.full++; else if (fraction === 1 / 2) tax.half++; else tax.third++; }
@@ -166,8 +170,19 @@
     };
   }
 
+  /* "DE=49, FR 55 EUR, CH=88 CHF" (separated by new line, semicolon, or a comma before the next country code, so 510,5 stays a decimal comma) -> { rates, bad }. Currency defaults to EUR; the country is an ISO 3166 code. */
+  function parseRates(text) {
+    const rates = {}, bad = [];
+    for (const tok of String(text || '').split(/[\n;]+|,\s*(?=[A-Za-z]{2}\b)/).map(x => x.trim()).filter(Boolean)) {
+      const m = /^([A-Za-z]{2})\s*[=:\s]\s*(\d+(?:[.,]\d+)?)\s*([A-Za-z]{3})?$/.exec(tok);
+      if (!m) { bad.push(tok); continue; }
+      rates[m[1].toUpperCase()] = { amount: Number(m[2].replace(',', '.')), cur: (m[3] || 'EUR').toUpperCase() };
+    }
+    return { rates, bad };
+  }
+
   function stripGeo(c) { return { iso: c.iso, code: c.code, src: c.src, manual: c.manual, mismatch: c.mismatch, borderIso: c.border ? c.border.iso : null }; }
 
-  root.Pay = { DEFAULTS, compute, mergeGeo, countryAt, borderAt, placeNear, weekdays, weekdaysInMonth };
+  root.Pay = { DEFAULTS, compute, parseRates, mergeGeo, countryAt, borderAt, placeNear, weekdays, weekdaysInMonth };
   if (typeof module !== 'undefined') module.exports = root.Pay;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

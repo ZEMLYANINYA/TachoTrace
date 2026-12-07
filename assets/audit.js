@@ -27,7 +27,7 @@ function put(id, items) {
   }
 }
 const lastRuns = {};
-const fields = [...document.querySelectorAll('#journal input,#plan input,#finance input,#finance select')];
+const fields = [...document.querySelectorAll('#journal input,#plan input,#finance input,#finance select,#finance textarea')];
 // a result is tied to the inputs of its own screen: signature = those input values + the open card
 const signature = id => {
   const scr = $(id).closest('.screen').id;
@@ -165,9 +165,10 @@ function payFromDDD() {
   const from = val('ddfrom') ? dayStart(val('ddfrom')) : -Infinity, toDay = val('ddto') ? dayStart(val('ddto')) : NaN;
   const to = Number.isFinite(toDay) ? toDay + 1439 : Infinity;
   if (from > to) throw Error(T('fin.dd.badPeriod'));
+  const own = Pay.parseRates(val('ddrates'));
   const r = Pay.compute({ shifts: v.A.shifts, geo: v.geo, from, to, opts: {
     year: val('ddyear'), rate: val('frate'), baseHourly: val('ddhourly'), availPct: val('ddavail'), nightFrom: val('ddnfrom'), nightTo: val('ddnto'),
-    nominal: val('ddnominal'), dietaBy: val('dddieta'), fx: val('ddfx'), paid: val('fpaid') === '' ? null : val('fpaid') } });
+    nominal: val('ddnominal'), dietaBy: val('dddieta'), fx: val('ddfx'), source: val('ddsrc'), fraction: val('ddfrac'), rates: own.rates, paid: val('fpaid') === '' ? null : val('fpaid') } });
   if (!r.shifts.length) throw Error(T('fin.dd.none'));
   lastPay = r;
   const t = r.totals, o = r.opts, same = $('fcomparable').checked;
@@ -189,6 +190,7 @@ function payFromDDD() {
   const fl = { unknown: T('fin.dd.fUnknown'), geoMismatch: T('fin.dd.fMismatch', { n: r.mismatches }), noGeo: T('fin.dd.fNoGeo'), partialGeo: T('fin.dd.fPartialGeo'), openShift: T('fin.dd.fOpen'),
     dietaMissing: T('fin.dd.fDieta', { list: r.dieta.missing.join(', ') }), belowBaseline: T('fin.dd.fBelow'), partialMonth: T('fin.dd.fPartialMonth') };
   for (const f of r.flags) items.push(fl[f]);
+  if (own.bad.length) items.push(T('fin.dd.fRates', { list: own.bad.join(', ') }));
   if (r.rules.provisional) items.push(T('fin.dd.fProv', { year: r.rules.year }));
   items.push(T('fin.dd.est'));
   for (const s of r.shifts.slice(-62)) {

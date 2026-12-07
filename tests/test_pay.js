@@ -116,5 +116,19 @@ check('hourly default = minimum wage / 168 h', Pay.compute({ ...base, opts: { ye
 check('2027 rules are provisional', Pay.compute({ ...base, opts: { ...base.opts, year: 2027 } }).rules, { year: 2027, plMinimum: 4950, provisional: true });
 check('garbage options fall back to defaults, no NaN', Number.isFinite(Pay.compute({ ...base, opts: { rate: 'x', availPct: '', baseHourly: null } }).statutory.total), true);
 
+console.log('\n== employer meal-cost compensation: own rates ==');
+check('parseRates: ISO, separators, decimal comma, currency', Pay.parseRates('de=49, FR 55.5 EUR;CH=88 CHF\nSE: 510,5 SEK'), { rates: { DE: { amount: 49, cur: 'EUR' }, FR: { amount: 55.5, cur: 'EUR' }, CH: { amount: 88, cur: 'CHF' }, SE: { amount: 510.5, cur: 'SEK' } }, bad: [] });
+check('parseRates: junk is reported, not guessed', Pay.parseRates('DE=abc; 49; Germany=49; FR=55').bad, ['DE=abc', '49', 'Germany=49']);
+check('parseRates: empty input', Pay.parseRates(''), { rates: {}, bad: [] });
+const own = { FR: { amount: 60, cur: 'EUR' }, PL: { amount: 100, cur: 'PLN' } };
+const rOwn = Pay.compute({ ...base, opts: { ...base.opts, source: 'own', rates: own } });
+check('own rates only: shift 1 closes in FR (12.5 h = full 60), shift 2 closes in PL (own PL rate, 8 h = 1/3)', rOwn.shifts.map(x => [x.diem.amount, x.diem.cur, x.diem.own]), [[60, 'EUR', true], [33.33, 'PLN', true]]);
+check('own rates: byCurrency keeps currencies apart', [rOwn.dieta.byCurrency.EUR, rOwn.dieta.byCurrency.PLN], [60, 33.33]);
+check('own-only mode: a country without an own rate is reported, the table is not used', Pay.compute({ ...base, opts: { ...base.opts, source: 'own', rates: { DE: { amount: 50, cur: 'EUR' } } } }).dieta.missing, ['FR']);
+check('own rate overrides the reference table in table mode', Pay.compute({ ...base, opts: { ...base.opts, source: 'table', rates: { FR: { amount: 70, cur: 'EUR' } } } }).shifts[0].diem.amount, 70);
+const rFull = Pay.compute({ ...base, opts: { ...base.opts, dietaBy: 'open', fraction: 'full' } });
+check('full-rate mode: every shift gets the whole rate (DE 49 + FR 55), tax buckets still follow shift length', [rFull.dieta.byCurrency.EUR, rFull.tax.third], [104, 1]);
+check('table mode never charges PL', Pay.compute({ ...base, geo: { places: [{ at: s1.start, type: 0, country: 0x28 }, { at: s1.end, type: 1, country: 0x28 }], crossings: [] } }).shifts[0].diem, null);
+
 console.log(`\nRESULT: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
