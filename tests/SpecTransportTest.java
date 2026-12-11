@@ -24,6 +24,16 @@ public class SpecTransportTest {
 
     public static void main(String[] a) throws Exception {
         kwpSuite();
+        flowSuite();
+        queueSuite();
+        guardSuite();
+        stop0Suite();
+        validationSuite();
+        deadlineSuite();
+        duplicateSuite();
+        closingSuite();
+        creditGuardSuite();
+        dddSuite(a);
         System.out.println(fail == 0 ? "RESULT: all passed (" + pass + ")" : "RESULT: " + fail + " failed");
         if (fail != 0) System.exit(1);
     }
@@ -65,5 +75,307 @@ public class SpecTransportTest {
         catch (Kwp.ProtocolException e) { ck("S12 fmt=0x80 len=0 frame rejected (would crash d[0])", true, true); }
         try { ck("normal frame still parses", ProtocolTest.h(Kwp.parse(vu(0x50, 0x81))), "5081"); }
         catch (Kwp.ProtocolException e) { ck("normal frame still parses", e.getMessage(), "ok"); }
+    }
+
+    // ---------------------------------------------------------------- flow control, queue, session guard
+
+    static void flowSuite() {
+        System.out.println("== SPEC flow control: CORTE 4.1 / 4.3 (TT-AUD-001/002/016) ==");
+        FlowControl f = new FlowControl();
+        ck("S04 no credit indication: still no FIFO write", f.canWrite(), false);
+        ck("S04 handshake timeout in standard mode fails the handshake, no LEGACY", f.handshakeTimeout() + "/" + f.mode(), "false/NO_CREDITS");
+        ck("S01/S05 late credit indication does not reopen a failed session", f.onCreditIndication(32) + "/" + f.canWrite(), "false/false");
+
+        FlowControl g = new FlowControl();
+        g.onCreditIndication(32);
+        ck("early credit indication (before the write callback): handshake timer becomes a no-op", g.handshakeTimeout() + "/" + g.mode(), "true/SPEC");
+        ck("S07 balance 32 -> 32 writes", g.txCredits(), 32);
+        for (int i = 0; i < 32; i++) g.onFifoWrite();
+        ck("S07 zero balance: no FIFO write, StopCommunication has no exemption", g.canWrite(), false);
+        ck("S06 0xFF is terminal", g.onCreditIndication(0xFF) + "/" + g.mode() + "/" + g.terminal(), "false/CLOSED/true");
+        ck("S06 credit after CLOSED is ignored (no balance, no reopening)", g.onCreditIndication(10) + "/" + g.txCredits() + "/" + g.canWrite(), "false/0/false");
+        FlowControl h = new FlowControl();
+        h.onCreditIndication(0xFE);
+        ck("0xFE is an ordinary credit value", h.txCredits(), 254);
+
+        ck("S29 empty credit payload -> -1 (rejected by the caller)", FlowControl.creditValue(new byte[0]) + "/" + FlowControl.creditValue(null), "-1/-1");
+        ck("S29 one-byte payloads", FlowControl.creditValue(new byte[]{0}) + "/" + FlowControl.creditValue(new byte[]{(byte) 0xFE}) + "/" + FlowControl.creditValue(new byte[]{(byte) 0xFF}), "0/254/255");
+        ck("S29 over-long payload: first byte is read, the caller logs the length", FlowControl.creditValue(new byte[]{5, 9}), 5);
+    }
+
+    static OpQueue.Op op(final List<String> log, final String name, boolean fifo) {
+        return new OpQueue.Op(new Runnable() { public void run() { log.add(name); } }, fifo);
+    }
+    static List<String> drain(OpQueue q, FlowControl f) {
+        List<String> out = new ArrayList<String>();
+        OpQueue.Op o;
+        while ((o = q.next(f)) != null) { o.run.run(); }
+        return out;
+    }
+
+    static void queueSuite() {
+        System.out.println("== FAULT op queue: no head-of-line blocking (TT-AUD-006), credit gate (S07/S19/S20) ==");
+        List<String> log = new ArrayList<String>();
+        OpQueue q = new OpQueue();
+        FlowControl f = new FlowControl();                                // HANDSHAKE: no credits
+        q.add(op(log, "fifo-A", true)); q.add(op(log, "credit-topup", false)); q.add(op(log, "fifo-B", true)); q.add(op(log, "credit-close", false));
+        drain(q, f);
+        ck("S20 control writes pass a blocked FIFO write, in order", log.toString(), "[credit-topup, credit-close]");
+        ck("S07 not a single FIFO write without credits", q.size(), 2);
+        f.onCreditIndication(1);
+        log.clear(); drain(q, f);
+        ck("S07 one credit -> exactly one FIFO write, the oldest first", log.toString(), "[fifo-A]");
+        f.onCreditIndication(5);
+        log.clear(); drain(q, f);
+        ck("FIFO order preserved after credits arrive", log.toString(), "[fifo-B]");
+
+        OpQueue c = new OpQueue(); List<String> l2 = new ArrayList<String>();
+        FlowControl z = new FlowControl(); z.onCreditIndication(1); z.onFifoWrite();       // SPEC, zero balance
+        c.add(op(l2, "StopComm", true)); c.add(op(l2, "credits-0xFF", false));
+        OpQueue.Op first = c.next(z); first.run.run();
+        ck("S19 close at zero credits: the transport close is not blocked, StopComm is not forced out", l2.toString() + "/" + z.canWrite(), "[credits-0xFF]/false");
+        ck("S19 queued FIFO writes are dropped when the flow connection closes", c.dropFifo() + "/" + c.size(), "1/0");
+
+        OpQueue d = new OpQueue(); List<String> l3 = new ArrayList<String>();
+        FlowControl lab = new FlowControl(true); lab.handshakeTimeout();
+        d.add(op(l3, "w1", true)); d.add(op(l3, "w2", true)); drain(d, lab);
+        ck("lab LEGACY: writes not gated", l3.toString(), "[w1, w2]");
+    }
+
+    static void guardSuite() {
+        System.out.println("== FAULT session epoch: stale callbacks (TT-AUD-007, S17/S18/S30) ==");
+        SessionGuard sg = new SessionGuard();
+        final int[] ran = {0};
+        Runnable oldAck = sg.wrap(new Runnable() { public void run() { ran[0] += 1; } });
+        Runnable oldHandshake = sg.wrap(new Runnable() { public void run() { ran[0] += 10; } });
+        Runnable oldClose = sg.wrap(new Runnable() { public void run() { ran[0] += 100; } });
+        sg.next();                                                        // reconnect / new session
+        Runnable newTask = sg.wrap(new Runnable() { public void run() { ran[0] += 1000; } });
+        oldAck.run(); oldHandshake.run(); oldClose.run();
+        ck("S17/S18 old ACK, handshake timer and delayed close do nothing after a session boundary", ran[0], 0);
+        newTask.run();
+        ck("a task wrapped in the new session runs", ran[0], 1000);
+        Runnable sameSession = sg.wrap(new Runnable() { public void run() { ran[0] += 1; } });
+        sameSession.run();
+        ck("a task of the current session runs", ran[0], 1001);
+        sg.next();
+        sameSession.run();
+        ck("and is stale once the session closes", ran[0], 1001);
+    }
+
+    // ---------------------------------------------------------------- CardDownload state machine
+
+    static final class FakeClock implements CardDownload.Clock {
+        long t;
+        public long now() { return t; }
+    }
+
+    static CardDownload toTransfer(ProtocolTest.FakeLink L, CardDownload.Clock c) {
+        CardDownload cd = new CardDownload(L, 1, c);
+        cd.start();
+        cd.onFrame(vu(0xC2)); cd.onFrame(vu(0xC1, 0xEA, 0x8F)); cd.onFrame(vu(0x50, 0x81)); cd.onFrame(vu(0x75, 0x00, 0xFF));
+        return cd;
+    }
+    static int[] block(int ctr, int n) {
+        int[] d = new int[n]; d[0] = 0x76; d[1] = 0x06; d[2] = ctr >> 8; d[3] = ctr & 0xFF;
+        for (int i = 4; i < n; i++) d[i] = (ctr * 31 + i) & 0xFF;
+        return d;
+    }
+    static byte[] okDdd() {
+        return ProtocolTest.tlv(new int[][]{{0x0002, 0, 4}, {0x0501, 0, 8}, {0x0501, 1, 64}, {0x0504, 2, 40}, {0x0504, 3, 64}});
+    }
+    /** Single short block carrying a valid synthetic file: the download is at EXIT afterwards. */
+    static CardDownload toExit(ProtocolTest.FakeLink L, CardDownload.Clock c) {
+        CardDownload cd = toTransfer(L, c);
+        byte[] f = okDdd();
+        int[] d = new int[4 + f.length]; d[0] = 0x76; d[1] = 0x06; d[3] = 1;
+        for (int i = 0; i < f.length; i++) d[4 + i] = f[i] & 0xFF;
+        cd.onFrame(vu(d));
+        return cd;
+    }
+
+    static void stop0Suite() {
+        System.out.println("== SPEC/FAULT first StopCommunication is best-effort (TT-AUD-003) ==");
+        FakeClock clk = new FakeClock(); ProtocolTest.FakeLink L = new ProtocolTest.FakeLink();
+        CardDownload cd = new CardDownload(L, 1, clk); cd.start();
+        ck("STOP0 request written", L.sent.size(), 1);
+        clk.t = 2900; cd.tick();
+        ck("VU silent for 2.9 s: still waiting", cd.state(), CardDownload.State.STOP0);
+        clk.t = 3100; cd.tick();
+        ck("VU ignores StopComm (no session to stop): StartCommunication goes out after 3 s, not after the 20 s watchdog", cd.state() + "/" + L.sent.size(), "START/2");
+        ck("the second request is StartCommunication", ProtocolTest.h(L.sent.get(1)), "0101" + ProtocolTest.h(Kwp.startCommunication()));
+        cd.onFrame(vu(0xC2));
+        ck("late StopCommunication answer is ignored, no failure", cd.state() + "/" + L.error, "START/null");
+        cd.onFrame(vu(0xC1, 0xEA, 0x8F));
+        ck("session proceeds normally afterwards", cd.state(), CardDownload.State.DIAG);
+
+        ProtocolTest.FakeLink L2 = new ProtocolTest.FakeLink(); CardDownload c2 = new CardDownload(L2, 1, new FakeClock()); c2.start();
+        c2.onFrame(vu(0x76, 0x06, 0, 1));
+        ck("S13 stale TransferData of an older session is not the answer to StopComm", c2.state() + "/" + L2.sent.size(), "STOP0/1");
+        c2.onFrame(vu(0x7F, 0x36, 0x22));
+        ck("S13 negative answer for another request does not count either", c2.state() + "/" + L2.sent.size(), "STOP0/1");
+        c2.onFrame(vu(0x7F, 0x82, 0x10));
+        ck("negative answer to StopComm (nothing to stop) is fine", c2.state(), CardDownload.State.START);
+
+        ProtocolTest.FakeLink L3 = new ProtocolTest.FakeLink(); CardDownload c3 = new CardDownload(L3, 1, new FakeClock()); c3.start();
+        for (int i = 0; i < CardDownload.MAX_STRAY_FRAMES + 1; i++) c3.onFrame(vu(0x76, 0x06, 0, 1));
+        ck("endless stray frames do not hold the session", c3.state(), CardDownload.State.FAILED);
+    }
+
+    static void validationSuite() {
+        System.out.println("== SPEC reply validation per state (TT-AUD-008, S13) ==");
+        ProtocolTest.FakeLink L = new ProtocolTest.FakeLink(); CardDownload cd = new CardDownload(L, 1, new FakeClock()); cd.start();
+        cd.onFrame(vu(0xC2)); cd.onFrame(vu(0xC1, 0xEA, 0x8F)); cd.onFrame(vu(0x50, 0x00));
+        ck("DiagnosticSession reply with a wrong echoed mode fails", cd.state(), CardDownload.State.FAILED);
+        ProtocolTest.FakeLink L2 = new ProtocolTest.FakeLink(); CardDownload c2 = new CardDownload(L2, 1, new FakeClock()); c2.start();
+        c2.onFrame(vu(0xC2)); c2.onFrame(vu(0xC1, 0xEA, 0x8F)); c2.onFrame(vu(0x50));
+        ck("DiagnosticSession reply without the mode byte fails", c2.state(), CardDownload.State.FAILED);
+        ProtocolTest.FakeLink L3 = new ProtocolTest.FakeLink(); CardDownload c3 = new CardDownload(L3, 1, new FakeClock()); c3.start();
+        c3.onFrame(vu(0xC2)); c3.onFrame(vu(0x50, 0x81));
+        ck("foreign SID instead of StartCommunication reply fails", c3.state(), CardDownload.State.FAILED);
+
+        ProtocolTest.FakeLink L4 = new ProtocolTest.FakeLink(); CardDownload c4 = toTransfer(L4, new FakeClock());
+        c4.onFrame(vu(0x7F, 0x36));
+        ck("truncated negative response (2 bytes) is a protocol error, not a state change", c4.state(), CardDownload.State.FAILED);
+
+        ProtocolTest.FakeLink L5 = new ProtocolTest.FakeLink(); CardDownload c5 = toTransfer(L5, new FakeClock());
+        c5.onFrame(vu(0x7F, 0x27, 0x78));
+        ck("ResponsePending for a request we never sent is ignored (not counted as pending)", c5.pendingResponses() + "/" + c5.state(), "0/TRANSFER");
+        c5.onFrame(vu(0x7F, 0x36, 0x78));
+        ck("ResponsePending for the TransferData request is counted", c5.pendingResponses(), 1);
+        for (int i = 0; i < CardDownload.MAX_STRAY_FRAMES + 1; i++) c5.onFrame(vu(0x7F, 0x27, 0x78));
+        ck("S14 endless foreign pending frames end the session", c5.state(), CardDownload.State.FAILED);
+
+        ProtocolTest.FakeLink L6 = new ProtocolTest.FakeLink(); CardDownload c6 = toTransfer(L6, new FakeClock());
+        c6.onFrame(vu(0x76, 0x06, 0, 1));
+        c6.onFrame(vu(block(1, 255)));
+        ck("TransferData with another TREP does not become data", c6.state(), CardDownload.State.FAILED);
+    }
+
+    static void deadlineSuite() {
+        System.out.println("== FAULT absolute deadlines: pending / stray traffic does not extend them (TT-AUD-009, S14) ==");
+        FakeClock clk = new FakeClock(); ProtocolTest.FakeLink L = new ProtocolTest.FakeLink();
+        CardDownload cd = toTransfer(L, clk);
+        long start = clk.t;
+        for (int i = 1; i <= 170 && !cd.ended(); i++) { clk.t = start + i * 1000L; cd.onFrame(vu(0x7F, 0x36, 0x78)); cd.tick(); }
+        ck("VU reading the card for 170 s with a pending every second: still waiting", cd.state(), CardDownload.State.TRANSFER);
+        for (int i = 171; i <= 200 && !cd.ended(); i++) { clk.t = start + i * 1000L; cd.onFrame(vu(0x7F, 0x36, 0x78)); cd.tick(); }
+        ck("but not forever: absolute deadline for the first block", cd.state(), CardDownload.State.FAILED);
+
+        FakeClock c2 = new FakeClock(); ProtocolTest.FakeLink L2 = new ProtocolTest.FakeLink();
+        CardDownload d2 = toTransfer(L2, c2);
+        d2.onFrame(vu(block(1, 255)));
+        long t0 = c2.t;
+        for (int i = 1; i <= 90 && !d2.ended(); i++) { c2.t = t0 + i * 1000L; d2.onFrame(vu(0x7F, 0x83, 0x78)); d2.tick(); }
+        ck("pending after an ack cannot hold the session beyond the per-block deadline", d2.state(), CardDownload.State.FAILED);
+
+        FakeClock c3 = new FakeClock(); ProtocolTest.FakeLink L3 = new ProtocolTest.FakeLink();
+        CardDownload d3 = new CardDownload(L3, 1, c3); d3.start(); d3.onFrame(vu(0xC2)); d3.onFrame(vu(0xC1, 0xEA, 0x8F));
+        c3.t = CardDownload.STEP_MS + 1; d3.tick();
+        ck("a VU that never answers DiagnosticSession fails after the step deadline", d3.state(), CardDownload.State.FAILED);
+
+        FakeClock c4 = new FakeClock(); ProtocolTest.FakeLink L4 = new ProtocolTest.FakeLink();
+        CardDownload d4 = new CardDownload(L4, 1, c4); d4.start();
+        c4.t = 2800; d4.onRequestWritten();                              // ATT write confirmed late (queue / slow link)
+        c4.t = 5500; d4.tick();
+        ck("S05 the answer deadline counts from the confirmed write, not from the enqueue", d4.state(), CardDownload.State.STOP0);
+        c4.t = 5900; d4.tick();
+        ck("...and expires 3 s after it", d4.state(), CardDownload.State.START);
+    }
+
+    static void duplicateSuite() {
+        System.out.println("== SPEC/FAULT duplicate blocks: per block, content-checked (TT-AUD-014, S09/S11) ==");
+        ProtocolTest.FakeLink L = new ProtocolTest.FakeLink(); CardDownload cd = toTransfer(L, new FakeClock());
+        for (int b = 1; b <= 6; b++) {
+            cd.onFrame(vu(block(b, 255)));
+            cd.retryStall();                                             // ack lost -> re-sent
+            cd.onFrame(vu(block(b, 255)));                               // the VU repeats the block (Fig. 6)
+        }
+        ck("six separate blocks with one repeat each (the old global counter failed on the third)", cd.state() + "/" + cd.blocks(), "TRANSFER/6");
+        ck("repeated content is never appended", cd.bytes(), 6 * 251);
+        cd.retryStall();
+        cd.onFrame(vu(block(6, 255)));
+        int[] other = block(6, 255); other[10] ^= 0x55;
+        cd.retryStall();
+        cd.onFrame(vu(other));
+        ck("a repeat with different content is an error, not silently accepted", cd.state(), CardDownload.State.FAILED);
+
+        ProtocolTest.FakeLink L2 = new ProtocolTest.FakeLink(); CardDownload c2 = toTransfer(L2, new FakeClock());
+        c2.onFrame(vu(block(1, 255))); c2.retryStall();
+        for (int i = 0; i < CardDownload.MAX_RETRIES_PER_BLOCK; i++) c2.onFrame(vu(block(1, 255)));
+        ck("up to 5 repeats of one block are tolerated", c2.state(), CardDownload.State.TRANSFER);
+        c2.onFrame(vu(block(1, 255)));
+        ck("the 6th repeat of the same block ends the session", c2.state(), CardDownload.State.FAILED);
+
+        ProtocolTest.FakeLink L3 = new ProtocolTest.FakeLink(); CardDownload c3 = toTransfer(L3, new FakeClock());
+        c3.onFrame(vu(block(1, 255))); c3.onFrame(vu(block(3, 255)));
+        ck("S10 a skipped block is an error", c3.state(), CardDownload.State.FAILED);
+    }
+
+    static void closingSuite() {
+        System.out.println("== SPEC/FAULT file success is separate from closing the session (TT-AUD-008) ==");
+        FakeClock clk = new FakeClock(); ProtocolTest.FakeLink L = new ProtocolTest.FakeLink();
+        CardDownload cd = toExit(L, clk);
+        ck("short block -> RequestTransferExit", cd.state(), CardDownload.State.EXIT);
+        cd.onFrame(vu(0x77));
+        ck("TransferExit answered -> StopCommunication", cd.state(), CardDownload.State.STOP);
+        cd.onFrame(vu(0xC2));
+        ck("confirmed close: file delivered, closeConfirmed", (L.result != null) + "/" + cd.closeConfirmed() + "/" + cd.state(), "true/true/DONE");
+
+        FakeClock c2 = new FakeClock(); ProtocolTest.FakeLink L2 = new ProtocolTest.FakeLink();
+        CardDownload d2 = toExit(L2, c2); d2.onFrame(vu(0x77));
+        c2.t = CardDownload.CLOSE_MS + 1; d2.tick();
+        ck("VU silent on the final StopComm: the complete file is delivered, close unconfirmed (it was lost before)", (L2.result != null) + "/" + d2.closeConfirmed() + "/" + L2.error, "true/false/null");
+
+        FakeClock c3 = new FakeClock(); ProtocolTest.FakeLink L3 = new ProtocolTest.FakeLink();
+        CardDownload d3 = toExit(L3, c3); d3.onFrame(vu(0x77));
+        d3.onFrame(vu(0x76, 0x06, 0, 9));
+        ck("a stray frame while waiting for the close confirmation does not turn into success", L3.result == null && d3.state() == CardDownload.State.STOP, true);
+        d3.transportError("link lost");
+        ck("link drop right after StopComm (VU hangs up): file delivered", L3.result != null, true);
+
+        FakeClock c4 = new FakeClock(); ProtocolTest.FakeLink L4 = new ProtocolTest.FakeLink();
+        CardDownload d4 = toExit(L4, c4);
+        c4.t = CardDownload.STEP_MS + 1; d4.tick();
+        ck("VU never answers TransferExit: all data is here, the file is delivered", L4.result != null, true);
+
+        ProtocolTest.FakeLink L5 = new ProtocolTest.FakeLink(); CardDownload d5 = toExit(L5, new FakeClock()); d5.onFrame(vu(0x77));
+        d5.cancel();
+        ck("user cancel at the very end: no rescue delivery, stop requested", (L5.result == null) + "/" + L5.stop + "/" + d5.state(), "true/true/FAILED");
+
+        ProtocolTest.FakeLink L6 = new ProtocolTest.FakeLink(); CardDownload d6 = toTransfer(L6, new FakeClock());
+        d6.onFrame(vu(block(1, 255)));
+        d6.transportError("link lost");
+        ck("S27 link lost mid-transfer: no file", (L6.result == null) + "/" + d6.state(), "true/FAILED");
+        ProtocolTest.FakeLink L7 = new ProtocolTest.FakeLink(); CardDownload d7 = new CardDownload(L7, 1, new FakeClock()); d7.cancel();
+        ck("S15 cancel before anything was sent: no StopComm", L7.stop, false);
+    }
+
+    static void creditGuardSuite() {
+        System.out.println("== FAULT credit compensation stays bounded by the live balance (TT-AUD-011) ==");
+        ProtocolTest.FakeLink L = new ProtocolTest.FakeLink(); CardDownload cd = toTransfer(L, new FakeClock());
+        cd.onFrame(vu(block(1, 255)));
+        for (int i = 0; i < 200; i++) cd.onPartialDropped();
+        int sum = 0, max = 0; for (int c : L.credits) { sum += c; max = Math.max(max, c); }
+        ck("extra credit never exceeds the cap (110 + 120)", sum <= 110 + CardDownload.EXTRA_CREDIT_CAP, true);
+        ck("estimated VU balance <= 254", cd.outstandingEstimate() <= CardDownload.CREDIT_MAX, true);
+        ck("each credit write <= 0xFE", max <= CardDownload.CREDIT_MAX, true);
+    }
+
+    // ---------------------------------------------------------------- DDD
+
+    static void dddSuite(String[] a) throws Exception {
+        System.out.println("== SPEC DDD structure (TT-AUD-012, S21-S27): a structural PASS is not authenticity ==");
+        byte[] empty = {0x05, 0x04, 0x00, 0x00, 0x05, 1, 2, 3, 4, 5, 0x05, 0x04, 0x01, 0x00, 0x00};
+        ck("S25 empty signature is rejected (the audit's synthetic TLV passed before)", Ddd.validate(empty) != null, true);
+        ck("S27 synthetic complete file passes the structure check", Ddd.validate(okDdd()), null);
+        byte[] trunc = java.util.Arrays.copyOf(okDdd(), okDdd().length - 3);
+        ck("S27 truncated file is rejected", Ddd.validate(trunc) != null, true);
+        ck("describe() states that signatures were not verified", Ddd.describe(okDdd()).contains("НЕ проверялись"), true);
+        if (a.length >= 1) {
+            byte[] real = java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(a[0]));
+            ck("real G1+G2 card download (private fixture): structure passes", Ddd.validate(real), null);
+            ck("real card download: 66 TLV blocks, none empty", Ddd.blockCount(real), 66);
+        }
     }
 }

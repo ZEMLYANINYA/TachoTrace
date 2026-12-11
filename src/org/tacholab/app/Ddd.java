@@ -27,6 +27,7 @@ final class Ddd {
             if (type > 3) return "неизвестный тип блока " + type;
             if (o + 5 + len > b.length) return "блок 0x" + Integer.toHexString(fid) + " выходит за файл";
             boolean isSig = type == 1 || type == 3;
+            if (isSig && len == 0) return "пустая подпись у блока 0x" + Integer.toHexString(fid);   // TT-AUD-012: a signature is never empty
             if (awaitingSig) {
                 if (!isSig || fid != prevFid || type != prevType + 1)
                     return "нет подписи для блока 0x" + Integer.toHexString(prevFid) + " (файл неполный?)";
@@ -44,6 +45,23 @@ final class Ddd {
         if (prevType != 1 && prevType != 3) return "файл не заканчивается подписью (неполный?)";
         if (!activity) return "нет данных активности (EF Driver_Activity_Data)";
         return null;
+    }
+
+    /**
+     * What validate() really proves, for the user and for the log. TT-AUD-012: a structural PASS is NOT authenticity:
+     * the signatures (Appendix 11) are not verified, there is no certificate chain, no list of mandatory EFs per generation.
+     */
+    static String describe(byte[] b) {
+        int[] t = new int[4];
+        int o = 0, n = 0;
+        while (o + 5 <= b.length) {
+            int type = b[o + 2] & 0xFF;
+            if (type < 4) t[type]++;
+            o += 5 + (((b[o + 3] & 0xFF) << 8) | (b[o + 4] & 0xFF));
+            n++;
+        }
+        return "структура файла в порядке (" + n + " разделов: Gen1 " + t[0] + "+" + t[1] + " подп., Gen2 " + t[2] + "+" + t[3]
+                + " подп.), подписи и подлинность НЕ проверялись";
     }
 
     static int blockCount(byte[] b) {
