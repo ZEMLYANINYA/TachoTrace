@@ -34,6 +34,7 @@ public class SpecTransportTest {
         closingSuite();
         creditGuardSuite();
         dddSuite(a);
+        integrationSuite(a);
         System.out.println(fail == 0 ? "RESULT: all passed (" + pass + ")" : "RESULT: " + fail + " failed");
         if (fail != 0) System.exit(1);
     }
@@ -377,5 +378,131 @@ public class SpecTransportTest {
             ck("real G1+G2 card download (private fixture): structure passes", Ddd.validate(real), null);
             ck("real card download: 66 TLV blocks, none empty", Ddd.blockCount(real), 66);
         }
+    }
+
+    // ---------------------------------------------------------------- end-to-end over a simulated GATT + credit-based VU
+
+    /**
+     * Phone side exactly as DownloadActivity wires it (OpQueue + strict FlowControl + CardDownload, one GATT op in flight)
+     * against a VU that follows the CORTE credit rules and answers Appendix 7 requests. Models the healthy SE5000 observed in
+     * the field: 32 credits after the first credit write, then +16 for every 16 packets written by the phone.
+     * No real data: the file is either the private fixture (arg 0) or a synthetic TLV file.
+     */
+    static final class Sim implements CardDownload.Link {
+        final OpQueue q = new OpQueue();
+        final FlowControl flow = new FlowControl();
+        final byte[] ddd; final int tail;
+        CardDownload cd; Kwp.Reassembler re = new Kwp.Reassembler();
+        boolean busy; Runnable inFlight;
+        byte[] result; String error;
+        int fifoWrites, creditWrites, blockedFifoAttempts, vuTxCredits, grantsToPhone, phoneWritesSinceGrant, maxQueue;
+        final java.util.ArrayDeque<byte[]> vuOut = new java.util.ArrayDeque<byte[]>();
+        final java.util.ArrayDeque<Integer> creditInd = new java.util.ArrayDeque<Integer>();
+        boolean firstCreditSeen;
+        final int firstGrant, grantEvery, grantSize;
+
+        Sim(byte[] ddd, int firstGrant, int grantEvery, int grantSize) {
+            this.ddd = ddd; this.tail = 0; this.firstGrant = firstGrant; this.grantEvery = grantEvery; this.grantSize = grantSize;
+        }
+
+        public void send(final byte[] seg) { add(new Runnable() { public void run() { fifoWrites++; phoneWritesSinceGrant++; vuHandles(seg); } }, true); }
+        public void credit(final int n) { add(new Runnable() { public void run() {
+            creditWrites++; vuTxCredits += n;
+            if (!firstCreditSeen) { firstCreditSeen = true; if (firstGrant > 0) creditInd.add(firstGrant); }
+        } }, false); }
+        public void progress(String s) { }
+        public void finished(byte[] d) { result = d; }
+        public void failed(String r, boolean st) { error = r; }
+
+        void add(Runnable r, boolean fifo) { q.add(new OpQueue.Op(r, fifo)); maxQueue = Math.max(maxQueue, q.size()); pump(); }
+        void pump() {
+            if (busy) return;
+            OpQueue.Op o = q.next(flow);
+            if (o == null) return;
+            busy = true; inFlight = o.run;
+        }
+        /** ATT write confirmed: the VU sees the packet, then the next queued write may go. */
+        boolean confirmWrite() { if (!busy) return false; Runnable r = inFlight; busy = false; inFlight = null; r.run(); pump(); return true; }
+
+        void vuHandles(byte[] seg) {
+            int i = 2 + ((seg[2] & 0xFF) == 0x80 ? 4 : 3), sid = seg[i] & 0xFF;
+            switch (sid) {
+                case 0x82: sendFrame(vu(0xC2)); break;
+                case 0x81: sendFrame(vu(0xC1, 0xEA, 0x8F)); break;
+                case 0x10: sendFrame(vu(0x50, 0x81)); break;
+                case 0x35: sendFrame(vu(0x75, 0x00, 0xFF)); break;
+                case 0x36: sendFrame(vu(0x7F, 0x36, 0x78)); sendBlock(1); break;
+                case 0x83: sendBlock(((seg[i + 2] & 0xFF) << 8) | (seg[i + 3] & 0xFF)); break;
+                case 0x37: sendFrame(vu(0x77)); break;
+                default: break;
+            }
+            if (grantEvery > 0 && phoneWritesSinceGrant >= grantEvery) { phoneWritesSinceGrant = 0; creditInd.add(grantSize); }
+        }
+        void sendBlock(int ctr) {
+            int off = (ctr - 1) * 251, n = Math.min(251, ddd.length - off);
+            int[] d = new int[4 + n]; d[0] = 0x76; d[1] = 0x06; d[2] = ctr >> 8; d[3] = ctr & 0xFF;
+            for (int k = 0; k < n; k++) d[4 + k] = ddd[off + k] & 0xFF;
+            sendFrame(vu(d));
+        }
+        void sendFrame(byte[] f) {
+            int n = (f.length + Kwp.MAX_SEGMENT_DATA - 1) / Kwp.MAX_SEGMENT_DATA;
+            for (int k = 0; k < n; k++) {
+                int from = k * Kwp.MAX_SEGMENT_DATA, to = Math.min(f.length, from + Kwp.MAX_SEGMENT_DATA);
+                byte[] seg = new byte[2 + to - from];
+                seg[0] = (byte) (k == 0 ? n : 0); seg[1] = (byte) (k + 1);
+                System.arraycopy(f, from, seg, 2, to - from);
+                vuOut.add(seg);
+            }
+        }
+        /** One VU -> phone event (a credit indication first, then a data packet if the VU holds a credit). */
+        boolean deliver() throws Exception {
+            if (!creditInd.isEmpty()) { flow.onCreditIndication(creditInd.poll()); grantsToPhone++; pump(); return true; }
+            if (vuOut.isEmpty() || vuTxCredits <= 0 || cd == null || cd.ended()) return false;
+            vuTxCredits--;
+            byte[] seg = vuOut.poll();
+            cd.onIndication();
+            byte[] f = re.feed(seg);
+            if (f != null) cd.onFrame(f);
+            return true;
+        }
+        int run() throws Exception {
+            cd = new CardDownload(this, 1, new FakeClock());
+            cd.start();
+            int steps = 0;
+            while (steps++ < 3000000 && !cd.ended()) {
+                boolean moved = confirmWrite();
+                moved |= deliver();
+                if (!moved) break;                               // idle: a deadlock if the download is not finished
+            }
+            return steps;
+        }
+    }
+
+    static byte[] syntheticDdd() {
+        return ProtocolTest.tlv(new int[][]{{0x0002, 0, 25}, {0x0501, 0, 10}, {0x0501, 1, 128}, {0x0504, 0, 61234}, {0x0504, 1, 128},
+                {0x0505, 0, 60001}, {0x0505, 1, 128}, {0x0504, 2, 1500}, {0x0504, 3, 64}});
+    }
+
+    static void integrationSuite(String[] a) throws Exception {
+        System.out.println("== FAULT end-to-end: strict credit gate over a simulated GATT, healthy SE5000-like VU (S01/S07) ==");
+        byte[] ddd = syntheticDdd();
+        if (a.length >= 1) ddd = java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(a[0]));
+        Sim ok = new Sim(ddd, 32, 16, 16);
+        ok.run();
+        ck("full download completes under the strict credit gate (no deadlock)", ok.result != null && ok.error == null, true);
+        ck("file identical to the one the VU holds", ok.result != null && java.util.Arrays.equals(ok.result, ddd), true);
+        ck("every FIFO write consumed a credit: writes <= credits granted by the VU", ok.fifoWrites <= 32 + ok.grantsToPhone * 16, true);
+        ck("never more than a few ops queued (no runaway queue)", ok.maxQueue < 10, true);
+        System.out.println("  blocks=" + ok.cd.blocks() + " fifoWrites=" + ok.fifoWrites + " creditWrites=" + ok.creditWrites + " vuGrants=" + ok.grantsToPhone);
+
+        Sim none = new Sim(ddd, 0, 0, 0);
+        none.run();
+        ck("S04 VU never indicates credits: not a single FIFO write, nothing is sent", none.fifoWrites + "/" + none.flow.txCredits(), "0/0");
+        none.flow.handshakeTimeout();
+        ck("S04 and the handshake window ends the session instead of switching the gate off", none.flow.mode() + "/" + none.flow.canWrite(), "NO_CREDITS/false");
+
+        Sim tight = new Sim(ddd, 1, 1, 1);                       // one credit at a time: every write waits for the VU
+        tight.run();
+        ck("one credit per write still completes (credit gate never starves control writes)", tight.result != null && java.util.Arrays.equals(tight.result, ddd), true);
     }
 }
