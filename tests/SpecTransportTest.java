@@ -101,7 +101,8 @@ public class SpecTransportTest {
 
         ck("S29 empty credit payload -> -1 (rejected by the caller)", FlowControl.creditValue(new byte[0]) + "/" + FlowControl.creditValue(null), "-1/-1");
         ck("S29 one-byte payloads", FlowControl.creditValue(new byte[]{0}) + "/" + FlowControl.creditValue(new byte[]{(byte) 0xFE}) + "/" + FlowControl.creditValue(new byte[]{(byte) 0xFF}), "0/254/255");
-        ck("S29 over-long payload: first byte is read, the caller logs the length", FlowControl.creditValue(new byte[]{5, 9}), 5);
+        // TT-R2-004 (changes the 0.4.7 expectation, which pinned the defect): INTEGER (0..255) is ONE byte, nothing else is a credit
+        ck("S29/R2-004 over-long payload is malformed, not 'first byte'", FlowControl.creditValue(new byte[]{5, 9}), -1);
     }
 
     static OpQueue.Op op(final List<String> log, final String name, boolean fifo) {
@@ -173,6 +174,7 @@ public class SpecTransportTest {
 
     static CardDownload toTransfer(ProtocolTest.FakeLink L, CardDownload.Clock c) {
         CardDownload cd = new CardDownload(L, 1, c);
+        L.auto = cd;                                    // ideal transport: each request is confirmed written at once
         cd.start();
         cd.onFrame(vu(0xC2)); cd.onFrame(vu(0xC1, 0xEA, 0x8F)); cd.onFrame(vu(0x50, 0x81)); cd.onFrame(vu(0x75, 0x00, 0xFF));
         return cd;
@@ -198,7 +200,7 @@ public class SpecTransportTest {
     static void stop0Suite() {
         System.out.println("== SPEC/FAULT first StopCommunication is best-effort (TT-AUD-003) ==");
         FakeClock clk = new FakeClock(); ProtocolTest.FakeLink L = new ProtocolTest.FakeLink();
-        CardDownload cd = new CardDownload(L, 1, clk); cd.start();
+        CardDownload cd = new CardDownload(L, 1, clk); L.auto = cd; cd.start();     // ideal transport: written at t=0
         ck("STOP0 request written", L.sent.size(), 1);
         clk.t = 2900; cd.tick();
         ck("VU silent for 2.9 s: still waiting", cd.state(), CardDownload.State.STOP0);
@@ -271,7 +273,7 @@ public class SpecTransportTest {
         ck("pending after an ack cannot hold the session beyond the per-block deadline", d2.state(), CardDownload.State.FAILED);
 
         FakeClock c3 = new FakeClock(); ProtocolTest.FakeLink L3 = new ProtocolTest.FakeLink();
-        CardDownload d3 = new CardDownload(L3, 1, c3); d3.start(); d3.onFrame(vu(0xC2)); d3.onFrame(vu(0xC1, 0xEA, 0x8F));
+        CardDownload d3 = new CardDownload(L3, 1, c3); L3.auto = d3; d3.start(); d3.onFrame(vu(0xC2)); d3.onFrame(vu(0xC1, 0xEA, 0x8F));
         c3.t = CardDownload.STEP_MS + 1; d3.tick();
         ck("a VU that never answers DiagnosticSession fails after the step deadline", d3.state(), CardDownload.State.FAILED);
 
@@ -354,10 +356,14 @@ public class SpecTransportTest {
 
     static void creditGuardSuite() {
         System.out.println("== FAULT credit compensation stays bounded by the live balance (TT-AUD-011) ==");
-        ProtocolTest.FakeLink L = new ProtocolTest.FakeLink(); CardDownload cd = toTransfer(L, new FakeClock());
+        ProtocolTest.FakeLink L = new ProtocolTest.FakeLink();
+        CardDownload cd = new CardDownload(L, 1, new FakeClock(), TransportPolicy.SE5000_LAB);   // compensation exists only in the lab profile
+        L.auto = cd; cd.start();
+        cd.onFrame(vu(0xC2)); cd.onFrame(vu(0xC1, 0xEA, 0x8F)); cd.onFrame(vu(0x50, 0x81)); cd.onFrame(vu(0x75, 0x00, 0xFF));
         cd.onFrame(vu(block(1, 255)));
         for (int i = 0; i < 200; i++) cd.onPartialDropped();
         int sum = 0, max = 0; for (int c : L.credits) { sum += c; max = Math.max(max, c); }
+        ck("SE5000_LAB: compensation is actually granted", sum > 110, true);
         ck("extra credit never exceeds the cap (110 + 120)", sum <= 110 + CardDownload.EXTRA_CREDIT_CAP, true);
         ck("estimated VU balance <= 254", cd.outstandingEstimate() <= CardDownload.CREDIT_MAX, true);
         ck("each credit write <= 0xFE", max <= CardDownload.CREDIT_MAX, true);

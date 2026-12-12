@@ -45,7 +45,9 @@ public class ProtocolTest {
         final List<byte[]> sent = new ArrayList<byte[]>();
         final List<Integer> credits = new ArrayList<Integer>();
         byte[] result; String error; boolean stop;
-        public void send(byte[] s) { sent.add(s); }
+        /** When set, every request is confirmed written at once (an ideal transport). Left null: the test confirms by hand. */
+        CardDownload auto;
+        public void send(byte[] s) { sent.add(s); if (auto != null) auto.onRequestWritten(auto.requestId()); }
         public void credit(int n) { credits.add(n); }
         public void progress(String s) { }
         public void finished(byte[] d) { result = d; }
@@ -162,13 +164,18 @@ public class ProtocolTest {
      */
     static class LeakyVu {
         final FakeLink L = new FakeLink();
-        final CardDownload cd = new CardDownload(L, 1);
+        final CardDownload cd;
         final Kwp.Reassembler re = new Kwp.Reassembler();
         final int totalBlocks, leakEvery;
         int credits, maxCredits, credSeen, sentSeen, leaks, starveAt;
         final java.util.Set<Integer> leaked = new java.util.HashSet<Integer>();
 
-        LeakyVu(int totalBlocks, int leakEvery) { this.totalBlocks = totalBlocks; this.leakEvery = leakEvery; }
+        /** The compensation under test lives only in the SE5000_LAB policy (TT-R2-005). */
+        LeakyVu(int totalBlocks, int leakEvery) { this(totalBlocks, leakEvery, TransportPolicy.SE5000_LAB); }
+        LeakyVu(int totalBlocks, int leakEvery, TransportPolicy p) {
+            this.totalBlocks = totalBlocks; this.leakEvery = leakEvery;
+            this.cd = new CardDownload(L, 1, CardDownload.SYSTEM_CLOCK, p);
+        }
 
         /** One BLE packet VU -> phone. false = the VU has no credit left and stays silent. */
         void drain() {
@@ -275,6 +282,22 @@ public class ProtocolTest {
         LeakyVu st = new LeakyVu(489, 0);                     // VU suddenly has no credit left at block 60 and says nothing
         ck("starved VU recovers after the stall top-up", st.run(60), 489);
         ck("stall top-up is bounded", st.maxCredits <= 254, true);
+
+        // TT-R2-005: the same VUs under STRICT. The stall is the known cost of not guessing credits; it is documented, not hidden.
+        LeakyVu sl = new LeakyVu(489, 15, TransportPolicy.STRICT);
+        int gotStrict = sl.run(0);
+        ck("STRICT: no extra credit is ever written on a leaky VU (initial + reference top-ups only)", extraWrites(sl.L.credits), 0);
+        ck("STRICT: the field stall of the leaky VU is NOT papered over (blocks < 489)", gotStrict < 489, true);
+        LeakyVu ss = new LeakyVu(489, 0, TransportPolicy.STRICT);
+        ss.run(60);
+        ck("STRICT: a VU that silently ran out of credit gets no speculative top-up", extraWrites(ss.L.credits), 0);
+    }
+
+    /** Credit writes that are neither the initial grant nor a reference top-up (101..254 consumed). */
+    static int extraWrites(List<Integer> credits) {
+        int n = 0;
+        for (int i = 1; i < credits.size(); i++) { int c = credits.get(i); if (c < CardDownload.CREDIT_TOPUP_AT) n++; }
+        return n;
     }
 
     /** Replays VU indications from a real capture; our requests must equal the phone's, byte for byte. */

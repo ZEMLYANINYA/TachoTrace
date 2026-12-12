@@ -15,6 +15,12 @@ import java.io.ByteArrayOutputStream;
  * every reply is checked against what the state expects, ResponsePending is only accepted for the request in flight and
  * has absolute deadlines, a duplicate block must match the previous one and is counted per block, and a complete file is not
  * thrown away because the VU never confirmed the closing exchange (TransferExit / StopCommunication).
+ *
+ * 0.4.8 (independent review round 2, 2026-12-12), request lifecycle: every request has an id and four separate phases.
+ * (1) handed to the transport (queue: credits, GATT busy), (2) write confirmed by the stack, (3) answer awaited, (4) answered.
+ * A response deadline starts at the CONFIRMED write of the first attempt of a step (TT-R2-001) and is never moved by a retry,
+ * a repeated block or a foreign write confirmation (TT-R2-002/003). The wait in phase (1) is bounded on its own (QUEUE_MS).
+ * Vendor compensation (extra credits) exists only in TransportPolicy.SE5000_LAB (TT-R2-005).
  */
 final class CardDownload {
     interface Link {
@@ -47,38 +53,73 @@ final class CardDownload {
      * worst case 110 + EXTRA_CREDIT_CAP stays below 255. 0.4.7: also bounded by the LIVE outstanding balance
      * (written minus indications seen: an upper bound of what the VU still holds), not only by the running total.
      * This is a hypothesis of the field log, not a proven VU behaviour: lab/vendor knob, never assume it on another VU.
+     * 0.4.8 (TT-R2-005): these values are used ONLY by TransportPolicy.SE5000_LAB; TransportPolicy.STRICT never grants extra credit.
      */
     static final int EXTRA_CREDIT_CAP = 120, DROP_CREDIT = 2, STALL_CREDIT = 32, STALL_CREDIT_AT_RETRY = 3;
-    /** Deadlines (ms) counted from the moment a request was written, independent of any traffic from the VU. */
+    /**
+     * Deadlines (ms). STOP0/STEP/FIRST_BLOCK/BLOCK/CLOSE count from the CONFIRMED write of the first attempt of the step and are
+     * independent of any traffic from the VU. They are local policy limits: CORTE and Appendix 7 define none of them (see
+     * docs/AUDIT_RESPONSE_2026-12-12.md). DownloadActivity has its own, shorter VU-silence limits: they end a session earlier
+     * on purpose; the absolute limits here only bound a VU that keeps talking without progress.
+     */
     static final long STOP0_MS = 3000, STEP_MS = 20000, FIRST_BLOCK_MS = 180000, BLOCK_MS = 60000, CLOSE_MS = 4000;
+    /** TT-R2-001: a request that the transport has not confirmed written within this time (no credits, GATT stuck) fails the step. */
+    static final long QUEUE_MS = 20000;
     static final int MAX_STRAY_FRAMES = 20;
 
     private final Link link;
     private final int slot;
     private final Clock clock;
+    private final TransportPolicy policy;
     private State state = State.IDLE;
     private int expected = 1, consumed = 0, pendingCount = 0;
     private final ByteArrayOutputStream data = new ByteArrayOutputStream();
     private boolean retrying, eofSeen, stop0Late, closeConfirmed;
     private int retries, retriedBlock = -1, retriesThisBlock, dupThisBlock, dupTotal, extraGranted, stray;
-    private long grantedTotal, seenTotal, requestAt;
+    private long grantedTotal, seenTotal;
     private byte[] lastAck, lastBlock;
+    private DownloadStatus status;
+    private String reasonCode;
+    // request lifecycle (TT-R2-001/002/003)
+    private int reqId;                      // id of the active request, 0 = none yet
+    private boolean reqWritten;             // the stack confirmed the write of the ACTIVE request
+    private boolean budgetOpen;             // the active request is the first attempt of a step: its budget starts at its write
+    private long queuedAt, attemptAt, budgetStart;
 
-    CardDownload(Link link, int slot) { this(link, slot, SYSTEM_CLOCK); }
+    CardDownload(Link link, int slot) { this(link, slot, SYSTEM_CLOCK, TransportPolicy.STRICT); }
 
-    CardDownload(Link link, int slot, Clock clock) {
+    CardDownload(Link link, int slot, Clock clock) { this(link, slot, clock, TransportPolicy.STRICT); }
+
+    CardDownload(Link link, int slot, Clock clock, TransportPolicy policy) {
         if (slot != 1 && slot != 2) throw new IllegalArgumentException("slot");
-        this.link = link; this.slot = slot; this.clock = clock;
+        if (policy == null) throw new IllegalArgumentException("policy");
+        this.link = link; this.slot = slot; this.clock = clock; this.policy = policy;
     }
 
     State state() { return state; }
+    TransportPolicy policy() { return policy; }
     int blocks() { return expected - 1; }
     int bytes() { return data.size(); }
     int pendingResponses() { return pendingCount; }
     /** false if the file was delivered without a confirmed TransferExit/StopCommunication exchange. */
     boolean closeConfirmed() { return closeConfirmed; }
+    /** What the finished download proves; completeness is UNKNOWN and the signature NOT_VERIFIED by design (TT-R2-006). */
+    DownloadStatus status() { return status != null ? status : new DownloadStatus(eofSeen, false, closeConfirmed); }
 
-    private void req(byte[] segment) { requestAt = clock.now(); link.send(segment); }
+    /** Id of the request the transport is working on / the VU is expected to answer. Changes with every request and every retry. */
+    int requestId() { return reqId; }
+    /** TT-R2-003: unambiguous machine-readable reason of a deadline failure (QUEUE_TIMEOUT, STEP_TIMEOUT, FIRST_BLOCK_DEADLINE, BLOCK_DEADLINE), else null. */
+    String reasonCode() { return reasonCode; }
+
+    /** First attempt of a step: a new response budget, counted from the confirmed write. */
+    private void req(byte[] segment) { request(segment, true); }
+    /** Re-send of the same step (stall retry, repeated block): a new attempt, the budget of the step is NOT restarted. */
+    private void reqRetry(byte[] segment) { request(segment, false); }
+    private void request(byte[] segment, boolean newBudget) {
+        reqId++; reqWritten = false; queuedAt = clock.now();
+        if (newBudget) budgetOpen = true;
+        link.send(segment);
+    }
     private void credit(int n) { grantedTotal += n; link.credit(n); }
 
     void start() {
@@ -89,8 +130,20 @@ final class CardDownload {
         req(Kwp.segment(Kwp.stopCommunication()));
     }
 
-    /** The transport really wrote the last request (ATT write confirmed): the VU's answer is awaited from now on. */
-    void onRequestWritten() { if (!ended() && state != State.IDLE) requestAt = clock.now(); }
+    /** The transport really wrote the ACTIVE request (ATT write confirmed). Same as {@code onRequestWritten(requestId())}. */
+    void onRequestWritten() { onRequestWritten(reqId); }
+
+    /**
+     * The stack confirmed the write issued for request {@code id}. A confirmation of any other request (stale, late, repeated)
+     * is ignored: it must not move the deadline of the request that is current now (TT-R2-002). The first confirmation of a
+     * step starts its response budget; later ones (retries) only mark the attempt.
+     */
+    void onRequestWritten(int id) {
+        if (ended() || state == State.IDLE || id != reqId || reqWritten) return;
+        reqWritten = true;
+        attemptAt = clock.now();
+        if (budgetOpen) { budgetStart = attemptAt; budgetOpen = false; }
+    }
 
     /** Count every indication on the data characteristic (each segment consumes one credit). */
     void onIndication() {
@@ -106,7 +159,7 @@ final class CardDownload {
      * segment we never saw. Give a little back so the VU's balance does not drift below ours.
      */
     void onPartialDropped() {
-        if (state == State.TRANSFER) grantExtra(DROP_CREDIT, "оборванный блок");
+        if (state == State.TRANSFER && policy.extraCredits) grantExtra(policy.dropCredit, "оборванный блок");
     }
 
     /** Upper bound of the credits the VU still holds: written by us minus indications we saw (unseen ones only lower it). */
@@ -114,12 +167,13 @@ final class CardDownload {
 
     /** Extra credit beyond the reference rule, bounded by EXTRA_CREDIT_CAP and by the live outstanding balance. @return what was granted */
     private int grantExtra(int want, String why) {
+        if (!policy.extraCredits) return 0;                      // TT-R2-005: STRICT never hands out credit the spec does not ask for
         int room = CREDIT_MAX - outstandingEstimate();
-        int n = Math.min(Math.min(want, EXTRA_CREDIT_CAP - extraGranted), room);
+        int n = Math.min(Math.min(want, policy.extraCreditCap - extraGranted), room);
         if (n <= 0) return 0;
         extraGranted += n;
         credit(Math.min(n, CREDIT_MAX));
-        link.progress("Кредиты ВУ: +" + n + " (" + why + ", запас " + extraGranted + "/" + EXTRA_CREDIT_CAP + ")");
+        link.progress("Кредиты ВУ: +" + n + " (" + why + ", запас " + extraGranted + "/" + policy.extraCreditCap + ", лаб-профиль)");
         return n;
     }
 
@@ -196,7 +250,7 @@ final class CardDownload {
             if (!sameAsLast(d)) { fail("повтор блока " + ctr + " с другим содержимым", true); return; }
             dupThisBlock++; dupTotal++;
             link.progress("ВУ повторил блок " + ctr + ", пропускаю");
-            req(lastAck);
+            reqRetry(lastAck);                          // the block budget keeps running: a repeat is not progress (TT-R2-003)
             return;
         }
         if (ctr != expected) { fail("блок " + ctr + " вместо " + expected, true); return; }
@@ -235,7 +289,9 @@ final class CardDownload {
             case START: return req == Kwp.SID_START_COMM;
             case DIAG: return req == Kwp.SID_DIAG_SESSION;
             case UPLOAD: return req == Kwp.SID_REQ_UPLOAD;
-            case TRANSFER: return req == Kwp.SID_TRANSFER || req == Kwp.SID_ACK_SUB;
+            // Before the first block only the card request can be pending. After it the VU may name the TransferData request or
+            // our acknowledgement: which one is not proven (needs the real Appendix 7 / HCI capture), both stay accepted.
+            case TRANSFER: return blocks() == 0 ? req == Kwp.SID_TRANSFER : req == Kwp.SID_TRANSFER || req == Kwp.SID_ACK_SUB;
             case EXIT: return req == Kwp.SID_TRANSFER_EXIT;
             default: return false;
         }
@@ -271,6 +327,8 @@ final class CardDownload {
         state = State.DONE;
         byte[] ddd = data.toByteArray();
         String err = Ddd.validate(ddd);
+        // TT-R2-006: five separate claims, none of them "complete" or "authentic"
+        status = new DownloadStatus(eofSeen, err == null, closeConfirmed);
         if (err != null) { state = State.FAILED; link.failed("файл повреждён: " + err, false); return; }
         link.finished(ddd);
     }
@@ -287,8 +345,18 @@ final class CardDownload {
      * from the transport's periodic watchdog.
      */
     void tick() {
-        if (ended()) return;
-        long el = clock.now() - requestAt;
+        if (ended() || state == State.IDLE) return;
+        long now = clock.now();
+        // Phase 1 (TT-R2-001): the request is still with the transport (credits, GATT busy, ATT callback). Bounded on its own;
+        // it is not a VU timeout and must not start the VU's response clock.
+        if (!reqWritten && now - queuedAt > QUEUE_MS) {
+            reasonCode = "QUEUE_TIMEOUT";
+            fail("запрос не ушёл в канал за " + (QUEUE_MS / 1000) + " с (нет кредитов на запись или запись не подтверждена), состояние " + state,
+                    state != State.STOP0);                  // nothing was sent yet in STOP0: there is nothing to stop
+            return;
+        }
+        if (budgetOpen) return;                             // the first attempt of this step is not confirmed written: nothing to count
+        long el = now - budgetStart;                        // absolute: retries and repeated blocks do not restart it (TT-R2-003)
         switch (state) {
             case STOP0:
                 if (el > STOP0_MS) {                    // the first StopCommunication is hygiene, not a gate
@@ -297,11 +365,13 @@ final class CardDownload {
                 }
                 break;
             case START: case DIAG: case UPLOAD: case EXIT:
-                if (el > STEP_MS) fail("таймаут ответа ВУ в состоянии " + state, true);
+                if (el > STEP_MS) { reasonCode = "STEP_TIMEOUT"; fail("таймаут ответа ВУ в состоянии " + state, true); }
                 break;
             case TRANSFER:
-                if (el > (blocks() == 0 ? FIRST_BLOCK_MS : BLOCK_MS))
+                if (el > (blocks() == 0 ? FIRST_BLOCK_MS : BLOCK_MS)) {
+                    reasonCode = blocks() == 0 ? "FIRST_BLOCK_DEADLINE" : "BLOCK_DEADLINE";
                     fail("ВУ не отдаёт " + (blocks() == 0 ? "первый блок" : "блок " + (blocks() + 1)) + " слишком долго", true);
+                }
                 break;
             case STOP:
                 if (el > CLOSE_MS) finish();            // the file is complete, only the confirmation is missing
@@ -320,11 +390,11 @@ final class CardDownload {
         if (retriedBlock != blocks()) { retriedBlock = blocks(); retriesThisBlock = 0; }
         if (retriesThisBlock >= MAX_RETRIES_PER_BLOCK) return false;
         retries++; retriesThisBlock++; retrying = true;
-        // Two silent repeats in a row: besides a lost ack the VU may simply have no credit left. Credit first, then the ack.
-        if (retriesThisBlock == STALL_CREDIT_AT_RETRY) grantExtra(STALL_CREDIT, "ВУ молчит");
+        // SE5000_LAB only: two silent repeats in a row: besides a lost ack the VU may simply have no credit left. Credit first, then the ack.
+        if (policy.extraCredits && retriesThisBlock == policy.stallCreditAtRetry) grantExtra(policy.stallCredit, "ВУ молчит");
         link.progress("ВУ молчит после блока " + blocks() + ": повтор " + retriesThisBlock + "/" + MAX_RETRIES_PER_BLOCK
                 + " (всего " + retries + ")");
-        req(lastAck);
+        reqRetry(lastAck);                              // a new attempt, the absolute budget of the block is not restarted (TT-R2-003)
         return true;
     }
 

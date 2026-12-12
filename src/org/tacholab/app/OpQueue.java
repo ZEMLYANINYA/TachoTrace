@@ -12,7 +12,10 @@ import java.util.Iterator;
 final class OpQueue {
     static final class Op {
         final Runnable run; final boolean fifo;
-        Op(Runnable run, boolean fifo) { this.run = run; this.fifo = fifo; }
+        /** TT-R2-002: id of the CardDownload request this write carries (0 = none: credit write, flow close). */
+        final int reqId;
+        Op(Runnable run, boolean fifo) { this(run, fifo, 0); }
+        Op(Runnable run, boolean fifo, int reqId) { this.run = run; this.fifo = fifo; this.reqId = reqId; }
     }
 
     private final ArrayDeque<Op> q = new ArrayDeque<Op>();
