@@ -4,7 +4,7 @@
 const $ = id => document.getElementById(id);
 const names = { drive: 'Вождение', work: 'Работа', availability: 'Готовность', rest: 'Отдых', unknown: 'Неизвестно', future: 'После выкачки' };
 const key = 'tacholab-v1';
-let state = { files: [], calc: [] }, active = null, day = 0, storageError = '', view = null, viewMode = 'shifts', shown = 14;
+let state = { files: [], calc: [] }, active = null, day = 0, storageError = '', view = null, viewMode = 'shifts', shown = 14, shownWeeks = 8, nowTab = null;
 const parsedCache = new Map();
 
 function el(tag, txt, cls) { const x = document.createElement(tag); if (txt !== undefined) x.textContent = txt; if (cls) x.className = cls; return x; }
@@ -14,8 +14,11 @@ function clock(m) { return fmt(m).padStart(5, '0'); }
 const WD = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 const p2 = n => String(n).padStart(2, '0');
 function tLocal(m) { const d = new Date(m * 60000); return p2(d.getHours()) + ':' + p2(d.getMinutes()); }
-function dLocal(m) { const d = new Date(m * 60000); return WD[d.getDay()] + ' ' + p2(d.getDate()) + '.' + p2(d.getMonth() + 1); }
-function dtLocal(m) { return dLocal(m) + ' ' + tLocal(m); }
+// NBSP inside a date/time keeps it in one piece when a narrow row wraps
+function dLocal(m) { const d = new Date(m * 60000); return WD[d.getDay()] + '\u00a0' + p2(d.getDate()) + '.' + p2(d.getMonth() + 1); }
+function dtLocal(m) { return dLocal(m) + '\u00a0' + tLocal(m); }
+// UTC day label: the tachograph (and the rules) count weeks and days in UTC
+function dUTC(m) { const d = new Date(m * 60000); return WD[d.getUTCDay()] + ' ' + p2(d.getUTCDate()) + '.' + p2(d.getUTCMonth() + 1); }
 function sameDay(a, b) { return new Date(a * 60000).toDateString() === new Date(b * 60000).toDateString(); }
 function tzLabel() {
   let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* old WebView */ }
@@ -94,7 +97,7 @@ function row(t, title, sub, value) {
 function showFile(f) {
   const full = f.demo ? f : withDays(f);
   if (!full) { alert('Файл не разбирается этой версией.'); return; }
-  active = full; view = null; shown = 14;
+  active = full; view = null; shown = 14; shownWeeks = 8; nowTab = null;
   viewMode = f.demo ? 'days' : 'shifts';
   const v = currentView(); day = v ? v.local.length - 1 : 0;
   renderOverview(); go('overview');
@@ -106,18 +109,66 @@ function renderOverview() {
   if (!active) return;
   const v = currentView(); if (!v) return;
   document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === viewMode));
-  $('shiftview').hidden = viewMode !== 'shifts'; $('dayview').hidden = viewMode !== 'days';
-  $('tzinfo').textContent = 'Время местное: ' + tzLabel() + '. Расчёты по правилам идут в UTC, как в тахографе.';
-  if (viewMode === 'shifts') renderShifts(v); else renderDay();
+  $('shiftview').hidden = viewMode !== 'shifts'; $('weekview').hidden = viewMode !== 'weeks'; $('dayview').hidden = viewMode !== 'days';
+  $('tzinfo').textContent = viewMode === 'weeks' ? 'Недели и сутки здесь в UTC, как в тахографе и в правилах.' : 'Время местное: ' + tzLabel() + '. Расчёты по правилам идут в UTC, как в тахографе.';
+  if (viewMode === 'shifts') renderShifts(v); else if (viewMode === 'weeks') renderWeeks(v); else renderDay();
 }
 
 // ---------- shifts ----------
-const restKind = { weekly: 'недельный', weeklyReduced: 'сокращённый недельный', daily: 'суточный', dailyShort: 'суточный' };
-const restStatusText = { regular: 'обычный (≥ 11 ч в окне 24 ч)', split: 'разделённый 3 + 9 ч', reduced: 'сокращённый (9–11 ч в окне 24 ч)', short: 'не уложился в 24 ч', pending: 'идёт', open: '' };
-function kv(label, value, cls) { const r = el('div', undefined, 'event' + (cls ? ' ' + cls : '')); r.append(el('div', label), el('strong', value)); return r; }
+const restShort = { regular: 'обычный', split: 'разделённый 3 + 9', reduced: 'сокращённый', short: 'не уложился в 24 ч', pending: 'идёт' };
+// value is a string or a DOM node (pips)
+function kv(label, value, cls) { const r = el('div', undefined, 'event kv' + (cls ? ' ' + cls : '')), s = el('strong'); s.append(value); r.append(el('div', label), s); return r; }
+function pips(left, max) {
+  const p = el('span', undefined, 'pips'); p.setAttribute('role', 'img'); p.setAttribute('aria-label', 'осталось ' + left + ' из ' + max);
+  for (let i = 0; i < max; i++) p.append(el('i', undefined, i < left ? 'on' : ''));
+  const w = el('span', undefined, 'nw'); w.append(p, document.createTextNode(' ' + left + ' из ' + max)); return w;
+}
 function dlText(v) {
   if (!v.dl) return 'время выкачки неизвестно';
   return 'на момент выкачки ' + dtLocal(Math.floor(v.dl / 60000)) + (v.dlSource === 'ble' ? ' (Bluetooth)' : v.dlSource === 'name' ? ' (по имени файла)' : '');
+}
+// "Now" is split like an inspector's screen: limits and next rests (Работа) / current rest and its possible ends (Отдых)
+function nowWork(box, s) {
+  const inShift = s.mode === 'shift' || s.mode === 'break';
+  box.append(el('h3', 'Вождение'));
+  if (inShift) {
+    box.append(kv('Смена идёт', 'с\u00a0' + dtLocal(s.shiftStart)));
+    if (s.mode === 'break') box.append(kv('Сейчас перерыв', fmt(s.breakSoFar)));
+    box.append(kv('Вождение в смене', fmt(s.shiftDrive)));
+    box.append(kv('Можно ещё ехать (9 ч)', fmt(s.shiftLeftNoExt)));
+    if (s.extAvailable) box.append(kv('С продлением до 10 ч', fmt(s.shiftLeft)));
+    box.append(kv('До паузы (4:30)', s.contLeft === null ? 'неизвестно' : fmt(s.contLeft), s.contLeft !== null && s.contLeft < 30 ? 'warnrow' : ''));
+    if (s.firstPartTaken) box.append(el('small', 'Первая часть перерыва (15 мин) уже была: дальше достаточно 30 мин.'));
+  } else if (s.mode === 'rest') box.append(el('p', 'Сейчас отдых: лимиты смены начнутся после выезда.', 'muted'));
+  else box.append(el('p', 'Открытой смены нет.', 'muted'));
+  box.append(kv('Продлений до 10 ч на неделе (макс. 2)', pips(s.extLeft, 2)));
+  box.append(kv('Вождение на неделе (макс. 56 ч)', fmt(s.weekDrive)), kv('Осталось на неделе', fmt(s.weekLeft)));
+  if (s.fortnightLeft !== null) box.append(kv('Осталось за 2 недели (90 ч)', fmt(s.fortnightLeft)));
+  if (inShift || s.weeklyDeadline) box.append(el('h3', 'Следующий отдых'));
+  if (inShift) {
+    box.append(kv('Суточный 11 ч: начать до', dtLocal(s.restBy)));
+    if (s.restBySplit) box.append(kv('или 9 ч (вторая часть 3 + 9) до', dtLocal(s.restBySplit)));
+    else if (s.restByReduced) box.append(kv('или 9 ч (сокращённый) до', dtLocal(s.restByReduced)));
+    box.append(kv('Сокращённых суточных осталось (макс. 3)', pips(s.reducedLeft, 3)));
+  }
+  if (s.weeklyDeadline) box.append(kv('Недельный отдых начать до', dtLocal(s.weeklyDeadline)));
+}
+function nowRest(box, s, v) {
+  if (s.mode === 'rest') {
+    box.append(el('h3', 'Текущий отдых'), kv('Отдых идёт', 'с\u00a0' + dtLocal(s.restStart) + ' · ' + fmt(s.restSoFar)));
+    box.append(el('h3', 'Можно закончить'));
+    if (s.canStartReduced) box.append(kv('9 ч (сокращённый)', dtLocal(s.canStartReduced)));
+    box.append(kv('11 ч (обычный суточный)', dtLocal(s.canStartRegular)), kv('24 ч (сокращённый недельный)', dtLocal(s.weeklyAt)), kv('45 ч (обычный недельный)', dtLocal(s.weeklyFullAt)));
+    box.append(kv('Сокращённых суточных осталось (макс. 3)', pips(s.reducedLeft, 3)));
+  } else box.append(el('p', 'Сейчас отдых не идёт.', 'muted'));
+  const lw = v.A.rests.filter(r => r.kind === 'weekly' || r.kind === 'weeklyReduced').pop();
+  if (lw) {
+    box.append(el('h3', 'Последний недельный отдых'));
+    box.append(kv(lw.kind === 'weekly' ? 'Обычный' : 'Сокращённый', fmt(lw.len) + (lw.ongoing ? ' · идёт' : '')), kv('Начало', dtLocal(lw.a)));
+    if (!lw.ongoing) box.append(kv('Конец', dtLocal(lw.b)));
+    if (lw.unknown) box.append(kv('Неизвестно внутри отдыха', fmt(lw.unknown), 'warnrow'));
+    if (lw.compensation) box.append(kv('Компенсировать', fmt(lw.compensation)), el('small', 'Срок компенсации здесь пока не рассчитывается.'));
+  }
 }
 function renderNow(v) {
   const box = $('nowcard'); box.replaceChildren();
@@ -127,25 +178,13 @@ function renderNow(v) {
     box.append(el('p', 'Время выкачки неизвестно, поэтому последняя активность обрезана и остатки не считаются. Выкачай карту по Bluetooth или импортируй файл, сохранённый TachoLab (в имени есть время).', 'note'));
     return;
   }
-  if (s.mode === 'rest') {
-    box.append(kv('Отдых идёт', 'с ' + tLocal(s.restStart) + ' · ' + fmt(s.restSoFar)));
-    if (s.canStartReduced) box.append(kv('9 ч (сокращённый, осталось ' + s.reducedLeft + ')', 'с ' + dtLocal(s.canStartReduced)));
-    box.append(kv('11 ч (обычный)', 'с ' + dtLocal(s.canStartRegular)), kv('24 ч (сокращённый недельный)', dtLocal(s.weeklyAt)), kv('45 ч (недельный)', dtLocal(s.weeklyFullAt)));
-  } else if (s.mode === 'shift' || s.mode === 'break') {
-    box.append(kv('Смена идёт', 'с ' + dtLocal(s.shiftStart)));
-    if (s.mode === 'break') box.append(kv('Сейчас перерыв', fmt(s.breakSoFar)));
-    box.append(kv('Вождение в смене', fmt(s.shiftDrive)));
-    box.append(kv('Можно ещё ехать (9 ч)', fmt(s.shiftLeftNoExt)));
-    if (s.extAvailable) box.append(kv('С продлением до 10 ч', fmt(s.shiftLeft) + ' (продлений на неделе: ' + s.extLeft + ')'));
-    box.append(kv('До паузы (4:30)', s.contLeft === null ? 'неизвестно' : fmt(s.contLeft), s.contLeft !== null && s.contLeft < 30 ? 'warnrow' : ''));
-    if (s.firstPartTaken) box.append(el('small', 'Первая часть перерыва (15 мин) уже была: дальше достаточно 30 мин.'));
-    box.append(kv('Начать отдых 11 ч до', dtLocal(s.restBy)));
-    if (s.restBySplit) box.append(kv('Или 9 ч (вторая часть 3 + 9) до', dtLocal(s.restBySplit)));
-    else if (s.restByReduced) box.append(kv('Или 9 ч (сокращённый, осталось ' + s.reducedLeft + ') до', dtLocal(s.restByReduced)));
-  } else box.append(el('p', 'Открытой смены нет.', 'muted'));
-  box.append(kv('Вождение на неделе', fmt(s.weekDrive) + ' · осталось ' + fmt(s.weekLeft)));
-  if (s.fortnightLeft !== null) box.append(kv('Осталось за 2 недели (90 ч)', fmt(s.fortnightLeft)));
-  if (s.weeklyDeadline) box.append(kv('Недельный отдых начать до', dtLocal(s.weeklyDeadline)));
+  const tab = nowTab || (s.mode === 'rest' ? 'rest' : 'work'), tabs = el('div', undefined, 'seg mini');
+  for (const [id, label] of [['work', 'Работа'], ['rest', 'Отдых']]) {
+    const b = el('button', label); if (id === tab) b.className = 'on';
+    b.setAttribute('aria-pressed', id === tab ? 'true' : 'false'); b.onclick = () => { nowTab = id; renderNow(v); }; tabs.append(b);
+  }
+  box.append(tabs);
+  if (tab === 'rest') nowRest(box, s, v); else nowWork(box, s);
 }
 function issueRow(i) { const r = el('div', undefined, 'issue ' + i.level); r.append(el('span', i.level === 'violation' ? '⚠ ' : i.level === 'warn' ? '• ' : 'ℹ '), document.createTextNode(i.text)); return r; }
 function renderIssues(v) {
@@ -157,6 +196,24 @@ function renderIssues(v) {
   for (const i of recent.slice().reverse()) { const r = issueRow(i); r.append(el('small', dtLocal(i.at))); box.append(r); }
   box.append(el('p', 'Проверка по 561/2006 для одиночного водителя, грузовые перевозки. Подписи DDD не проверены. Не юридическое заключение.', 'note'));
 }
+function weekTag(r) {
+  const a = Shifts.isoWeek(Shifts.weekStart(r.a)).week, b = Shifts.isoWeek(Shifts.weekStart(r.b - 1)).week;
+  return a === b ? 'нед. ' + a : 'нед. ' + a + ' → ' + b; // a weekly rest spanning two weeks may be attributed to either, so both are shown
+}
+// A rest is its own card in the ribbon (weekly ones are highlighted); sh = the shift before it, which carries the daily-rest verdict.
+function restCard(r, sh) {
+  const weekly = r.kind === 'weekly' || r.kind === 'weeklyReduced';
+  const c = el('div', undefined, 'panel restcard' + (weekly ? ' weekly' : '')), head = el('div', undefined, 'sectionhead');
+  head.append(el('strong', r.kind === 'weekly' ? 'Недельный отдых' : r.kind === 'weeklyReduced' ? 'Сокращённый недельный отдых' : 'Суточный отдых'), el('span', fmt(r.len), 'badge'));
+  c.append(head, el('small', dtLocal(r.a) + ' → ' + (sameDay(r.a, r.b) ? '' : dLocal(r.b) + ' ') + tLocal(r.b) + (r.ongoing ? ' (идёт)' : '') + (weekly ? ' · ' + weekTag(r) : '')));
+  const bits = [], st = !weekly && sh ? sh.restStatus : null;
+  if (st && st !== 'pending' && restShort[st]) bits.push(restShort[st] + (st === 'reduced' && sh.reducedNo ? ' №' + sh.reducedNo : ''));
+  if (r.unknown) bits.push('неизвестно ' + fmt(r.unknown));
+  if (r.manual) bits.push('есть ручной ввод');
+  if (r.compensation) bits.push('компенсировать ' + fmt(r.compensation));
+  if (bits.length) c.append(el('p', bits.join(' · '), 'restline' + (st === 'short' ? ' error' : '')));
+  return c;
+}
 function shiftCard(sh) {
   const c = el('div', undefined, 'panel shift');
   const head = el('div', undefined, 'sectionhead');
@@ -167,10 +224,6 @@ function shiftCard(sh) {
   c.append(bar);
   const brk = sh.rest;
   c.append(el('small', `Вождение ${fmt(sh.drive)} · работа ${fmt(sh.work)} · готовность ${fmt(sh.availability)} · перерывы ${fmt(brk)}` + (sh.extended ? ' · продление 10 ч' : '') + (sh.manual ? ' · ручной ввод ' + fmt(sh.manual) : '')));
-  if (sh.restAfter) {
-    const r = sh.restAfter;
-    c.append(el('p', 'Отдых после: ' + fmt(r.len) + (r.ongoing ? ' (идёт)' : '') + ' · ' + restKind[r.kind] + (sh.restStatus && (r.kind === 'daily' || r.kind === 'dailyShort') ? ', ' + restStatusText[sh.restStatus] + (sh.reducedNo ? ' №' + sh.reducedNo : '') : '') + (r.unknown ? ' · неизвестно ' + fmt(r.unknown) : '') + (r.compensation ? ' · компенсировать ' + fmt(r.compensation) : ''), 'restline'));
-  }
   for (const i of sh.issues) c.append(issueRow(i));
   const det = el('details'), sum = el('summary', 'Записи (' + sh.segs.length + ')'); det.append(sum);
   det.addEventListener('toggle', () => {
@@ -185,11 +238,54 @@ function renderShifts(v) {
   const list = $('shiftlist'); list.replaceChildren();
   const sh = v.A.shifts.slice().reverse();
   if (!sh.length) list.append(el('p', 'Смен не найдено.', 'muted'));
-  for (const s of sh.slice(0, shown)) list.append(shiftCard(s));
+  for (const s of sh.slice(0, shown)) {
+    const g = el('div', undefined, 'group');
+    if (s.restAfter) g.append(restCard(s.restAfter, s)); // newest first: the rest after a shift is drawn above it
+    g.append(shiftCard(s)); list.append(g);
+  }
+  const lead = v.A.rests[0];
+  if (lead && !lead.before && sh.length <= shown) list.append(restCard(lead, null)); // the data begins with a rest
   $('moreshifts').hidden = sh.length <= shown;
   $('shiftinfo').textContent = `${v.generation} · смен: ${v.A.shifts.length}` + (v.files > 1 ? ` · склеено выкачек: ${v.files}` : '') + (v.demo ? ' · учебный пример' : ' · подпись не проверена');
 }
 $('moreshifts').onclick = () => { shown += 14; renderOverview(); };
+
+// ---------- weeks (UTC Mon-Sun, as the rules count them) ----------
+function weekCard(v, w) {
+  const R = Shifts.R, iso = Shifts.isoWeek(w.start);
+  const viol = v.A.issues.filter(i => i.level === 'violation' && Shifts.weekStart(i.at) === w.start);
+  const c = el('div', undefined, 'panel week' + (viol.length ? ' bad' : '')), head = el('div', undefined, 'sectionhead');
+  head.append(el('strong', 'Неделя ' + iso.week + ' · ' + dUTC(w.start) + ' – ' + dUTC(w.start + 6 * 1440)), el('span', fmt(w.drive) + ' / 56:00', 'badge' + (w.drive > R.driveWeek ? ' bad' : '')));
+  c.append(head);
+  const rows = Shifts.daySums(v.tl, w.start, 7), g = el('div', undefined, 'wk'), tot = { drive: 0, work: 0, availability: 0, unknown: 0 }, F = Object.keys(tot);
+  const hd = (cls, txt) => { const x = el('span', undefined, 'h'); if (cls) x.append(el('i', undefined, 'dot ' + cls)); x.append(document.createTextNode(txt)); return x; };
+  g.append(hd('', ''), hd('drive', 'Вожд'), hd('work', 'Раб'), hd('availability', 'Гот'), hd('unknown', 'Неизв'));
+  for (const d of rows) {
+    const lab = el('span', dUTC(d.start).slice(0, 5)); lab.title = dUTC(d.start); g.append(lab);
+    for (const f of F) { tot[f] += d[f]; g.append(d[f] ? el('span', fmt(d[f])) : el('span', d.covered ? '–' : '·', 'z')); }
+  }
+  g.append(el('span', 'Σ', 'tot'));
+  for (const f of F) g.append(el('span', tot[f] ? fmt(tot[f]) : '–', 'tot' + (f === 'drive' && tot.drive > R.driveWeek ? ' bad' : '')));
+  c.append(g);
+  const cov = rows.filter(d => d.covered > 0).length, meta = [];
+  if (w.fortnight !== null) meta.push('вождение за 2 недели ' + fmt(w.fortnight) + ' / 90:00');
+  if (cov < 7) meta.push('данные есть за ' + cov + ' из 7 суток');
+  if (meta.length) c.append(el('small', meta.join(' · ').replace(/^./, ch => ch.toUpperCase()), 'restline'));
+  for (const i of w.issues) c.append(issueRow(i));
+  const inShifts = viol.length - w.issues.filter(i => i.level === 'violation').length;
+  if (inShifts > 0) c.append(el('div', '⚠ Нарушений в сменах этой недели: ' + inShifts + ' (подробно во вкладке «Смены»)', 'issue violation'));
+  return c;
+}
+function renderWeeks(v) {
+  const list = $('weeklist'); list.replaceChildren();
+  const ws = v.A.weeks.slice().reverse();
+  if (!ws.length) list.append(el('p', 'Недель не найдено.', 'muted'));
+  for (const w of ws.slice(0, shownWeeks)) list.append(weekCard(v, w));
+  if (ws.length) list.append(el('p', 'Сутки UTC, как в тахографе. Вождение 9/10 ч и паузы проверяются по сменам, а не по суткам, поэтому красным отмечены только недельные суммы и нарушения. «–» значит ноль, «·» значит данных нет.', 'note'));
+  $('moreweeks').hidden = ws.length <= shownWeeks;
+  $('weekinfo').textContent = `${v.generation} · недель: ${v.A.weeks.length}` + (v.demo ? ' · учебный пример' : ' · подпись не проверена');
+}
+$('moreweeks').onclick = () => { shownWeeks += 8; renderOverview(); };
 
 // ---------- local calendar days ----------
 function renderDay() {
