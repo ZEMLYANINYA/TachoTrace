@@ -288,7 +288,33 @@
     return o;
   }
 
-  const api = { R, mergeFiles, timeline, analyze, localDays, sums, weekStart, breaks };
+  /* ISO-8601 week of the UTC week that begins at epoch minute `mon` (a Monday 00:00 UTC).
+     The Thursday of the week decides the ISO year; Jan 1..7 Thursday = week 1. */
+  function isoWeek(mon) {
+    const thu = new Date((mon + 3 * DAY) * 60000), y = thu.getUTCFullYear();
+    const n = Math.floor((thu.getTime() - Date.UTC(y, 0, 1)) / 86400000); // 0-based day of year
+    return { year: y, week: Math.floor(n / 7) + 1 };
+  }
+
+  /* Per UTC day sums for `n` days from `startMin` (a UTC midnight), cut from the continuous timeline.
+     Only known intervals count; minutes outside the timeline (before the first record, after the download)
+     are in no field, so `covered` < 1440 tells a partial day. Calendar days are NOT shifts: no rule is checked here. */
+  function daySums(tl, startMin, n) {
+    const out = [];
+    for (let k = 0; k < n; k++) out.push({ start: startMin + k * DAY, drive: 0, work: 0, availability: 0, rest: 0, unknown: 0, covered: 0 });
+    for (const s of tl.segs) {
+      if (s.b <= startMin || s.a >= startMin + n * DAY) continue;
+      for (let k = Math.max(0, Math.floor((s.a - startMin) / DAY)); k < n; k++) {
+        const d0 = startMin + k * DAY;
+        if (d0 >= s.b) break;
+        const a = Math.max(s.a, d0), b = Math.min(s.b, d0 + DAY);
+        if (b > a) { out[k][s.t] = (out[k][s.t] || 0) + b - a; out[k].covered += b - a; }
+      }
+    }
+    return out;
+  }
+
+  const api = { R, mergeFiles, timeline, analyze, localDays, sums, weekStart, breaks, isoWeek, daySums };
   root.Shifts = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
