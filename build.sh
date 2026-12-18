@@ -23,6 +23,7 @@ javac -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath "$ANDRO
 if command -v dalvik-exchange >/dev/null 2>&1; then
   dalvik-exchange --dex --min-sdk-version=26 --output="$OUT/apk/classes.dex" "$OUT/classes"
 else  # Android SDK build-tools (CI): d8 does the same job
+  mkdir -p "$OUT/dex"
   d8 --min-api 26 --lib "$ANDROID_JAR" --output "$OUT/dex" $(find "$OUT/classes" -name '*.class')
   mv "$OUT/dex/classes.dex" "$OUT/apk/classes.dex"
 fi
