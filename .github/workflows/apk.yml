@@ -15,7 +15,7 @@ jobs:
       - name: Tools
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          PL=$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)
+          PL=$(ls -d "$ANDROID_HOME"/platforms/android-* | grep -E 'android-[0-9]+$' | sort -V | tail -1)
           echo "$BT" >> "$GITHUB_PATH"
           echo "ANDROID_JAR=$PL/android.jar" >> "$GITHUB_ENV"
           echo "build-tools: $BT, platform: $PL"; java -version; node --version
