@@ -26,6 +26,10 @@ jobs:
           set -o pipefail
           bash build.sh 2>&1 | tee build.log
           sha256sum TachoLab-*-unsigned.apk | tee sha256.txt
+      - name: Print the APK as base64 (for sandboxes that cannot reach artifact storage)
+        run: |
+          f=$(ls TachoLab-*-unsigned.apk); echo "APKNAME=$f"; echo "APKSHA=$(sha256sum "$f" | cut -d' ' -f1)"
+          echo "APKB64-BEGIN"; base64 -w 120 "$f"; echo "APKB64-END"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
