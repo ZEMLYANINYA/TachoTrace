@@ -72,6 +72,35 @@ const check = (n, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? '
   sv().click();
   check('back to shifts view', !$('shiftview').hidden && $('weekview').hidden);
 
+  // violation cards (stage B): fed with hand-made issues, because the synthetic cards above are violation-free
+  {
+    const end = Math.floor(Date.UTC(2026, 10, 30) / 60000), H = 60;
+    const base = { level: 'violation', at: end - 1000, from: end - 2000, to: end - 1000 };
+    const issues = [
+      { ...base, code: 'driveDay', text: 'Вождение за смену больше 10 ч', basis: 'drive10', kind: 'max', fact: 11 * H + 5, limit: 10 * H },
+      { ...base, code: 'break', text: 'Вождение больше 4:30 без перерыва', basis: 'break', kind: 'max', fact: 5 * H + 10, limit: 270, from: null, to: null, partial: true },
+      { ...base, code: 'span', text: 'Смена длиннее 24 ч', basis: null, kind: 'max', fact: 25 * H, limit: 24 * H },
+      { ...base, code: 'window', text: 'Суточный отдых не уложился', basis: 'rest9', kind: 'min', fact: 8 * H, limit: 9 * H },
+      { ...base, at: end - 40 * 1440, code: 'weeklyGap', text: 'Недельный отдых начат позже 6×24 ч', basis: 'gap6', kind: 'excess', fact: 2 * H, limit: 0 },
+      { ...base, code: 'driveDay', text: 'Вождение за смену больше 10 ч', basis: 'drive9', kind: 'max', fact: 14 * H, limit: 9 * H }
+    ];
+    w.renderIssues({ A: { issues }, tl: { end } });
+    const cards = [...$('issuecard').querySelectorAll('.viol')], txt = c => c.textContent.replace(/\s+/g, ' ');
+    check('violation cards: 5 recent + 1 older inside <details>', [$('issuecard').querySelectorAll(':scope > .viol').length, $('issuecard').querySelectorAll('details .viol').length].join() === '5,1', cards.length);
+    const by = f => cards.find(f);
+    check('11:05 vs 10:00 -> fact (limit) and excess, SI B6 (11 h <= x < 12 h)', /Факт 11:05 \(лимит 10:00\) · превышение 1:05/.test(txt(by(c => /Вождение за смену/.test(c.textContent) && /^▲▲\s*SI$/.test(c.querySelector('.sev').textContent)))), $('issuecard').textContent);
+    check('SI card cites article and Annex III row', /ст\. 6\(1\) · Annex III Директивы 2006\/22\/EC, строка B6/.test($('issuecard').textContent));
+    const brk = by(c => /Вождение без перерыва/.test(c.textContent));
+    check('partial data: class shown as a lower bound (≥ SI) and break has no period, only "превышено в"', /≥\s*SI/.test(brk.querySelector('.sev').textContent) && /превышено в/.test(brk.textContent), txt(brk));
+    const none = by(c => /Смена длиннее 24 ч/.test(c.textContent));
+    check('no Annex III row -> "без класса", no invented severity', /без класса/.test(none.querySelector('.sev').textContent) && /класс не определён/.test(none.textContent), txt(none));
+    const rest = by(c => /Суточный отдых/.test(c.querySelector('strong').textContent));
+    check('rest shortfall shown as "нужно ≥ 9:00 · не хватило 1:00", MI D4', /нужно ≥ 9:00\) · не хватило 1:00/.test(txt(rest)) && /MI/.test(rest.querySelector('.sev').textContent) && /D4/.test(rest.textContent), txt(rest));
+    const big = by(c => /14:00/.test(c.textContent));
+    check('14 h on the 9 h basis: VSI+ (maybe MSI) with the unchecked-condition note', /VSI\+/.test(big.querySelector('.sev').textContent) && /MSI возможно/.test(big.textContent), txt(big));
+    check('severity summary row for 28 days', /VSI 1 · SI 2 · MI 1 · без класса 1/.test($('issuecard').textContent.replace(/\s+/g, ' ')), $('issuecard').textContent.replace(/\s+/g, ' ').slice(0, 300));
+    check('no runtime errors after rendering violation cards', errors.length === 0, JSON.stringify(errors));
+  }
   await w.tacholabImport('x', '@@not base64@@');
   check('bridge rejects garbage without crashing', /Ошибка/.test($('importstatus').textContent), $('importstatus').textContent);
   check('no runtime errors at the end', errors.length === 0, JSON.stringify(errors));

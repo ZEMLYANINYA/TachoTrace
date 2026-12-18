@@ -186,15 +186,59 @@ function renderNow(v) {
   box.append(tabs);
   if (tab === 'rest') nowRest(box, s, v); else nowWork(box, s);
 }
-function issueRow(i) { const r = el('div', undefined, 'issue ' + i.level); r.append(el('span', i.level === 'violation' ? '⚠ ' : i.level === 'warn' ? '• ' : 'ℹ '), document.createTextNode(i.text)); return r; }
+// Severity class of a violation (Annex III of Directive 2006/22/EC). null class = no unambiguous row: say so, do not guess.
+const sevWord = { MI: 'незначительное', SI: 'серьёзное', VSI: 'очень серьёзное', MSI: 'наиболее серьёзное' };
+const issueTitle = { driveDay: 'Вождение за смену', extCount: 'Продление до 10 ч', break: 'Вождение без перерыва', span: 'Смена длиннее 24 ч',
+  window: 'Суточный отдых', reducedCount: 'Сокращённые суточные отдыхи', week: 'Вождение за неделю', fortnight: 'Вождение за две недели', weeklyGap: 'Недельный отдых' };
+function sevBadge(i) {
+  const c = Severity.classify(i);
+  const b = el('span', undefined, 'sev ' + (c ? c.level : 'none'));
+  b.textContent = c ? '▲'.repeat(Severity.RANK[c.level]) + '\u00a0' + (c.partial ? '≥\u00a0' : '') + c.level + (c.maybeMSI ? '+' : '') : 'без класса';
+  b.title = c ? sevWord[c.level] + (c.partial ? ' (не меньше: есть неизвестные интервалы)' : '') : 'Для этого случая нет однозначной строки в таблице тяжести';
+  return b;
+}
+function issueRow(i) {
+  const r = el('div', undefined, 'issue ' + i.level);
+  r.append(el('span', i.level === 'violation' ? '⚠ ' : i.level === 'warn' ? '• ' : 'ℹ '), document.createTextNode(i.text));
+  if (i.level === 'violation' && i.kind) r.append(document.createTextNode(' '), sevBadge(i));
+  return r;
+}
+function issuePeriod(i) {
+  if (i.from === null || i.from === undefined) return 'превышено в ' + dtLocal(i.at);
+  if (i.code === 'week' || i.code === 'fortnight') return 'нед. ' + Shifts.isoWeek(i.from).week + (i.code === 'fortnight' ? '–' + Shifts.isoWeek(i.to - 7 * 1440).week : '') + ' (UTC) · ' + dUTC(i.from) + ' – ' + dUTC(i.to - 1);
+  return dtLocal(i.from) + ' → ' + (sameDay(i.from, i.to) ? '' : dLocal(i.to) + '\u00a0') + tLocal(i.to);
+}
+function issueFact(i) {
+  if (!Number.isFinite(i.fact)) return null;
+  // unknown time: driving is at least this much, rest is at most this much
+  const lb = i.partial ? (i.kind === 'min' ? ' (возможно меньше: есть неизвестные интервалы)' : ' (не меньше: есть неизвестные интервалы)') : '';
+  if (i.kind === 'excess') return 'Отдых начат позже срока 6×24 ч на ' + fmt(i.fact) + lb;
+  if (i.kind === 'min') return 'Факт ' + fmt(i.fact) + ' (нужно ≥ ' + fmt(i.limit) + ') · не хватило ' + fmt(i.limit - i.fact) + lb;
+  return 'Факт ' + fmt(i.fact) + ' (лимит ' + fmt(i.limit) + ') · превышение ' + fmt(i.fact - i.limit) + lb;
+}
+function violationCard(i) {
+  const c = Severity.classify(i), box = el('div', undefined, 'viol' + (c ? ' ' + c.level : ''));
+  const head = el('div', undefined, 'sectionhead');
+  head.append(el('strong', issueTitle[i.code] || i.text), sevBadge(i));
+  box.append(head, el('small', issuePeriod(i)));
+  const f = issueFact(i); if (f) box.append(el('div', f, 'vfact'));
+  if (i.text !== issueTitle[i.code]) box.append(el('small', i.text));
+  box.append(el('small', c ? 'Рег. 561/2006, ст. ' + c.art + ' · Annex III Директивы 2006/22/EC, строка ' + c.row + (c.maybeMSI ? ' · MSI возможно: доп. условие таблицы (перерыв/отдых) не проверялось' : '')
+    : 'Строки в Annex III для этого случая нет или она зависит от данных, которых нет: класс не определён', 'ref'));
+  return box;
+}
 function renderIssues(v) {
   const box = $('issuecard'); box.replaceChildren();
   const all = v.A.issues.filter(i => i.level === 'violation');
-  const since = v.tl.end - 28 * 1440, recent = all.filter(i => i.at >= since);
+  const since = v.tl.end - 28 * 1440, recent = all.filter(i => i.at >= since), older = all.filter(i => i.at < since);
   box.append(el('h2', 'Нарушения'));
   box.append(kv('За последние 28 дней', String(recent.length), recent.length ? 'warnrow' : ''), kv('За всю историю карты', String(all.length)));
-  for (const i of recent.slice().reverse()) { const r = issueRow(i); r.append(el('small', dtLocal(i.at))); box.append(r); }
-  box.append(el('p', 'Проверка по 561/2006 для одиночного водителя, грузовые перевозки. Подписи DDD не проверены. Не юридическое заключение.', 'note'));
+  const by = {}; for (const i of recent) { const c = Severity.classify(i), k = c ? c.level : '—'; by[k] = (by[k] || 0) + 1; }
+  const parts = [...Severity.LEVELS.slice().reverse(), '—'].filter(k => by[k]).map(k => (k === '—' ? 'без класса' : k) + ' ' + by[k]);
+  if (parts.length) box.append(kv('По тяжести (28 дней)', parts.join(' · ')));
+  for (const i of recent.slice().reverse()) box.append(violationCard(i));
+  if (older.length) { const d = el('details'); d.append(el('summary', 'Старше 28 дней (' + older.length + ')')); for (const i of older.slice().reverse()) d.append(violationCard(i)); box.append(d); }
+  box.append(el('p', 'Тяжесть — класс нарушения по Annex III Директивы 2006/22/EC (ред. Делегированной директивой 2024/846), а не штраф и не протокол: санкции национальные, строки не суммируются. Проверка по 561/2006 для одиночного водителя, грузовые перевозки. Подписи DDD не проверены. Не юридическое заключение.', 'note'));
 }
 function weekTag(r) {
   const a = Shifts.isoWeek(Shifts.weekStart(r.a)).week, b = Shifts.isoWeek(Shifts.weekStart(r.b - 1)).week;
