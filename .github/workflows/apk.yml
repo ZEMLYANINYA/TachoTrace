@@ -1,0 +1,37 @@
+# Builds the review APK from the checked-out branch with the Android SDK that GitHub runners already have.
+# The APK is left UNSIGNED on purpose: sign it with your own key (an APK signed with another key cannot update an installed one).
+name: apk
+on:
+  push:
+    branches: [ci/apk-build]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          PL=$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)
+          echo "$BT" >> "$GITHUB_PATH"
+          echo "ANDROID_JAR=$PL/android.jar" >> "$GITHUB_ENV"
+          echo "build-tools: $BT, platform: $PL"; java -version; node --version
+      - name: Build (tests + bundle + dex + package)
+        env:
+          SKIP_SIGN: "1"
+        run: |
+          set -o pipefail
+          bash build.sh 2>&1 | tee build.log
+          sha256sum TachoLab-*-unsigned.apk | tee sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tacholab-apk
+          path: |
+            TachoLab-*-unsigned.apk
+            sha256.txt
+            build.log
+            assets/bundle.html
