@@ -20,7 +20,12 @@ cp assets/bundle.html "$OUT/apk/assets/"   # only the bundle is loaded at runtim
 echo "== 3. java -> dex"
 javac -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath "$ANDROID_JAR" -cp "$ANDROID_JAR" \
       -d "$OUT/classes" $(find src -name '*.java')
-dalvik-exchange --dex --min-sdk-version=26 --output="$OUT/apk/classes.dex" "$OUT/classes"
+if command -v dalvik-exchange >/dev/null 2>&1; then
+  dalvik-exchange --dex --min-sdk-version=26 --output="$OUT/apk/classes.dex" "$OUT/classes"
+else  # Android SDK build-tools (CI): d8 does the same job
+  d8 --min-api 26 --lib "$ANDROID_JAR" --output "$OUT/dex" $(find "$OUT/classes" -name '*.class')
+  mv "$OUT/dex/classes.dex" "$OUT/apk/classes.dex"
+fi
 
 echo "== 3b. JVM test: GATT whitelist + log masking"
 javac -nowarn -encoding UTF-8 -cp "$OUT/classes:$ANDROID_JAR" -d "$OUT/test" tests/BleLogicTest.java
@@ -39,6 +44,10 @@ aapt package -f -M AndroidManifest.xml -I "$ANDROID_JAR" -A "$OUT/apk/assets" -F
 zipalign -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 
 echo "== 5. sign"
+if [ -n "${SKIP_SIGN:-}" ]; then
+  # CI: leave the APK unsigned, the owner signs it with his own key (an APK signed with another key cannot update an installed one)
+  cp "$OUT/aligned.apk" "${APK%.apk}-unsigned.apk"; sha256sum "${APK%.apk}-unsigned.apk"
+else
 if [ ! -f "$KEYSTORE" ]; then
   mkdir -p "$(dirname "$KEYSTORE")"
   keytool -genkeypair -keystore "$KEYSTORE" -alias review -keyalg RSA -keysize 3072 -validity 3650 \
@@ -50,5 +59,6 @@ apksigner sign --ks "$KEYSTORE" --ks-key-alias review --ks-pass "pass:${KS_PASS:
          --out "$APK" "$OUT/aligned.apk"
 apksigner verify --verbose "$APK" | grep -E "Verifies|v2|v3"
 sha256sum "$APK"
+fi
 # optional UI smoke test (needs: npm i jsdom@24, then NODE_PATH=<node_modules>)
 if [ -n "${NODE_PATH:-}" ]; then TZ=Europe/Warsaw node tests/smoke_bundle.js assets/bundle.html | tail -1 | tee /dev/stderr | grep -q ", 0 failed" || { echo "UI smoke failed"; exit 1; }; fi
