@@ -53,3 +53,8 @@ h3{font-size:12px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted
 .sev{display:inline-block;white-space:nowrap;flex:none;font-size:12px;font-weight:800;padding:2px 8px;border-radius:9px;border:1px solid var(--line);color:var(--muted);font-variant-numeric:tabular-nums}
 .sev.MI{border-color:#6b6a3a;color:#e7e08a;background:#2c2c17}.sev.SI{border-color:#8a6a3a;color:#ffbf85;background:#33261a}
 .sev.VSI{border-color:#804652;color:#ffadb5;background:#3e252b}.sev.MSI{border-color:#a6384a;color:#fff;background:#7a1f33}
+
+/* places and vehicles (UI stage C) */
+#placeview h2{margin:18px 0 8px}.panel.veh{padding:13px 17px}.place{padding:9px 0;border-top:1px solid var(--line)}.place:first-of-type{border-top:0}.place small{display:block;margin-top:2px}
+.place .coord{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.place .sectionhead strong{min-width:0}.panel h3{font-size:15px;margin:0 0 6px}
+.seg button{white-space:nowrap;padding-left:4px;padding-right:4px}

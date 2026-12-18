@@ -4,7 +4,7 @@
 const $ = id => document.getElementById(id);
 const names = { drive: 'Вождение', work: 'Работа', availability: 'Готовность', rest: 'Отдых', unknown: 'Неизвестно', future: 'После выкачки' };
 const key = 'tacholab-v1';
-let state = { files: [], calc: [] }, active = null, day = 0, storageError = '', view = null, viewMode = 'shifts', shown = 14, shownWeeks = 8, nowTab = null;
+let state = { files: [], calc: [] }, active = null, day = 0, storageError = '', view = null, viewMode = 'shifts', shown = 14, shownWeeks = 8, shownPlaces = 40, nowTab = null;
 const parsedCache = new Map();
 
 function el(tag, txt, cls) { const x = document.createElement(tag); if (txt !== undefined) x.textContent = txt; if (cls) x.className = cls; return x; }
@@ -56,6 +56,13 @@ function parsed(f) {
   catch (e) { p = null; }
   parsedCache.set(f.hash, p); return p;
 }
+// places and vehicles of a stored file (cached); never throws, an unreadable file just has none
+const recCache = new Map();
+function recordsOf(f) {
+  if (f.demo || !f.raw) return null;
+  if (!recCache.has(f.hash)) { let r = null; try { r = Records.parse(unb64(f.raw)); } catch (e) { r = null; } recCache.set(f.hash, r); }
+  return recCache.get(f.hash);
+}
 function withDays(f) { const p = parsed(f); return p ? { ...f, days: p.days, generation: p.generation, card: p.card || f.card || null } : null; }
 
 // ---------- card view: all downloads of the same card merged ----------
@@ -68,13 +75,14 @@ function buildView(f) {
   }
   const own = withDays(f); if (!own) return null;
   const group = state.files.map((x, order) => ({ x, order })).filter(({ x }) => x.hash === f.hash || (own.card && (parsed(x) || {}).card === own.card))
-    .map(({ x, order }) => { const p = parsed(x); return p ? { days: p.days, downloadedAt: x.downloadedAt || null, dlSource: x.dlSource || null, order, name: x.name } : null; })
+    .map(({ x, order }) => { const p = parsed(x); return p ? { days: p.days, downloadedAt: x.downloadedAt || null, dlSource: x.dlSource || null, order, name: x.name, rec: recordsOf(x) } : null; })
     .filter(Boolean);
   const M = Shifts.mergeFiles(group);
   const tl = Shifts.timeline(M.days, M.downloadedAt);
   // day view lists only local days that have at least one known minute (the card skips days without activity)
   const local = Shifts.localDays(tl).filter(d => d.intervals.some(x => x.t !== 'unknown' && x.t !== 'future'));
-  return { file: f, files: group.length, days: M.days, tl, A: Shifts.analyze(tl), local, generation: own.generation, dl: M.downloadedAt, dlSource: M.dlSource };
+  return { file: f, files: group.length, days: M.days, tl, A: Shifts.analyze(tl), local, generation: own.generation, dl: M.downloadedAt, dlSource: M.dlSource,
+    rec: Records.merge(group.map(g => g.rec)), recNotes: [...new Set(group.flatMap(g => g.rec ? g.rec.notes : []))] };
 }
 
 // ---------- navigation ----------
@@ -109,9 +117,9 @@ function renderOverview() {
   if (!active) return;
   const v = currentView(); if (!v) return;
   document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === viewMode));
-  $('shiftview').hidden = viewMode !== 'shifts'; $('weekview').hidden = viewMode !== 'weeks'; $('dayview').hidden = viewMode !== 'days';
-  $('tzinfo').textContent = viewMode === 'weeks' ? 'Недели и сутки здесь в UTC, как в тахографе и в правилах.' : 'Время местное: ' + tzLabel() + '. Расчёты по правилам идут в UTC, как в тахографе.';
-  if (viewMode === 'shifts') renderShifts(v); else if (viewMode === 'weeks') renderWeeks(v); else renderDay();
+  $('shiftview').hidden = viewMode !== 'shifts'; $('weekview').hidden = viewMode !== 'weeks'; $('dayview').hidden = viewMode !== 'days'; $('placeview').hidden = viewMode !== 'places';
+  $('tzinfo').textContent = viewMode === 'places' ? 'Время местное: ' + tzLabel() + '. Данные из карты как записаны, без интерпретации нарушений.' : viewMode === 'weeks' ? 'Недели и сутки здесь в UTC, как в тахографе и в правилах.' : 'Время местное: ' + tzLabel() + '. Расчёты по правилам идут в UTC, как в тахографе.';
+  if (viewMode === 'shifts') renderShifts(v); else if (viewMode === 'weeks') renderWeeks(v); else if (viewMode === 'places') renderPlaces(v); else renderDay();
 }
 
 // ---------- shifts ----------
@@ -240,6 +248,49 @@ function renderIssues(v) {
   if (older.length) { const d = el('details'); d.append(el('summary', 'Старше 28 дней (' + older.length + ')')); for (const i of older.slice().reverse()) d.append(violationCard(i)); box.append(d); }
   box.append(el('p', 'Тяжесть — класс нарушения по Annex III Директивы 2006/22/EC (ред. Делегированной директивой 2024/846), а не штраф и не протокол: санкции национальные, строки не суммируются. Проверка по 561/2006 для одиночного водителя, грузовые перевозки. Подписи DDD не проверены. Не юридическое заключение.', 'note'));
 }
+// ---------- places and vehicles (EF_Places 0x0506, EF_VehiclesUsed 0x0505) ----------
+const km = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0км';
+const natLabel = c => c.alpha ? c.alpha + ' · ' + c.name : 'код 0x' + c.code.toString(16).toUpperCase().padStart(2, '0');
+function vehicleCard(x) {
+  const c = el('div', undefined, 'panel veh'), head = el('div', undefined, 'sectionhead');
+  head.append(el('strong', (x.plate || '—') + (x.nation.alpha ? ' · ' + x.nation.alpha : '')), el('span', x.odoBad ? '?' : km(x.odoEnd - x.odoBegin), 'badge'));
+  c.append(head, el('small', dtLocal(x.first) + ' → ' + (sameDay(x.first, x.last) ? '' : dLocal(x.last) + '\u00a0') + tLocal(x.last)));
+  c.append(kv('Одометр', km(x.odoBegin) + ' → ' + km(x.odoEnd)));
+  if (x.vin) c.append(el('small', 'VIN ' + x.vin));
+  return c;
+}
+function placeRow(x) {
+  const r = el('div', undefined, 'place'), head = el('div', undefined, 'sectionhead');
+  head.append(el('strong', tLocal(x.t) + ' · ' + natLabel(x.country) + (x.region ? ' · рег. ' + x.region : '')), el('span', 'тип ' + x.type, 'badge'));
+  r.append(head, el('small', 'Одометр ' + km(x.odo)));
+  const g = x.gnss;
+  if (g) {
+    if (g.known) r.append(el('small', g.lat.toFixed(5) + ', ' + g.lon.toFixed(5) + (g.t !== null ? ' · ' + dtLocal(g.t) : '') + ' · DOP ' + (g.accuracy / 10).toFixed(1), 'coord'));
+    else r.append(el('small', g.bad ? 'координаты записаны некорректно' : 'позиция не определена (0x7FFFFF)', 'coord'));
+  }
+  return r;
+}
+function renderPlaces(v) {
+  const rec = v.rec || { vehicles: [], places: [] };
+  $('placeinfo').textContent = rec.places.length + ' мест, ' + rec.vehicles.length + ' записей о ТС. Одометр и координаты — как записаны на карте.';
+  const vl = $('vehlist'), pl = $('placelist'); vl.replaceChildren(); pl.replaceChildren();
+  vl.append(el('h2', 'Транспортные средства'));
+  if (!rec.vehicles.length) vl.append(el('p', 'В файле нет записей о ТС (EF 0x0505).', 'muted'));
+  for (const x of rec.vehicles.slice().reverse().slice(0, 12)) vl.append(vehicleCard(x));
+  pl.append(el('h2', 'Места начала и конца рабочего дня'));
+  if (!rec.places.length) pl.append(el('p', 'В файле нет записей о местах (EF 0x0506).', 'muted'));
+  const list = rec.places.slice().reverse(), part = list.slice(0, shownPlaces);
+  let key = null, box = null;
+  for (const x of part) {
+    const k = dLocal(x.t);
+    if (k !== key) { key = k; box = el('div', undefined, 'panel'); box.append(el('h3', k)); pl.append(box); }
+    box.append(placeRow(x));
+  }
+  $('moreplaces').hidden = list.length <= shownPlaces;
+  for (const n of v.recNotes || []) pl.append(el('p', 'Часть данных не прочитана: ' + n, 'note'));
+  pl.append(el('p', 'Число в бейдже «тип N» — код записи как на карте, без расшифровки: таблица значений (начало/конец, ручной ввод) из Annex 1C Appendix 1 не сверена. Знак координат: + = N/E (в тексте регламента не указано). Страны — по списку JRC ' + Records.NATION_SOURCE.replace(/^.*read /, 'от ') + '. DOP — значение GSA ×10, как в Annex 1C.', 'note'));
+}
+$('moreplaces').onclick = () => { shownPlaces += 40; renderOverview(); };
 function weekTag(r) {
   const a = Shifts.isoWeek(Shifts.weekStart(r.a)).week, b = Shifts.isoWeek(Shifts.weekStart(r.b - 1)).week;
   return a === b ? 'нед. ' + a : 'нед. ' + a + ' → ' + b; // a weekly rest spanning two weeks may be attributed to either, so both are shown
