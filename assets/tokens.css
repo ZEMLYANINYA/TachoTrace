@@ -98,6 +98,15 @@
   --availability: #bba6fb;
   --unknown: #63717d;
   --scrim: rgba(5, 9, 13, .72);
+  /* severity classes (Annex III): MI yellow, SI orange (--warn), VSI red (--danger), MSI solid red */
+  --sev-mi: #e7e08a;
+  --sev-mi-bg: #2c2c17;
+  --sev-mi-line: #6b6a3a;
+  --sev-si-bg: #33261a;
+  --sev-si-line: #8a6a3a;
+  --sev-msi: #ffffff;
+  --sev-msi-bg: #7a1f33;
+  --sev-msi-line: #a6384a;
 }
 
 /* ---------- light theme ---------- */
@@ -135,4 +144,12 @@
   --availability: #7656d1;
   --unknown: #7a8b9a;
   --scrim: rgba(20, 32, 43, .55);
+  --sev-mi: #5c5500;
+  --sev-mi-bg: #f4f0c8;
+  --sev-mi-line: #b8ad4d;
+  --sev-si-bg: #fdeed9;
+  --sev-si-line: #d9a566;
+  --sev-msi: #ffffff;
+  --sev-msi-bg: #a31c33;
+  --sev-msi-line: #7a1225;
 }

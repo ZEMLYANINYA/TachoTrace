@@ -4,7 +4,7 @@
 const $ = id => document.getElementById(id);
 const act = t => T('act.' + t); // activity names come from the dictionary, never from code
 const key = 'tacholab-v1';
-let state = { files: [], calc: [] }, active = null, day = 0, storageError = '', view = null, viewMode = 'shifts', shown = 14, shownWeeks = 8, nowTab = null;
+let state = { files: [], calc: [] }, active = null, day = 0, storageError = '', view = null, viewMode = 'shifts', shown = 14, shownWeeks = 8, shownPlaces = 40, nowTab = null;
 const parsedCache = new Map();
 
 function el(tag, txt, cls) { const x = document.createElement(tag); if (txt !== undefined) x.textContent = txt; if (cls) x.className = cls; return x; }
@@ -58,6 +58,13 @@ function parsed(f) {
   catch (e) { p = null; }
   parsedCache.set(f.hash, p); return p;
 }
+// places and vehicles of a stored file (cached); never throws, an unreadable file just has none
+const recCache = new Map();
+function recordsOf(f) {
+  if (f.demo || !f.raw) return null;
+  if (!recCache.has(f.hash)) { let r = null; try { r = Records.parse(unb64(f.raw)); } catch (e) { r = null; } recCache.set(f.hash, r); }
+  return recCache.get(f.hash);
+}
 function withDays(f) { const p = parsed(f); return p ? { ...f, days: p.days, generation: p.generation, card: p.card || f.card || null } : null; }
 
 // ---------- card view: all downloads of the same card merged ----------
@@ -70,13 +77,14 @@ function buildView(f) {
   }
   const own = withDays(f); if (!own) return null;
   const group = state.files.map((x, order) => ({ x, order })).filter(({ x }) => x.hash === f.hash || (own.card && (parsed(x) || {}).card === own.card))
-    .map(({ x, order }) => { const p = parsed(x); return p ? { days: p.days, downloadedAt: x.downloadedAt || null, dlSource: x.dlSource || null, order, name: x.name } : null; })
+    .map(({ x, order }) => { const p = parsed(x); return p ? { days: p.days, downloadedAt: x.downloadedAt || null, dlSource: x.dlSource || null, order, name: x.name, rec: recordsOf(x) } : null; })
     .filter(Boolean);
   const M = Shifts.mergeFiles(group);
   const tl = Shifts.timeline(M.days, M.downloadedAt);
   // day view lists only local days that have at least one known minute (the card skips days without activity)
   const local = Shifts.localDays(tl).filter(d => d.intervals.some(x => x.t !== 'unknown' && x.t !== 'future'));
-  return { file: f, files: group.length, days: M.days, tl, A: Shifts.analyze(tl), local, generation: own.generation, dl: M.downloadedAt, dlSource: M.dlSource };
+  return { file: f, files: group.length, days: M.days, tl, A: Shifts.analyze(tl), local, generation: own.generation, dl: M.downloadedAt, dlSource: M.dlSource,
+    rec: Records.merge(group.map(g => g.rec)), recNotes: [...new Set(group.flatMap(g => g.rec ? g.rec.notes : []))] };
 }
 
 // ---------- navigation ----------
@@ -119,9 +127,9 @@ function renderOverview() {
   if (!active) return;
   const v = currentView(); if (!v) return;
   document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === viewMode));
-  $('shiftview').hidden = viewMode !== 'shifts'; $('weekview').hidden = viewMode !== 'weeks'; $('dayview').hidden = viewMode !== 'days';
-  $('tzinfo').textContent = viewMode === 'weeks' ? T('overview.tzWeeks') : T('overview.tz', { tz: tzLabel() });
-  if (viewMode === 'shifts') renderShifts(v); else if (viewMode === 'weeks') renderWeeks(v); else renderDay();
+  $('shiftview').hidden = viewMode !== 'shifts'; $('weekview').hidden = viewMode !== 'weeks'; $('dayview').hidden = viewMode !== 'days'; $('placeview').hidden = viewMode !== 'places';
+  $('tzinfo').textContent = viewMode === 'places' ? T('overview.tzPlaces', { tz: tzLabel() }) : viewMode === 'weeks' ? T('overview.tzWeeks') : T('overview.tz', { tz: tzLabel() });
+  if (viewMode === 'shifts') renderShifts(v); else if (viewMode === 'weeks') renderWeeks(v); else if (viewMode === 'places') renderPlaces(v); else renderDay();
 }
 
 // ---------- shifts ----------
@@ -198,17 +206,105 @@ function renderNow(v) {
   box.append(tabs);
   if (tab === 'rest') nowRest(box, s, v); else nowWork(box, s, left);
 }
-function issueRow(i) { const r = el('div', undefined, 'issue ' + i.level); r.append(el('span', i.level === 'violation' ? '⚠ ' : i.level === 'warn' ? '• ' : 'ℹ '), document.createTextNode(I18n.core(i.text))); return r; }
+// Severity class of a violation (Annex III of Directive 2006/22/EC). null class = no unambiguous row: say so, do not guess.
+const sevWord = lvl => (lvl === 'MI' ? T('sev.MI') : lvl === 'SI' ? T('sev.SI') : lvl === 'VSI' ? T('sev.VSI') : T('sev.MSI'));
+const issueTitles = { driveDay: () => T('iss.t.driveDay'), extCount: () => T('iss.t.extCount'), break: () => T('iss.t.break'), span: () => T('iss.t.span'),
+  window: () => T('iss.t.window'), reducedCount: () => T('iss.t.reducedCount'), week: () => T('iss.t.week'), fortnight: () => T('iss.t.fortnight'), weeklyGap: () => T('iss.t.weeklyGap') };
+const issueTitle = code => (issueTitles[code] ? issueTitles[code]() : null);
+function sevBadge(i) {
+  const c = Severity.classify(i);
+  const b = el('span', undefined, 'sev ' + (c ? c.level : 'none'));
+  b.textContent = c ? '▲'.repeat(Severity.RANK[c.level]) + '\u00a0' + (c.partial ? '≥\u00a0' : '') + c.level + (c.maybeMSI ? '+' : '') : T('sev.none');
+  b.title = c ? sevWord(c.level) + (c.partial ? T('sev.atLeast') : '') : T('sev.noneTip');
+  return b;
+}
+function issueRow(i) {
+  const r = el('div', undefined, 'issue ' + i.level);
+  r.append(el('span', i.level === 'violation' ? '⚠ ' : i.level === 'warn' ? '• ' : 'ℹ '), document.createTextNode(I18n.core(i.text)));
+  if (i.level === 'violation' && i.kind) r.append(document.createTextNode(' '), sevBadge(i));
+  return r;
+}
+function issuePeriod(i) {
+  if (i.from === null || i.from === undefined) return T('iss.exceededAt', { t: dtLocal(i.at) });
+  if (i.code === 'week') return T('iss.weekP', { a: Shifts.isoWeek(i.from).week, from: dUTC(i.from), to: dUTC(i.to - 1) });
+  if (i.code === 'fortnight') return T('iss.fortP', { a: Shifts.isoWeek(i.from).week, b: Shifts.isoWeek(i.to - 7 * 1440).week, from: dUTC(i.from), to: dUTC(i.to - 1) });
+  return dtLocal(i.from) + ' → ' + (sameDay(i.from, i.to) ? '' : dLocal(i.to) + ' ') + tLocal(i.to);
+}
+function issueFact(i) {
+  if (!Number.isFinite(i.fact)) return null;
+  // unknown time: driving is at least this much, rest is at most this much
+  const lb = i.partial ? (i.kind === 'min' ? T('sev.atMost') : T('sev.atLeast')) : '';
+  if (i.kind === 'excess') return T('iss.excess', { t: fmt(i.fact) }) + lb;
+  if (i.kind === 'min') return T('iss.fMin', { fact: fmt(i.fact), limit: fmt(i.limit), diff: fmt(i.limit - i.fact) }) + lb;
+  return T('iss.fMax', { fact: fmt(i.fact), limit: fmt(i.limit), diff: fmt(i.fact - i.limit) }) + lb;
+}
+function violationCard(i) {
+  const c = Severity.classify(i), box = el('div', undefined, 'viol' + (c ? ' ' + c.level : '')), title = issueTitle(i.code), text = I18n.core(i.text);
+  const head = el('div', undefined, 'sectionhead');
+  head.append(el('strong', title || text), sevBadge(i));
+  box.append(head, el('small', issuePeriod(i)));
+  const f = issueFact(i); if (f) box.append(el('div', f, 'vfact'));
+  if (title && text !== title) box.append(el('small', text));
+  box.append(el('small', c ? T('iss.ref', { art: c.art, row: c.row }) + (c.maybeMSI ? T('iss.refMsi') : '') : T('iss.refNone'), 'ref'));
+  return box;
+}
 function renderIssues(v) {
   const box = $('issuecard'); box.replaceChildren();
   const all = v.A.issues.filter(i => i.level === 'violation');
-  const since = v.tl.end - 28 * 1440, recent = all.filter(i => i.at >= since);
+  const since = v.tl.end - 28 * 1440, recent = all.filter(i => i.at >= since), older = all.filter(i => i.at < since);
   box.append(el('h2', T('issues.title')));
   box.append(kv(T('issues.28d'), String(recent.length), recent.length ? 'warnrow' : ''), kv(T('issues.all'), String(all.length)));
-  for (const i of recent.slice().reverse()) { const r = issueRow(i); r.append(el('small', dtLocal(i.at))); box.append(r); }
+  const by = {}; for (const i of recent) { const c = Severity.classify(i), k = c ? c.level : '—'; by[k] = (by[k] || 0) + 1; }
+  const parts = [...Severity.LEVELS.slice().reverse(), '—'].filter(k => by[k]).map(k => (k === '—' ? T('iss.noneN', { n: by[k] }) : k + ' ' + by[k]));
+  if (parts.length) box.append(kv(T('iss.bySev'), parts.join(' · ')));
+  for (const i of recent.slice().reverse()) box.append(violationCard(i));
+  if (older.length) { const d = el('details'); d.append(el('summary', T('iss.older', { n: older.length }))); for (const i of older.slice().reverse()) d.append(violationCard(i)); box.append(d); }
   box.append(el('p', T('issues.note'), 'note'));
 }
 const wkNo = m => Shifts.isoWeek(Shifts.weekStart(m)).week;
+// ---------- places and vehicles (EF_Places 0x0506, EF_VehiclesUsed 0x0505) ----------
+const km = n => T('pl.km', { n: I18n.num(n) });
+const natLabel = c => c.alpha ? c.alpha + ' · ' + c.name : T('pl.code', { hex: c.code.toString(16).toUpperCase().padStart(2, '0') });
+function vehicleCard(x) {
+  const c = el('div', undefined, 'panel veh'), head = el('div', undefined, 'sectionhead');
+  head.append(el('strong', (x.plate || '—') + (x.nation.alpha ? ' · ' + x.nation.alpha : '')), el('span', x.odoBad ? '?' : km(x.odoEnd - x.odoBegin), 'badge'));
+  c.append(head, el('small', dtLocal(x.first) + ' → ' + (sameDay(x.first, x.last) ? '' : dLocal(x.last) + '\u00a0') + tLocal(x.last)));
+  c.append(kv(T('pl.odoLabel'), km(x.odoBegin) + ' → ' + km(x.odoEnd)));
+  if (x.vin) c.append(el('small', T('pl.vin', { v: x.vin })));
+  return c;
+}
+function placeRow(x) {
+  const r = el('div', undefined, 'place'), head = el('div', undefined, 'sectionhead');
+  head.append(el('strong', tLocal(x.t) + ' · ' + natLabel(x.country) + (x.region ? ' · ' + T('pl.region', { n: x.region }) : '')), el('span', T('pl.type', { n: x.type }), 'badge'));
+  r.append(head, el('small', T('pl.odo', { v: km(x.odo) })));
+  const g = x.gnss;
+  if (g) {
+    if (g.known) r.append(el('small', g.lat.toFixed(5) + ', ' + g.lon.toFixed(5) + (g.t !== null ? ' · ' + dtLocal(g.t) : '') + ' · ' + T('pl.dop', { v: (g.accuracy / 10).toFixed(1) }), 'coord'));
+    else r.append(el('small', g.bad ? T('pl.badPos') : T('pl.noPos'), 'coord'));
+  }
+  return r;
+}
+function renderPlaces(v) {
+  const rec = v.rec || { vehicles: [], places: [] };
+  $('placeinfo').textContent = T('pl.info', { p: rec.places.length, v: rec.vehicles.length });
+  const vl = $('vehlist'), pl = $('placelist'); vl.replaceChildren(); pl.replaceChildren();
+  vl.append(el('h2', T('pl.vehTitle')));
+  if (!rec.vehicles.length) vl.append(el('p', T('pl.noVeh'), 'muted'));
+  for (const x of rec.vehicles.slice().reverse().slice(0, 12)) vl.append(vehicleCard(x));
+  pl.append(el('h2', T('pl.placesTitle')));
+  if (!rec.places.length) pl.append(el('p', T('pl.noPlaces'), 'muted'));
+  const list = rec.places.slice().reverse(), part = list.slice(0, shownPlaces);
+  let key = null, box = null;
+  for (const x of part) {
+    const k = dLocal(x.t);
+    if (k !== key) { key = k; box = el('div', undefined, 'panel'); box.append(el('h3', k)); pl.append(box); }
+    box.append(placeRow(x));
+  }
+  $('moreplaces').hidden = list.length <= shownPlaces;
+  for (const n of v.recNotes || []) pl.append(el('p', T('pl.notRead', { msg: I18n.core(n) }), 'note'));
+  pl.append(el('p', T('pl.note', { date: Records.NATION_SOURCE.replace(/^.*read /, '') }), 'note'));
+}
+$('moreplaces').onclick = () => { shownPlaces += 40; renderOverview(); };
 function weekTag(r) {
   const a = wkNo(r.a), b = wkNo(r.b - 1);
   return a === b ? T('rc.wk', { a }) : T('rc.wk2', { a, b }); // a weekly rest spanning two weeks may be attributed to either, so both are shown

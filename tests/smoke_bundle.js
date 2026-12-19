@@ -74,6 +74,61 @@ const check = (n, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? '
   sv().click();
   check('back to shifts view', !$('shiftview').hidden && $('weekview').hidden);
 
+  // places and vehicles (stage C): the same synthetic activity block plus EF_VehiclesUsed (0x0505) and EF_Places (0x0506)
+  {
+    const be = (v, n) => { const o = []; for (let i = n - 1; i >= 0; i--) o.push(Math.floor(v / 2 ** (8 * i)) & 255); return o; };
+    const str = (t, n) => { const o = [...t].map(c => c.charCodeAt(0)); while (o.length < n) o.push(0); return o; };
+    const blk = (tag, kind, data) => [...be(tag, 2), kind, ...be(data.length, 2), ...data];
+    const T = iso => Date.parse(iso) / 1000;
+    const veh = [0, 0, ...be(100000, 3), ...be(100450, 3), ...be(T('2026-11-20T06:00:00Z'), 4), ...be(T('2026-11-20T19:30:00Z'), 4), 0x28, 1, ...str('WX12345', 13), 0, 7, ...str('WSMAAAAAAAAAAAAAA', 17)];
+    const gnss = (t, lat, lon) => [...be(t, 4), 12, ...be(lat, 3), ...be(lon, 3)];
+    const pl = (t, type, c, odo, g) => [...be(t, 4), type, c, 0, ...be(odo, 3), ...g];
+    const places = [0, 1, ...pl(T('2026-11-20T05:55:00Z'), 2, 0x28, 100000, gnss(T('2026-11-20T05:54:30Z'), 52143, 21015)),
+      ...pl(T('2026-11-20T19:35:00Z'), 3, 0x2E, 100450, gnss(T('2026-11-20T19:34:10Z'), 0x7FFFFF, 0x7FFFFF))];
+    const bytes2 = new Uint8Array([...file, ...blk(0x0505, 2, veh), ...blk(0x0506, 2, places)]);
+    const f2 = { name: 'with_places.ddd', size: bytes2.length, arrayBuffer: async () => bytes2.buffer.slice(0) };
+    Object.defineProperty($('picker'), 'files', { value: [f2], configurable: true });
+    await $('picker').onchange.call($('picker'));
+    check('import with 0x0505 / 0x0506 ok', /Готово/.test($('importstatus').textContent), $('importstatus').textContent);
+    w.document.querySelector('[data-view="places"]').click();
+    const txt = $('placeview').textContent.replace(/\s+/g, ' ');
+    check('places view opens, others hidden', !$('placeview').hidden && $('shiftview').hidden && $('weekview').hidden && $('dayview').hidden);
+    check('vehicle card: plate, nation, distance, odometer, VIN', $('vehlist').querySelectorAll('.veh').length === 1 && /WX12345 · PL/.test(txt) && /450\sкм/.test(txt) && /100\s000\sкм → 100\s450\sкм/.test(txt) && /VIN WSMAAAAAAAAAAAAAA/.test(txt), txt.slice(0, 400));
+    check('two place rows, newest first; 0x2E = SLO', $('placelist').querySelectorAll('.place').length === 2 && /SLO · Slovenia/.test(txt) && txt.indexOf('SLO') < txt.indexOf('PL · Poland'), txt.slice(0, 600));
+    check('coordinates as text, unknown position said so, raw type code shown', /52\.23833, 21\.02500/.test(txt) && /позиция не определена/.test(txt) && /тип 3/.test(txt) && /тип 2/.test(txt), txt.slice(0, 700));
+    check('note says the type table is not decoded', /без расшифровки/.test(txt));
+    w.document.querySelector('[data-view="shifts"]').click();
+    check('no runtime errors after places view', errors.length === 0, JSON.stringify(errors));
+  }
+  // violation cards (stage B): fed with hand-made issues, because the synthetic cards above are violation-free
+  {
+    const end = Math.floor(Date.UTC(2026, 10, 30) / 60000), H = 60;
+    const base = { level: 'violation', at: end - 1000, from: end - 2000, to: end - 1000 };
+    const issues = [
+      { ...base, code: 'driveDay', text: 'Вождение за смену больше 10 ч', basis: 'drive10', kind: 'max', fact: 11 * H + 5, limit: 10 * H },
+      { ...base, code: 'break', text: 'Вождение больше 4:30 без перерыва', basis: 'break', kind: 'max', fact: 5 * H + 10, limit: 270, from: null, to: null, partial: true },
+      { ...base, code: 'span', text: 'Смена длиннее 24 ч', basis: null, kind: 'max', fact: 25 * H, limit: 24 * H },
+      { ...base, code: 'window', text: 'Суточный отдых не уложился', basis: 'rest9', kind: 'min', fact: 8 * H, limit: 9 * H },
+      { ...base, at: end - 40 * 1440, code: 'weeklyGap', text: 'Недельный отдых начат позже 6×24 ч', basis: 'gap6', kind: 'excess', fact: 2 * H, limit: 0 },
+      { ...base, code: 'driveDay', text: 'Вождение за смену больше 10 ч', basis: 'drive9', kind: 'max', fact: 14 * H, limit: 9 * H }
+    ];
+    w.renderIssues({ A: { issues }, tl: { end } });
+    const cards = [...$('issuecard').querySelectorAll('.viol')], txt = c => c.textContent.replace(/\s+/g, ' ');
+    check('violation cards: 5 recent + 1 older inside <details>', [$('issuecard').querySelectorAll(':scope > .viol').length, $('issuecard').querySelectorAll('details .viol').length].join() === '5,1', cards.length);
+    const by = f => cards.find(f);
+    check('11:05 vs 10:00 -> fact (limit) and excess, SI B6 (11 h <= x < 12 h)', /Факт 11:05 \(лимит 10:00\) · превышение 1:05/.test(txt(by(c => /Вождение за смену/.test(c.textContent) && /^▲▲\s*SI$/.test(c.querySelector('.sev').textContent)))), $('issuecard').textContent);
+    check('SI card cites article and Annex III row', /ст\. 6\(1\) · Annex III Директивы 2006\/22\/EC, строка B6/.test($('issuecard').textContent));
+    const brk = by(c => /Вождение без перерыва/.test(c.textContent));
+    check('partial data: class shown as a lower bound (≥ SI) and break has no period, only "превышено в"', /≥\s*SI/.test(brk.querySelector('.sev').textContent) && /превышено в/.test(brk.textContent), txt(brk));
+    const none = by(c => /Смена длиннее 24 ч/.test(c.textContent));
+    check('no Annex III row -> "без класса", no invented severity', /без класса/.test(none.querySelector('.sev').textContent) && /класс не определён/.test(none.textContent), txt(none));
+    const rest = by(c => /Суточный отдых/.test(c.querySelector('strong').textContent));
+    check('rest shortfall shown as "нужно ≥ 9:00 · не хватило 1:00", MI D4', /нужно ≥ 9:00\) · не хватило 1:00/.test(txt(rest)) && /MI/.test(rest.querySelector('.sev').textContent) && /D4/.test(rest.textContent), txt(rest));
+    const big = by(c => /14:00/.test(c.textContent));
+    check('14 h on the 9 h basis: VSI+ (maybe MSI) with the unchecked-condition note', /VSI\+/.test(big.querySelector('.sev').textContent) && /MSI возможно/.test(big.textContent), txt(big));
+    check('severity summary row for 28 days', /VSI 1 · SI 2 · MI 1 · без класса 1/.test($('issuecard').textContent.replace(/\s+/g, ' ')), $('issuecard').textContent.replace(/\s+/g, ' ').slice(0, 300));
+    check('no runtime errors after rendering violation cards', errors.length === 0, JSON.stringify(errors));
+  }
   await w.tacholabImport('x', '@@not base64@@');
   check('bridge rejects garbage without crashing', /Ошибка/.test($('importstatus').textContent), $('importstatus').textContent);
   check('no runtime errors at the end', errors.length === 0, JSON.stringify(errors));

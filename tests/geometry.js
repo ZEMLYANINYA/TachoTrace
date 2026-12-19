@@ -13,6 +13,37 @@ const SCALES = quick ? [1, 2] : [1, 1.3, 2];
 const fails = new Map(); let checks = 0;
 const bad = (cfg, msg) => { const k = msg; if (!fails.has(k)) fails.set(k, []); const a = fails.get(k); if (a.length < 3) a.push(cfg); else if (a.length === 3) a.push('…'); };
 
+// hand-made violations (the synthetic cards are violation-free): every kind of card of UI stage B, one of them older than 28 days
+const VIOLATIONS = (() => {
+  const end = Math.floor(Date.UTC(2026, 10, 30) / 60000), H = 60, base = { level: 'violation', at: end - 1000, from: end - 2000, to: end - 1000 };
+  return { end, issues: [
+    { ...base, code: 'driveDay', text: 'Вождение за смену больше 10 ч', basis: 'drive10', kind: 'max', fact: 11 * H + 5, limit: 10 * H },
+    { ...base, code: 'break', text: 'Вождение больше 4:30 без перерыва 45 мин (или 15 + 30)', basis: 'break', kind: 'max', fact: 5 * H + 10, limit: 270, from: null, to: null, partial: true },
+    { ...base, code: 'span', text: 'Смена длиннее 24 ч', basis: null, kind: 'max', fact: 25 * H, limit: 24 * H },
+    { ...base, code: 'window', text: 'Суточный отдых не уложился в 24 ч от начала смены: в окне 8:00, нужно не меньше 9:00', basis: 'rest9', kind: 'min', fact: 8 * H, limit: 9 * H, partial: true },
+    { ...base, code: 'week', text: 'Вождение за неделю больше 56 ч', basis: 'week', kind: 'max', fact: 66 * H, limit: 56 * H, from: end - 9000, to: end - 9000 + 7 * 1440 },
+    { ...base, code: 'fortnight', text: 'Вождение за две недели больше 90 ч', basis: 'fortnight', kind: 'max', fact: 106 * H, limit: 90 * H, from: end - 9000, to: end - 9000 + 14 * 1440 },
+    { ...base, at: end - 40 * 1440, code: 'weeklyGap', text: 'Недельный отдых начат позже 6×24 ч после предыдущего', basis: 'gap6', kind: 'excess', fact: 2 * H, limit: 0 },
+    { ...base, code: 'driveDay', text: 'Вождение за смену больше 10 ч', basis: 'drive9', kind: 'max', fact: 14 * H, limit: 9 * H }
+  ] };
+})();
+
+// hand-made places and vehicles (the synthetic cards carry no EF 0x0505 / 0x0506): long plates, unknown nation code, every GNSS state, bad odometer
+const RECORDS = (() => {
+  const t0 = Math.floor(Date.UTC(2026, 10, 20, 5, 55) / 60000), nat = (code, alpha, name) => ({ code, alpha, name });
+  const PL = nat(0x28, 'PL', 'Poland'), SLO = nat(0x2E, 'SLO', 'Slovenia'), UNK = nat(0xEE, null, null), BIH = nat(0x08, 'BIH', 'Bosnia Herzegovina');
+  const g = (known, bad) => ({ t: t0 + 3, accuracy: 12, lat: known ? 52.14333 : null, lon: known ? 21.015 : null, known, bad: !!bad });
+  return { vehicles: [
+    { first: t0, last: t0 + 800, odoBegin: 1234567, odoEnd: 1235017, nation: PL, plate: 'WX 12345 ABCDEF', counter: 1, vin: 'WSMAAAAAAAAAAAAAA', gen: 2 },
+    { first: t0 - 3000, last: t0 - 2000, odoBegin: 999999, odoEnd: 1000100, nation: BIH, plate: 'ABCDEFGHIJKLM', counter: 2, vin: null, gen: 1 },
+    { first: t0 - 5000, last: t0 - 4900, odoBegin: 500, odoEnd: 100, nation: UNK, plate: '', counter: 3, vin: null, gen: 1, odoBad: true }],
+  places: [
+    { t: t0, type: 2, country: PL, region: 0, odo: 1234567, gnss: g(true), gen: 2 },
+    { t: t0 + 800, type: 3, country: SLO, region: 17, odo: 1235017, gnss: g(false), gen: 2 },
+    { t: t0 + 805, type: 3, country: UNK, region: 0, odo: 1235017, gnss: g(false, true), gen: 2 },
+    { t: t0 - 1000, type: 255, country: BIH, region: 255, odo: 1000100, gnss: null, gen: 1 }] };
+})();
+
 // runs inside the page; returns violations + a geometry signature
 function inspect({ screen, vw }) {
   const out = [], sig = [];
@@ -86,8 +117,9 @@ async function overlayCheck(page, vw, vh) {
     const { ctx, page, errors } = await openApp(browser, bundle, { width: vw, height: vh, theme: 'dark', locale, fontScale: scale });
     for (const screen of SCREENS) {
       await page.evaluate(id => document.querySelector(`nav [data-go="${id}"]`).click(), screen);
-      if (screen === 'overview') for (const v of ['shifts', 'weeks', 'days']) { // UI stage A adds the weeks view
-        await page.evaluate(x => document.querySelector(`[data-view="${x}"]`).click(), v);
+      if (screen === 'overview') for (const v of ['shifts', 'shifts-viol', 'weeks', 'days', 'places']) { // UI stage A adds the weeks view, stage B the violation cards
+        await page.evaluate(([x, vio, recs]) => { document.querySelector(`[data-view="${x.split('-')[0]}"]`).click(); if (x === 'places') renderPlaces({ rec: recs, recNotes: ['Усечённый блок'] });
+        if (x === 'shifts-viol') { renderIssues({ A: { issues: vio.issues }, tl: { end: vio.end } }); const d = document.querySelector('#issuecard details'); if (d) d.open = true; } }, [v, VIOLATIONS, RECORDS]);
         const r = await page.evaluate(inspect, { screen, vw }); checks++; r.out.forEach(m => bad(`${cfg} overview-${v}`, m)); sigDark.set(`${cfg}|overview-${v}`, r.sig);
       } else {
         // fill a result block so result layouts are measured as well

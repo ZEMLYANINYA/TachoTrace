@@ -166,7 +166,9 @@
     const weekOf = m => weeks.find(x => x.start === weekStart(m));
 
     const issues = [];
-    const add = (where, level, code, text, at) => { const x = { level, code, text, at }; where.issues.push(x); issues.push(x); };
+    const add = (where, level, code, text, at, det) => { const x = { level, code, text, at }; if (det) Object.assign(x, det); where.issues.push(x); issues.push(x); };
+    // unknown time inside [a, b): a violation measured over it is a lower bound
+    const unknownIn = (a, b) => segs.some(s => s.t === 'unknown' && s.a < b && s.b > a);
     let reduced = 0;
     for (const sh of shifts) {
       const rb = sh.restBefore;
@@ -176,17 +178,24 @@
       if (rb && rb.unknown) add(sh, 'warn', 'restUnknown', 'Отдых перед сменой содержит неизвестные интервалы', rb.a);
       // daily driving
       const wk = weekOf(sh.start);
-      if (sh.drive > R.driveExt) add(sh, 'violation', 'driveDay', 'Вождение за смену больше 10 ч', sh.start);
-      else if (sh.drive > R.driveDay) { sh.extended = true; if (wk) { wk.ext++; if (wk.ext > R.maxExtPerWeek) add(sh, 'violation', 'extCount', 'Третье и более продление до 10 ч за неделю', sh.start); } }
+      if (sh.drive > R.driveExt) {
+        const extGone = !!wk && wk.ext >= R.maxExtPerWeek; // both weekly extensions already used: the 9 h limit applies
+        add(sh, 'violation', 'driveDay', 'Вождение за смену больше 10 ч', sh.start,
+          { basis: extGone ? 'drive9' : 'drive10', kind: 'max', fact: sh.drive, limit: extGone ? R.driveDay : R.driveExt, from: sh.start, to: sh.end, partial: sh.unknown > 0 });
+      }
+      else if (sh.drive > R.driveDay) { sh.extended = true; if (wk) { wk.ext++; if (wk.ext > R.maxExtPerWeek) add(sh, 'violation', 'extCount', 'Третье и более продление до 10 ч за неделю', sh.start,
+          { basis: 'drive9', kind: 'max', fact: sh.drive, limit: R.driveDay, from: sh.start, to: sh.end, partial: sh.unknown > 0 }); } }
       // 4:30 rule
-      if (sh.breaks.overAt !== null) add(sh, 'violation', 'break', 'Вождение больше 4:30 без перерыва 45 мин (или 15 + 30)', sh.breaks.overAt);
+      if (sh.breaks.overAt !== null) add(sh, 'violation', 'break', 'Вождение больше 4:30 без перерыва 45 мин (или 15 + 30)', sh.breaks.overAt,
+        { basis: 'break', kind: 'max', fact: sh.breaks.max, limit: R.cont, from: null, to: null, partial: sh.breaks.uncertain || sh.unknown > 0 });
       // daily rest within 24 h of the shift start
       const winEnd = sh.start + DAY, r = sh.restAfter;
-      if (sh.span > DAY) { add(sh, 'violation', 'span', 'Смена длиннее 24 ч', sh.start); continue; }
+      if (sh.span > DAY) { add(sh, 'violation', 'span', 'Смена длиннее 24 ч', sh.start, { basis: null, kind: 'max', fact: sh.span, limit: DAY, from: sh.start, to: sh.end, partial: sh.unknown > 0 }); continue; }
       if (!r) {
         sh.restStatus = 'open';
         const restFrom = trailing ? trailing.a : tl.end;
-        if (tl.endKnown && restFrom > winEnd - R.restReduced) add(sh, 'violation', 'window', 'Суточный отдых не начат вовремя: 9 ч уже не помещаются в 24 ч от начала смены', winEnd - R.restReduced);
+        if (tl.endKnown && restFrom > winEnd - R.restReduced) add(sh, 'violation', 'window', 'Суточный отдых не начат вовремя: 9 ч уже не помещаются в 24 ч от начала смены', winEnd - R.restReduced,
+          { basis: null, kind: 'min', fact: null, limit: R.restReduced, from: sh.start, to: winEnd });
         continue;
       }
       const inWin = Math.min(r.b, winEnd) - r.a;
@@ -196,14 +205,22 @@
       else if (inWin >= R.restReduced) {
         if (r.ongoing && r.b < winEnd) sh.restStatus = 'pending';
         else { sh.restStatus = 'reduced'; reduced++; sh.reducedNo = reduced;
-          if (reduced > R.maxReduced) add(sh, 'violation', 'reducedCount', 'Больше трёх сокращённых суточных отдыхов между недельными', r.a); }
+          if (reduced > R.maxReduced) add(sh, 'violation', 'reducedCount', 'Больше трёх сокращённых суточных отдыхов между недельными', r.a,
+            { basis: 'rest11', kind: 'min', fact: inWin, limit: R.restRegular, from: r.a, to: Math.min(r.b, winEnd), partial: r.unknown > 0 }); }
       } else if (r.ongoing && r.b < winEnd) sh.restStatus = 'pending';
-      else { sh.restStatus = 'short'; add(sh, 'violation', 'window', 'Суточный отдых не уложился в 24 ч от начала смены: в окне ' + hm(Math.max(0, inWin)) + ', нужно не меньше 9:00', r.a); }
+      else {
+        sh.restStatus = 'short';
+        const redOk = reduced < R.maxReduced; // a reduced rest was still available: 9 h was the requirement, otherwise 11 h
+        add(sh, 'violation', 'window', 'Суточный отдых не уложился в 24 ч от начала смены: в окне ' + hm(Math.max(0, inWin)) + ', нужно не меньше 9:00', r.a,
+          { basis: redOk ? 'rest9' : 'rest11', kind: 'min', fact: Math.max(0, inWin), limit: redOk ? R.restReduced : R.restRegular, from: r.a, to: Math.min(r.b, winEnd), partial: r.unknown > 0 });
+      }
       if (r.unknown && sh.restStatus !== 'pending') sh.restProven = false;
     }
     for (const w of weeks) {
-      if (w.drive > R.driveWeek) add(w, 'violation', 'week', 'Вождение за неделю больше 56 ч', w.start);
-      if (w.fortnight !== null && w.fortnight > R.driveFortnight) add(w, 'violation', 'fortnight', 'Вождение за две недели больше 90 ч', w.start);
+      if (w.drive > R.driveWeek) add(w, 'violation', 'week', 'Вождение за неделю больше 56 ч', w.start,
+        { basis: 'week', kind: 'max', fact: w.drive, limit: R.driveWeek, from: w.start, to: w.start + 7 * DAY, partial: unknownIn(w.start, w.start + 7 * DAY) });
+      if (w.fortnight !== null && w.fortnight > R.driveFortnight) add(w, 'violation', 'fortnight', 'Вождение за две недели больше 90 ч', w.start,
+        { basis: 'fortnight', kind: 'max', fact: w.fortnight, limit: R.driveFortnight, from: w.start - 7 * DAY, to: w.start + 7 * DAY, partial: unknownIn(w.start - 7 * DAY, w.start + 7 * DAY) });
     }
     // weekly rest no later than 6 x 24 h after the previous one
     const weekly = rests.filter(r => r.kind === 'weekly' || r.kind === 'weeklyReduced');
@@ -211,7 +228,8 @@
       const prev = weekly[i - 1], w = weekly[i];
       if (w.a > prev.b + R.weeklyGap && !w.unknown && !prev.unknown) {
         const sh = prev.after || shifts[0];
-        add(sh, 'violation', 'weeklyGap', 'Недельный отдых начат позже 6×24 ч после предыдущего', prev.b + R.weeklyGap);
+        add(sh, 'violation', 'weeklyGap', 'Недельный отдых начат позже 6×24 ч после предыдущего', prev.b + R.weeklyGap,
+          { basis: 'gap6', kind: 'excess', fact: w.a - (prev.b + R.weeklyGap), limit: 0, from: prev.b + R.weeklyGap, to: w.a, partial: false });
       }
       if (w.kind === 'weeklyReduced' && !w.ongoing) w.compensation = R.weeklyRegular - w.len;
     }

@@ -28,7 +28,8 @@ const lum = hex => { const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
 const TEXT_PAIRS = [['text', 'bg'], ['text', 'panel'], ['text', 'panel-sunken'], ['text', 'panel-raised'], ['text', 'panel-quiet'], ['text-soft', 'panel'], ['text-soft', 'bg'], ['muted', 'bg'], ['muted', 'panel'], ['muted', 'panel-sunken'], ['muted', 'panel-raised'],
   ['accent', 'bg'], ['accent', 'panel'], ['accent', 'panel-sunken'], ['accent', 'accent-bg'], ['accent', 'accent-bg-strong'], ['accent', 'bg-header'], ['on-accent', 'accent'], ['danger', 'panel'], ['danger', 'bg'], ['danger', 'danger-bg'], ['danger', 'panel-sunken'],
-  ['warn', 'panel'], ['warn', 'panel-sunken'], ['note-text', 'panel'], ['nav-text', 'nav-bg'], ['accent', 'nav-bg'], ['text', 'accent-bg-strong']];
+  ['warn', 'panel'], ['warn', 'panel-sunken'], ['note-text', 'panel'], ['nav-text', 'nav-bg'], ['accent', 'nav-bg'], ['text', 'accent-bg-strong'],
+  ['sev-mi', 'sev-mi-bg'], ['warn', 'sev-si-bg'], ['danger', 'danger-bg'], ['sev-msi', 'sev-msi-bg']];
 const NONTEXT_PAIRS = [['drive', 'panel'], ['work', 'panel'], ['rest', 'panel'], ['availability', 'panel'], ['unknown', 'panel'], ['note-line', 'panel']]; // accent-line is a decorative border, never the only carrier of meaning
 for (const [name, t] of [['dark', dark], ['light', light]]) {
   const bad = TEXT_PAIRS.filter(([f, b]) => ratio(t[f], t[b]) < 4.5).map(([f, b]) => `${f}/${b}=${ratio(t[f], t[b]).toFixed(2)}`);
@@ -38,7 +39,7 @@ for (const [name, t] of [['dark', dark], ['light', light]]) {
 }
 
 // ---------- no native dialogs, no user-visible text in code ----------
-const codeFiles = ['app.js', 'audit.js', 'ui.js', 'wire.js', 'boot.js', 'i18n.js'];
+const codeFiles = ['app.js', 'audit.js', 'ui.js', 'wire.js', 'boot.js', 'i18n.js', 'severity.js'];
 for (const f of codeFiles) {
   const src = read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
   check(`${f}: no window.alert/confirm/prompt`, !/(^|[^.\w])(alert|confirm|prompt)\s*\(/.test(src.replace(/UI\.(alert|confirm)/g, '')), (src.match(/(^|[^.\w])(alert|confirm|prompt)\s*\(/) || [])[0]);
@@ -84,12 +85,15 @@ check('every key used in code/html exists in the dictionary', !missingUsed.lengt
 const unused = keys.filter(k => !used.has(k) && !k.startsWith('field.') && !/^(settings\.lang\.|settings\.theme\.|core\.)/.test(k) && !k.startsWith('app.'));
 check('no dictionary key is unused (dead strings rot)', !unused.length, unused.join(', '));
 // core messages: every Cyrillic literal of the calculation core has a translation
-const coreSrc = ['engine.js', 'shifts.js', 'legal.js'].map(read).join('\n');
+const coreSrc = ['engine.js', 'shifts.js', 'legal.js', 'records.js'].map(read).join('\n');
 const lits = [...coreSrc.matchAll(/(['"`])((?:(?!\1)[^\\\n])*?[А-Яа-яЁё](?:(?!\1)[^\\\n])*?)\1/g)].map(m => m[2]);
-const covered = s => ['en', 'pl'].every(l => s in D[l].core) || /^(Проверь поле: |Нужно целое число: )$/.test(s) || s === 'Суточный отдых не уложился в 24 ч от начала смены: в окне ' || s === ', нужно не меньше 9:00';
+const covered = s => ['en', 'pl'].every(l => s in D[l].core) || /^(Проверь поле: |Нужно целое число: )$/.test(s) || s === 'Суточный отдых не уложился в 24 ч от начала смены: в окне ' || s === ', нужно не меньше 9:00'
+  || ['Транспортные средства', 'Места', ': длина блока ', ' не сходится с записью ', ' Б'].includes(s); // pieces of the records.js block-length message, translated as a whole by pattern (core.recShape*)
 const uncovered = [...new Set(lits)].filter(s => !covered(s));
 check('every core message has an en and pl translation', !uncovered.length, uncovered.join(' | '));
 I.init('ru'); check('core prefix messages translate (ru keeps the source text)', I.core('Проверь поле: x') === 'Проверь поле: x' && I.core('Проверь поле: ot50') === 'Проверь поле: часы 50%');
+for (const l of ['en', 'pl']) { I.init(l); const m1 = I.core('Транспортные средства: длина блока 47 не сходится с записью 48 Б'), m2 = I.core('Места: длина блока 12 не сходится с записью 21 Б');
+  check('core: records block-length messages translate (' + l + ')', /47/.test(m1) && /48/.test(m1) && /12/.test(m2) && /21/.test(m2) && !/[А-Яа-я]/.test(m1 + m2), m1 + ' | ' + m2); }
 I.init('en'); check('core: window message with a variable part translates', /8:30/.test(I.core('Суточный отдых не уложился в 24 ч от начала смены: в окне 8:30, нужно не меньше 9:00')) && !/[А-Яа-я]/.test(I.core('Суточный отдых не уложился в 24 ч от начала смены: в окне 8:30, нужно не меньше 9:00')));
 check('missing key is visible, not silent', I.t('no.such.key') === '⚠no.such.key' && I.problems.some(p => p.startsWith('missing:')));
 
