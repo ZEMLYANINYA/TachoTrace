@@ -156,6 +156,19 @@ h3 { font-size: var(--fs-12); letter-spacing: .9px; text-transform: uppercase; c
 .nw { white-space: nowrap; }
 .badge { white-space: nowrap; flex: none; }
 
+/* ===== violation cards (UI stage B): period, fact (limit), Annex III class ===== */
+.viol { border-top: 1px solid var(--line); padding: 11px 0; }
+.viol:first-of-type { border-top: 0; }
+.viol small { display: block; margin-top: 3px; }
+.viol .vfact { font-size: var(--fs-14); margin-top: 5px; font-variant-numeric: tabular-nums; }
+.viol .ref { color: var(--muted); font-size: var(--fs-12); }
+.viol .sectionhead strong { min-width: 0; overflow-wrap: anywhere; }
+.sev { display: inline-block; white-space: nowrap; flex: none; font-size: var(--fs-12); font-weight: 800; padding: 2px 8px; border-radius: var(--radius-badge); border: 1px solid var(--line); color: var(--muted); font-variant-numeric: tabular-nums; }
+.sev.MI { border-color: var(--sev-mi-line); color: var(--sev-mi); background: var(--sev-mi-bg); }
+.sev.SI { border-color: var(--sev-si-line); color: var(--warn); background: var(--sev-si-bg); }
+.sev.VSI { border-color: var(--danger-line); color: var(--danger); background: var(--danger-bg); }
+.sev.MSI { border-color: var(--sev-msi-line); color: var(--sev-msi); background: var(--sev-msi-bg); }
+
 /* ===== buttons inside lists keep the 48 dp target ===== */
 .journal-entry button, .filebuttons button, .event button { min-width: var(--touch); }
 

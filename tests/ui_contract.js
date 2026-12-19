@@ -28,7 +28,8 @@ const lum = hex => { const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
 const TEXT_PAIRS = [['text', 'bg'], ['text', 'panel'], ['text', 'panel-sunken'], ['text', 'panel-raised'], ['text', 'panel-quiet'], ['text-soft', 'panel'], ['text-soft', 'bg'], ['muted', 'bg'], ['muted', 'panel'], ['muted', 'panel-sunken'], ['muted', 'panel-raised'],
   ['accent', 'bg'], ['accent', 'panel'], ['accent', 'panel-sunken'], ['accent', 'accent-bg'], ['accent', 'accent-bg-strong'], ['accent', 'bg-header'], ['on-accent', 'accent'], ['danger', 'panel'], ['danger', 'bg'], ['danger', 'danger-bg'], ['danger', 'panel-sunken'],
-  ['warn', 'panel'], ['warn', 'panel-sunken'], ['note-text', 'panel'], ['nav-text', 'nav-bg'], ['accent', 'nav-bg'], ['text', 'accent-bg-strong']];
+  ['warn', 'panel'], ['warn', 'panel-sunken'], ['note-text', 'panel'], ['nav-text', 'nav-bg'], ['accent', 'nav-bg'], ['text', 'accent-bg-strong'],
+  ['sev-mi', 'sev-mi-bg'], ['warn', 'sev-si-bg'], ['danger', 'danger-bg'], ['sev-msi', 'sev-msi-bg']];
 const NONTEXT_PAIRS = [['drive', 'panel'], ['work', 'panel'], ['rest', 'panel'], ['availability', 'panel'], ['unknown', 'panel'], ['note-line', 'panel']]; // accent-line is a decorative border, never the only carrier of meaning
 for (const [name, t] of [['dark', dark], ['light', light]]) {
   const bad = TEXT_PAIRS.filter(([f, b]) => ratio(t[f], t[b]) < 4.5).map(([f, b]) => `${f}/${b}=${ratio(t[f], t[b]).toFixed(2)}`);
@@ -38,7 +39,7 @@ for (const [name, t] of [['dark', dark], ['light', light]]) {
 }
 
 // ---------- no native dialogs, no user-visible text in code ----------
-const codeFiles = ['app.js', 'audit.js', 'ui.js', 'wire.js', 'boot.js', 'i18n.js'];
+const codeFiles = ['app.js', 'audit.js', 'ui.js', 'wire.js', 'boot.js', 'i18n.js', 'severity.js'];
 for (const f of codeFiles) {
   const src = read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
   check(`${f}: no window.alert/confirm/prompt`, !/(^|[^.\w])(alert|confirm|prompt)\s*\(/.test(src.replace(/UI\.(alert|confirm)/g, '')), (src.match(/(^|[^.\w])(alert|confirm|prompt)\s*\(/) || [])[0]);

@@ -198,14 +198,59 @@ function renderNow(v) {
   box.append(tabs);
   if (tab === 'rest') nowRest(box, s, v); else nowWork(box, s, left);
 }
-function issueRow(i) { const r = el('div', undefined, 'issue ' + i.level); r.append(el('span', i.level === 'violation' ? '⚠ ' : i.level === 'warn' ? '• ' : 'ℹ '), document.createTextNode(I18n.core(i.text))); return r; }
+// Severity class of a violation (Annex III of Directive 2006/22/EC). null class = no unambiguous row: say so, do not guess.
+const sevWord = lvl => (lvl === 'MI' ? T('sev.MI') : lvl === 'SI' ? T('sev.SI') : lvl === 'VSI' ? T('sev.VSI') : T('sev.MSI'));
+const issueTitles = { driveDay: () => T('iss.t.driveDay'), extCount: () => T('iss.t.extCount'), break: () => T('iss.t.break'), span: () => T('iss.t.span'),
+  window: () => T('iss.t.window'), reducedCount: () => T('iss.t.reducedCount'), week: () => T('iss.t.week'), fortnight: () => T('iss.t.fortnight'), weeklyGap: () => T('iss.t.weeklyGap') };
+const issueTitle = code => (issueTitles[code] ? issueTitles[code]() : null);
+function sevBadge(i) {
+  const c = Severity.classify(i);
+  const b = el('span', undefined, 'sev ' + (c ? c.level : 'none'));
+  b.textContent = c ? '▲'.repeat(Severity.RANK[c.level]) + '\u00a0' + (c.partial ? '≥\u00a0' : '') + c.level + (c.maybeMSI ? '+' : '') : T('sev.none');
+  b.title = c ? sevWord(c.level) + (c.partial ? T('sev.atLeast') : '') : T('sev.noneTip');
+  return b;
+}
+function issueRow(i) {
+  const r = el('div', undefined, 'issue ' + i.level);
+  r.append(el('span', i.level === 'violation' ? '⚠ ' : i.level === 'warn' ? '• ' : 'ℹ '), document.createTextNode(I18n.core(i.text)));
+  if (i.level === 'violation' && i.kind) r.append(document.createTextNode(' '), sevBadge(i));
+  return r;
+}
+function issuePeriod(i) {
+  if (i.from === null || i.from === undefined) return T('iss.exceededAt', { t: dtLocal(i.at) });
+  if (i.code === 'week') return T('iss.weekP', { a: Shifts.isoWeek(i.from).week, from: dUTC(i.from), to: dUTC(i.to - 1) });
+  if (i.code === 'fortnight') return T('iss.fortP', { a: Shifts.isoWeek(i.from).week, b: Shifts.isoWeek(i.to - 7 * 1440).week, from: dUTC(i.from), to: dUTC(i.to - 1) });
+  return dtLocal(i.from) + ' → ' + (sameDay(i.from, i.to) ? '' : dLocal(i.to) + ' ') + tLocal(i.to);
+}
+function issueFact(i) {
+  if (!Number.isFinite(i.fact)) return null;
+  // unknown time: driving is at least this much, rest is at most this much
+  const lb = i.partial ? (i.kind === 'min' ? T('sev.atMost') : T('sev.atLeast')) : '';
+  if (i.kind === 'excess') return T('iss.excess', { t: fmt(i.fact) }) + lb;
+  if (i.kind === 'min') return T('iss.fMin', { fact: fmt(i.fact), limit: fmt(i.limit), diff: fmt(i.limit - i.fact) }) + lb;
+  return T('iss.fMax', { fact: fmt(i.fact), limit: fmt(i.limit), diff: fmt(i.fact - i.limit) }) + lb;
+}
+function violationCard(i) {
+  const c = Severity.classify(i), box = el('div', undefined, 'viol' + (c ? ' ' + c.level : '')), title = issueTitle(i.code), text = I18n.core(i.text);
+  const head = el('div', undefined, 'sectionhead');
+  head.append(el('strong', title || text), sevBadge(i));
+  box.append(head, el('small', issuePeriod(i)));
+  const f = issueFact(i); if (f) box.append(el('div', f, 'vfact'));
+  if (title && text !== title) box.append(el('small', text));
+  box.append(el('small', c ? T('iss.ref', { art: c.art, row: c.row }) + (c.maybeMSI ? T('iss.refMsi') : '') : T('iss.refNone'), 'ref'));
+  return box;
+}
 function renderIssues(v) {
   const box = $('issuecard'); box.replaceChildren();
   const all = v.A.issues.filter(i => i.level === 'violation');
-  const since = v.tl.end - 28 * 1440, recent = all.filter(i => i.at >= since);
+  const since = v.tl.end - 28 * 1440, recent = all.filter(i => i.at >= since), older = all.filter(i => i.at < since);
   box.append(el('h2', T('issues.title')));
   box.append(kv(T('issues.28d'), String(recent.length), recent.length ? 'warnrow' : ''), kv(T('issues.all'), String(all.length)));
-  for (const i of recent.slice().reverse()) { const r = issueRow(i); r.append(el('small', dtLocal(i.at))); box.append(r); }
+  const by = {}; for (const i of recent) { const c = Severity.classify(i), k = c ? c.level : '—'; by[k] = (by[k] || 0) + 1; }
+  const parts = [...Severity.LEVELS.slice().reverse(), '—'].filter(k => by[k]).map(k => (k === '—' ? T('iss.noneN', { n: by[k] }) : k + ' ' + by[k]));
+  if (parts.length) box.append(kv(T('iss.bySev'), parts.join(' · ')));
+  for (const i of recent.slice().reverse()) box.append(violationCard(i));
+  if (older.length) { const d = el('details'); d.append(el('summary', T('iss.older', { n: older.length }))); for (const i of older.slice().reverse()) d.append(violationCard(i)); box.append(d); }
   box.append(el('p', T('issues.note'), 'note'));
 }
 const wkNo = m => Shifts.isoWeek(Shifts.weekStart(m)).week;

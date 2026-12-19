@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-MWn+5TVcLlE+uMXXa7a7JBJRH16urgzP893XSDO3FDk=' 'sha256-PCLJ9Me26TIc09EVXtUALt1v+i2uH+bA9K5i2KovgT4=' 'sha256-tPpDihnVgR6h7tSiD/LOiWQIc/G5D6qlTHq2rVLKku0=' 'sha256-QA7qhC6Y8MLP37IVQFTZdppjhzeaOhEWRMby8XkfJIk=' 'sha256-gEouo4iBw2qdLkYKFnRRUzTPXvK1Bgfu3s3fTK6pK84=' 'sha256-Ug0imr+RvT30j2u0QwjnRESLXMYCvSxPpZpDDvoqVlI=' 'sha256-5o+doXuVNFRKYcKh77g3JfMfAg9+E2OAU95mDN8wg1Y=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-eyrz3iDH0LeSakQNECmBYQgEtq3CiGCNWSvExlq1++M=' 'sha256-RGAAKS+b00Xp9OzoL1eRzXg38175A4vK8FvtAv3plUs=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-AoLXnhmvZnvQn9SXqaF5z1dy5R7m6I7GM7ijuUajlSI='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace</title><script>'use strict';
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-MWn+5TVcLlE+uMXXa7a7JBJRH16urgzP893XSDO3FDk=' 'sha256-YvJf+yTcwY5dI+2DYIFEO6e1xaqoh/ybKFKxKATnr08=' 'sha256-s/0PXpQx6k17yPT0Q8kGbeuR1jd/jcEQYQiLCawIiU4=' 'sha256-VieSfJGT8U3pJJSeZ1TN82lelcevA+70V2DJZR4c/VM=' 'sha256-gEouo4iBw2qdLkYKFnRRUzTPXvK1Bgfu3s3fTK6pK84=' 'sha256-hEhkhF7E1zrZDn/vEbHs7hb3OngLC/BnaR6MkAa9KNc=' 'sha256-4AcDovivirSjvpHHwNVG1cjifAWVGIhyrTUMMzvz/Ds=' 'sha256-5o+doXuVNFRKYcKh77g3JfMfAg9+E2OAU95mDN8wg1Y=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-n+PkPY2iqJByKf8xKKqQQAKgkZdgACUP66zH1T4rc4U=' 'sha256-RGAAKS+b00Xp9OzoL1eRzXg38175A4vK8FvtAv3plUs=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-DgHIpm0xxZy6tN2C7r6JGnmNIJAw8Mf4rgPTE8qMGaA='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace</title><script>'use strict';
 /* Runs from <head>, before the first paint (bundled as a hashed inline script, so the CSP stays strict).
    Resolves the theme preference (system | light | dark) into <html data-theme>, so a dark phone never flashes a light page.
    The preference lives in the UI-state key 'tacholab-ui-v1' (separate from the data keys, never mixed with stored cards). */
@@ -117,6 +117,15 @@
   --availability: #bba6fb;
   --unknown: #63717d;
   --scrim: rgba(5, 9, 13, .72);
+  /* severity classes (Annex III): MI yellow, SI orange (--warn), VSI red (--danger), MSI solid red */
+  --sev-mi: #e7e08a;
+  --sev-mi-bg: #2c2c17;
+  --sev-mi-line: #6b6a3a;
+  --sev-si-bg: #33261a;
+  --sev-si-line: #8a6a3a;
+  --sev-msi: #ffffff;
+  --sev-msi-bg: #7a1f33;
+  --sev-msi-line: #a6384a;
 }
 
 /* ---------- light theme ---------- */
@@ -154,6 +163,14 @@
   --availability: #7656d1;
   --unknown: #7a8b9a;
   --scrim: rgba(20, 32, 43, .55);
+  --sev-mi: #5c5500;
+  --sev-mi-bg: #f4f0c8;
+  --sev-mi-line: #b8ad4d;
+  --sev-si-bg: #fdeed9;
+  --sev-si-line: #d9a566;
+  --sev-msi: #ffffff;
+  --sev-msi-bg: #a31c33;
+  --sev-msi-line: #7a1225;
 }
 
 /* TachoTrace UI styles. Colours/sizes come from tokens.css only (enforced by tests/ui_contract.js).
@@ -313,6 +330,19 @@ h3 { font-size: var(--fs-12); letter-spacing: .9px; text-transform: uppercase; c
 .week small { display: block; margin-top: 8px; }
 .nw { white-space: nowrap; }
 .badge { white-space: nowrap; flex: none; }
+
+/* ===== violation cards (UI stage B): period, fact (limit), Annex III class ===== */
+.viol { border-top: 1px solid var(--line); padding: 11px 0; }
+.viol:first-of-type { border-top: 0; }
+.viol small { display: block; margin-top: 3px; }
+.viol .vfact { font-size: var(--fs-14); margin-top: 5px; font-variant-numeric: tabular-nums; }
+.viol .ref { color: var(--muted); font-size: var(--fs-12); }
+.viol .sectionhead strong { min-width: 0; overflow-wrap: anywhere; }
+.sev { display: inline-block; white-space: nowrap; flex: none; font-size: var(--fs-12); font-weight: 800; padding: 2px 8px; border-radius: var(--radius-badge); border: 1px solid var(--line); color: var(--muted); font-variant-numeric: tabular-nums; }
+.sev.MI { border-color: var(--sev-mi-line); color: var(--sev-mi); background: var(--sev-mi-bg); }
+.sev.SI { border-color: var(--sev-si-line); color: var(--warn); background: var(--sev-si-bg); }
+.sev.VSI { border-color: var(--danger-line); color: var(--danger); background: var(--danger-bg); }
+.sev.MSI { border-color: var(--sev-msi-line); color: var(--sev-msi); background: var(--sev-msi-bg); }
 
 /* ===== buttons inside lists keep the 48 dp target ===== */
 .journal-entry button, .filebuttons button, .event button { min-width: var(--touch); }
@@ -739,7 +769,36 @@ I18n.register("ru", {
     "issues.title": "Нарушения",
     "issues.28d": "За последние 28 дней",
     "issues.all": "За всю историю карты",
-    "issues.note": "Проверка по 561/2006 для одиночного водителя, грузовые перевозки. Подписи DDD не проверены. Не юридическое заключение.",
+    "issues.note": "Тяжесть — класс нарушения по Annex III Директивы 2006/22/EC (ред. Делегированной директивой 2024/846), а не штраф и не протокол: санкции национальные, строки не суммируются. Проверка по 561/2006 для одиночного водителя, грузовые перевозки. Подписи DDD не проверены. Не юридическое заключение.",
+    "iss.t.driveDay": "Вождение за смену",
+    "iss.t.extCount": "Продление до 10 ч",
+    "iss.t.break": "Вождение без перерыва",
+    "iss.t.span": "Смена длиннее 24 ч",
+    "iss.t.window": "Суточный отдых",
+    "iss.t.reducedCount": "Сокращённые суточные отдыхи",
+    "iss.t.week": "Вождение за неделю",
+    "iss.t.fortnight": "Вождение за две недели",
+    "iss.t.weeklyGap": "Недельный отдых",
+    "sev.MI": "незначительное",
+    "sev.SI": "серьёзное",
+    "sev.VSI": "очень серьёзное",
+    "sev.MSI": "наиболее серьёзное",
+    "sev.none": "без класса",
+    "sev.noneTip": "Для этого случая нет однозначной строки в таблице тяжести",
+    "sev.atLeast": " (не меньше: есть неизвестные интервалы)",
+    "sev.atMost": " (возможно меньше: есть неизвестные интервалы)",
+    "iss.exceededAt": "превышено в {t}",
+    "iss.weekP": "нед. {a} (UTC) · {from} – {to}",
+    "iss.fortP": "нед. {a}–{b} (UTC) · {from} – {to}",
+    "iss.excess": "Отдых начат позже срока 6×24 ч на {t}",
+    "iss.fMin": "Факт {fact} (нужно ≥ {limit}) · не хватило {diff}",
+    "iss.fMax": "Факт {fact} (лимит {limit}) · превышение {diff}",
+    "iss.ref": "Рег. 561/2006, ст. {art} · Annex III Директивы 2006/22/EC, строка {row}",
+    "iss.refMsi": " · MSI возможно: доп. условие таблицы (перерыв/отдых) не проверялось",
+    "iss.refNone": "Строки в Annex III для этого случая нет или она зависит от данных, которых нет: класс не определён",
+    "iss.bySev": "По тяжести (28 дней)",
+    "iss.noneN": "без класса {n}",
+    "iss.older": "Старше 28 дней ({n})",
     "shift.sum": "Вождение {drive} · работа {work} · готовность {avail} · перерывы {brk}",
     "shift.extTag": "продление 10 ч",
     "shift.manualTag": "ручной ввод {t}",
@@ -1188,7 +1247,36 @@ I18n.register("en", {
     "issues.title": "Violations",
     "issues.28d": "In the last 28 days",
     "issues.all": "In the whole card history",
-    "issues.note": "A check against 561/2006 for a single driver, goods transport. DDD signatures are not verified. Not a legal opinion.",
+    "issues.note": "Severity is the class of the infringement under Annex III of Directive 2006/22/EC (as amended by Delegated Directive 2024/846), not a fine and not an inspector’s report: sanctions are national and rows are not added up. A check against 561/2006 for a single driver, goods transport. DDD signatures are not verified. Not a legal opinion.",
+    "iss.t.driveDay": "Driving in a shift",
+    "iss.t.extCount": "Extension to 10 h",
+    "iss.t.break": "Driving without a break",
+    "iss.t.span": "Shift longer than 24 h",
+    "iss.t.window": "Daily rest",
+    "iss.t.reducedCount": "Reduced daily rests",
+    "iss.t.week": "Driving in a week",
+    "iss.t.fortnight": "Driving in two weeks",
+    "iss.t.weeklyGap": "Weekly rest",
+    "sev.MI": "minor",
+    "sev.SI": "serious",
+    "sev.VSI": "very serious",
+    "sev.MSI": "most serious",
+    "sev.none": "no class",
+    "sev.noneTip": "There is no unambiguous row in the severity table for this case",
+    "sev.atLeast": " (at least: there are unknown intervals)",
+    "sev.atMost": " (possibly less: there are unknown intervals)",
+    "iss.exceededAt": "exceeded at {t}",
+    "iss.weekP": "wk {a} (UTC) · {from} – {to}",
+    "iss.fortP": "wk {a}–{b} (UTC) · {from} – {to}",
+    "iss.excess": "The rest started {t} after the 6×24 h deadline",
+    "iss.fMin": "Actual {fact} (required ≥ {limit}) · short by {diff}",
+    "iss.fMax": "Actual {fact} (limit {limit}) · over by {diff}",
+    "iss.ref": "Reg. 561/2006, Art. {art} · Annex III of Directive 2006/22/EC, row {row}",
+    "iss.refMsi": " · MSI possible: the extra condition of the table (break/rest) was not checked",
+    "iss.refNone": "Annex III has no row for this case, or the row depends on data that is not available: the class is undetermined",
+    "iss.bySev": "By severity (28 days)",
+    "iss.noneN": "no class {n}",
+    "iss.older": "Older than 28 days ({n})",
     "shift.sum": "Driving {drive} · work {work} · availability {avail} · breaks {brk}",
     "shift.extTag": "10 h extension",
     "shift.manualTag": "manual entry {t}",
@@ -1721,7 +1809,36 @@ I18n.register("pl", {
     "issues.title": "Naruszenia",
     "issues.28d": "W ostatnich 28 dniach",
     "issues.all": "W całej historii karty",
-    "issues.note": "Sprawdzenie wg 561/2006 dla pojedynczego kierowcy, przewóz towarów. Podpisy DDD niezweryfikowane. To nie opinia prawna.",
+    "issues.note": "Waga to klasa naruszenia wg załącznika III do dyrektywy 2006/22/WE (w brzmieniu dyrektywy delegowanej 2024/846), a nie mandat ani protokół: sankcje są krajowe, a wiersze się nie sumują. Sprawdzenie wg 561/2006 dla pojedynczego kierowcy, przewóz towarów. Podpisy DDD niezweryfikowane. To nie opinia prawna.",
+    "iss.t.driveDay": "Jazda w zmianie",
+    "iss.t.extCount": "Przedłużenie do 10 h",
+    "iss.t.break": "Jazda bez przerwy",
+    "iss.t.span": "Zmiana dłuższa niż 24 h",
+    "iss.t.window": "Odpoczynek dobowy",
+    "iss.t.reducedCount": "Skrócone odpoczynki dobowe",
+    "iss.t.week": "Jazda w tygodniu",
+    "iss.t.fortnight": "Jazda w dwóch tygodniach",
+    "iss.t.weeklyGap": "Odpoczynek tygodniowy",
+    "sev.MI": "drobne",
+    "sev.SI": "poważne",
+    "sev.VSI": "bardzo poważne",
+    "sev.MSI": "najpoważniejsze",
+    "sev.none": "bez klasy",
+    "sev.noneTip": "Dla tego przypadku w tabeli wagi nie ma jednoznacznego wiersza",
+    "sev.atLeast": " (co najmniej: są nieznane przedziały)",
+    "sev.atMost": " (możliwe, że mniej: są nieznane przedziały)",
+    "iss.exceededAt": "przekroczono o {t}",
+    "iss.weekP": "tydz. {a} (UTC) · {from} – {to}",
+    "iss.fortP": "tydz. {a}–{b} (UTC) · {from} – {to}",
+    "iss.excess": "Odpoczynek rozpoczęto o {t} po upływie terminu 6×24 h",
+    "iss.fMin": "Faktycznie {fact} (wymagane ≥ {limit}) · brakowało {diff}",
+    "iss.fMax": "Faktycznie {fact} (limit {limit}) · przekroczenie {diff}",
+    "iss.ref": "Rozp. 561/2006, art. {art} · załącznik III do dyrektywy 2006/22/WE, wiersz {row}",
+    "iss.refMsi": " · możliwe MSI: dodatkowy warunek tabeli (przerwa/odpoczynek) nie był sprawdzany",
+    "iss.refNone": "W załączniku III nie ma wiersza dla tego przypadku albo zależy on od danych, których brak: klasa nieokreślona",
+    "iss.bySev": "Wg wagi (28 dni)",
+    "iss.noneN": "bez klasy {n}",
+    "iss.older": "Starsze niż 28 dni ({n})",
     "shift.sum": "Jazda {drive} · praca {work} · gotowość {avail} · przerwy {brk}",
     "shift.extTag": "przedłużenie 10 h",
     "shift.manualTag": "wpis ręczny {t}",
@@ -2164,7 +2281,9 @@ root.Tacho={parseDDD,totals,breakCounter,withDownload,TYPES,sha256Hex};if(typeof
     const weekOf = m => weeks.find(x => x.start === weekStart(m));
 
     const issues = [];
-    const add = (where, level, code, text, at) => { const x = { level, code, text, at }; where.issues.push(x); issues.push(x); };
+    const add = (where, level, code, text, at, det) => { const x = { level, code, text, at }; if (det) Object.assign(x, det); where.issues.push(x); issues.push(x); };
+    // unknown time inside [a, b): a violation measured over it is a lower bound
+    const unknownIn = (a, b) => segs.some(s => s.t === 'unknown' && s.a < b && s.b > a);
     let reduced = 0;
     for (const sh of shifts) {
       const rb = sh.restBefore;
@@ -2174,17 +2293,24 @@ root.Tacho={parseDDD,totals,breakCounter,withDownload,TYPES,sha256Hex};if(typeof
       if (rb && rb.unknown) add(sh, 'warn', 'restUnknown', 'Отдых перед сменой содержит неизвестные интервалы', rb.a);
       // daily driving
       const wk = weekOf(sh.start);
-      if (sh.drive > R.driveExt) add(sh, 'violation', 'driveDay', 'Вождение за смену больше 10 ч', sh.start);
-      else if (sh.drive > R.driveDay) { sh.extended = true; if (wk) { wk.ext++; if (wk.ext > R.maxExtPerWeek) add(sh, 'violation', 'extCount', 'Третье и более продление до 10 ч за неделю', sh.start); } }
+      if (sh.drive > R.driveExt) {
+        const extGone = !!wk && wk.ext >= R.maxExtPerWeek; // both weekly extensions already used: the 9 h limit applies
+        add(sh, 'violation', 'driveDay', 'Вождение за смену больше 10 ч', sh.start,
+          { basis: extGone ? 'drive9' : 'drive10', kind: 'max', fact: sh.drive, limit: extGone ? R.driveDay : R.driveExt, from: sh.start, to: sh.end, partial: sh.unknown > 0 });
+      }
+      else if (sh.drive > R.driveDay) { sh.extended = true; if (wk) { wk.ext++; if (wk.ext > R.maxExtPerWeek) add(sh, 'violation', 'extCount', 'Третье и более продление до 10 ч за неделю', sh.start,
+          { basis: 'drive9', kind: 'max', fact: sh.drive, limit: R.driveDay, from: sh.start, to: sh.end, partial: sh.unknown > 0 }); } }
       // 4:30 rule
-      if (sh.breaks.overAt !== null) add(sh, 'violation', 'break', 'Вождение больше 4:30 без перерыва 45 мин (или 15 + 30)', sh.breaks.overAt);
+      if (sh.breaks.overAt !== null) add(sh, 'violation', 'break', 'Вождение больше 4:30 без перерыва 45 мин (или 15 + 30)', sh.breaks.overAt,
+        { basis: 'break', kind: 'max', fact: sh.breaks.max, limit: R.cont, from: null, to: null, partial: sh.breaks.uncertain || sh.unknown > 0 });
       // daily rest within 24 h of the shift start
       const winEnd = sh.start + DAY, r = sh.restAfter;
-      if (sh.span > DAY) { add(sh, 'violation', 'span', 'Смена длиннее 24 ч', sh.start); continue; }
+      if (sh.span > DAY) { add(sh, 'violation', 'span', 'Смена длиннее 24 ч', sh.start, { basis: null, kind: 'max', fact: sh.span, limit: DAY, from: sh.start, to: sh.end, partial: sh.unknown > 0 }); continue; }
       if (!r) {
         sh.restStatus = 'open';
         const restFrom = trailing ? trailing.a : tl.end;
-        if (tl.endKnown && restFrom > winEnd - R.restReduced) add(sh, 'violation', 'window', 'Суточный отдых не начат вовремя: 9 ч уже не помещаются в 24 ч от начала смены', winEnd - R.restReduced);
+        if (tl.endKnown && restFrom > winEnd - R.restReduced) add(sh, 'violation', 'window', 'Суточный отдых не начат вовремя: 9 ч уже не помещаются в 24 ч от начала смены', winEnd - R.restReduced,
+          { basis: null, kind: 'min', fact: null, limit: R.restReduced, from: sh.start, to: winEnd });
         continue;
       }
       const inWin = Math.min(r.b, winEnd) - r.a;
@@ -2194,14 +2320,22 @@ root.Tacho={parseDDD,totals,breakCounter,withDownload,TYPES,sha256Hex};if(typeof
       else if (inWin >= R.restReduced) {
         if (r.ongoing && r.b < winEnd) sh.restStatus = 'pending';
         else { sh.restStatus = 'reduced'; reduced++; sh.reducedNo = reduced;
-          if (reduced > R.maxReduced) add(sh, 'violation', 'reducedCount', 'Больше трёх сокращённых суточных отдыхов между недельными', r.a); }
+          if (reduced > R.maxReduced) add(sh, 'violation', 'reducedCount', 'Больше трёх сокращённых суточных отдыхов между недельными', r.a,
+            { basis: 'rest11', kind: 'min', fact: inWin, limit: R.restRegular, from: r.a, to: Math.min(r.b, winEnd), partial: r.unknown > 0 }); }
       } else if (r.ongoing && r.b < winEnd) sh.restStatus = 'pending';
-      else { sh.restStatus = 'short'; add(sh, 'violation', 'window', 'Суточный отдых не уложился в 24 ч от начала смены: в окне ' + hm(Math.max(0, inWin)) + ', нужно не меньше 9:00', r.a); }
+      else {
+        sh.restStatus = 'short';
+        const redOk = reduced < R.maxReduced; // a reduced rest was still available: 9 h was the requirement, otherwise 11 h
+        add(sh, 'violation', 'window', 'Суточный отдых не уложился в 24 ч от начала смены: в окне ' + hm(Math.max(0, inWin)) + ', нужно не меньше 9:00', r.a,
+          { basis: redOk ? 'rest9' : 'rest11', kind: 'min', fact: Math.max(0, inWin), limit: redOk ? R.restReduced : R.restRegular, from: r.a, to: Math.min(r.b, winEnd), partial: r.unknown > 0 });
+      }
       if (r.unknown && sh.restStatus !== 'pending') sh.restProven = false;
     }
     for (const w of weeks) {
-      if (w.drive > R.driveWeek) add(w, 'violation', 'week', 'Вождение за неделю больше 56 ч', w.start);
-      if (w.fortnight !== null && w.fortnight > R.driveFortnight) add(w, 'violation', 'fortnight', 'Вождение за две недели больше 90 ч', w.start);
+      if (w.drive > R.driveWeek) add(w, 'violation', 'week', 'Вождение за неделю больше 56 ч', w.start,
+        { basis: 'week', kind: 'max', fact: w.drive, limit: R.driveWeek, from: w.start, to: w.start + 7 * DAY, partial: unknownIn(w.start, w.start + 7 * DAY) });
+      if (w.fortnight !== null && w.fortnight > R.driveFortnight) add(w, 'violation', 'fortnight', 'Вождение за две недели больше 90 ч', w.start,
+        { basis: 'fortnight', kind: 'max', fact: w.fortnight, limit: R.driveFortnight, from: w.start - 7 * DAY, to: w.start + 7 * DAY, partial: unknownIn(w.start - 7 * DAY, w.start + 7 * DAY) });
     }
     // weekly rest no later than 6 x 24 h after the previous one
     const weekly = rests.filter(r => r.kind === 'weekly' || r.kind === 'weeklyReduced');
@@ -2209,7 +2343,8 @@ root.Tacho={parseDDD,totals,breakCounter,withDownload,TYPES,sha256Hex};if(typeof
       const prev = weekly[i - 1], w = weekly[i];
       if (w.a > prev.b + R.weeklyGap && !w.unknown && !prev.unknown) {
         const sh = prev.after || shifts[0];
-        add(sh, 'violation', 'weeklyGap', 'Недельный отдых начат позже 6×24 ч после предыдущего', prev.b + R.weeklyGap);
+        add(sh, 'violation', 'weeklyGap', 'Недельный отдых начат позже 6×24 ч после предыдущего', prev.b + R.weeklyGap,
+          { basis: 'gap6', kind: 'excess', fact: w.a - (prev.b + R.weeklyGap), limit: 0, from: prev.b + R.weeklyGap, to: w.a, partial: false });
       }
       if (w.kind === 'weeklyReduced' && !w.ongoing) w.compensation = R.weeklyRegular - w.len;
     }
@@ -2314,6 +2449,91 @@ root.Tacho={parseDDD,totals,breakCounter,withDownload,TYPES,sha256Hex};if(typeof
 
   const api = { R, mergeFiles, timeline, analyze, localDays, sums, weekStart, breaks, isoWeek, daySums };
   root.Shifts = api;
+  if (typeof module !== 'undefined') module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>/* TachoLab: severity classes of 561/2006 infringements. Pure data + lookup, no DOM, no network.
+
+   SOURCE OF THE NUMBERS. Directive 2006/22/EC, Annex III ("list of infringements and their weighting of gravity"),
+   section on Regulation (EC) No 561/2006, as replaced by Commission Regulation (EU) 2016/403 and updated by
+   Commission Delegated Directive (EU) 2024/846 of 14.03.2024 (OJ 31.05.2024, transposition by 14.02.2025).
+   Column order printed there: MSI | VSI | SI | MI  (most serious / very serious / serious / minor).
+   The same SI / VSI / MSI bands are printed in Annex I of Regulation 2016/403 (good repute of road transport operators);
+   that is a related but different classifier (no MI level).
+   Row ids (B1.., C1.., D1..) are the ones printed in Annex III of Delegated Directive 2024/846.
+
+   WHAT THIS IS NOT. A class of the infringement, not a fine, not a protocol of an inspector. National sanctions differ.
+   Several flags of one event must not be added up.
+
+   NOT VERIFIED VERBATIM (kept conservative):
+   - Rows B4 / B8 (daily driving exceeded by 50 % or more: 13:30 / 15:00): Annex I words MSI with an extra condition about
+     missing break / rest; the condition could not be read word for word. The result is therefore VSI with maybeMSI = true.
+   - Which side of each limit an "X" falls on in the printed table was read from the band order (ascending severity)
+     and agrees between Annex I (2016) and Annex III (2024) copies. Re-check against the EUR-Lex PDF before relying on it. */
+(function (root) {
+  'use strict';
+  const H = 60;
+  const LEVELS = Object.freeze(['MI', 'SI', 'VSI', 'MSI']);
+  const RANK = Object.freeze({ MI: 1, SI: 2, VSI: 3, MSI: 4 });
+
+  /* basis -> ascending bands. A band applies from `min` (inclusive, minutes) up to the next band's `min` (exclusive).
+     The first band starts at the limit itself: the engine only raises an issue once the limit is passed (or, for rest, missed). */
+  const TABLE = Object.freeze({
+    // Art. 6(1), daily driving, no extension available (9 h)
+    drive9: { art: '6(1)', rows: [
+      { min: 9 * H, level: 'MI', row: 'B1' }, { min: 10 * H, level: 'SI', row: 'B2' },
+      { min: 11 * H, level: 'VSI', row: 'B3' }, { min: 13.5 * H, level: 'VSI', row: 'B4', maybeMSI: true }] },
+    // Art. 6(1), daily driving extended to 10 h
+    drive10: { art: '6(1)', rows: [
+      { min: 10 * H, level: 'MI', row: 'B5' }, { min: 11 * H, level: 'SI', row: 'B6' },
+      { min: 12 * H, level: 'VSI', row: 'B7' }, { min: 15 * H, level: 'VSI', row: 'B8', maybeMSI: true }] },
+    // Art. 6(2), weekly driving 56 h
+    week: { art: '6(2)', rows: [
+      { min: 56 * H, level: 'MI', row: 'B9' }, { min: 60 * H, level: 'SI', row: 'B10' },
+      { min: 65 * H, level: 'VSI', row: 'B11' }, { min: 70 * H, level: 'MSI', row: 'B12' }] },
+    // Art. 6(3), two consecutive weeks 90 h
+    fortnight: { art: '6(3)', rows: [
+      { min: 90 * H, level: 'MI', row: 'B13' }, { min: 100 * H, level: 'SI', row: 'B14' },
+      { min: 105 * H, level: 'VSI', row: 'B15' }, { min: 112.5 * H, level: 'MSI', row: 'B16' }] },
+    // Art. 7, accumulated driving without a qualifying break (4:30)
+    break: { art: '7', rows: [
+      { min: 4.5 * H, level: 'MI', row: 'C1' }, { min: 5 * H, level: 'SI', row: 'C2' }, { min: 6 * H, level: 'VSI', row: 'C3' }] },
+    // Art. 8(6), weekly rest started after 6 x 24 h: measured by the excess, not by the limit
+    gap6: { art: '8(6)', excess: true, rows: [
+      { min: 0, level: 'MI', row: 'D19' }, { min: 3 * H, level: 'SI', row: 'D20' }, { min: 12 * H, level: 'VSI', row: 'D21' }] }
+  });
+  /* Rest rows are "at least X": the LESS rest, the more serious. Bands are listed by `below` (exclusive upper bound of the
+     rest, minutes) in ascending order of rest length. */
+  const REST = Object.freeze({
+    rest11: { art: '8(2)', rows: [ // daily rest, reduced rest not available (11 h)
+      { below: 8.5 * H, level: 'VSI', row: 'D3' }, { below: 10 * H, level: 'SI', row: 'D2' }, { below: 11 * H, level: 'MI', row: 'D1' }] },
+    rest9: { art: '8(2)', rows: [ // reduced daily rest (9 h); the same numbers hold for the second part of a split rest (D7-D9)
+      { below: 7 * H, level: 'VSI', row: 'D6' }, { below: 8 * H, level: 'SI', row: 'D5' }, { below: 9 * H, level: 'MI', row: 'D4' }] }
+  });
+
+  /* issue: {basis, kind, fact, partial} from shifts.js analyze(). Returns
+     {level, row, art, maybeMSI, partial} or null when the infringement has no unambiguous row (then the UI says so). */
+  function classify(issue) {
+    if (!issue || !issue.basis || !Number.isFinite(issue.fact)) return null;
+    const t = TABLE[issue.basis];
+    let hit = null;
+    if (t) {
+      if (!(issue.kind === 'max' || issue.kind === 'excess')) return null;
+      if (issue.kind === 'max' && !(issue.fact > issue.limit)) return null; // not an infringement: nothing to classify
+      if (issue.kind === 'excess' && !(issue.fact > 0)) return null;
+      for (const b of t.rows) if (issue.fact >= b.min) hit = b; // the first band is "exceeds the limit", so a smaller fact finds none
+      if (!hit && issue.kind === 'max') hit = t.rows[0];
+    } else if (REST[issue.basis]) {
+      if (issue.kind !== 'min' || !(issue.fact < issue.limit)) return null;
+      hit = REST[issue.basis].rows.find(b => issue.fact < b.below) || null;
+    }
+    if (!hit) return null;
+    const meta = t || REST[issue.basis];
+    return { level: hit.level, row: hit.row, art: meta.art, maybeMSI: !!hit.maybeMSI, partial: !!issue.partial };
+  }
+
+  const api = { LEVELS, RANK, TABLE, REST, classify };
+  root.Severity = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script><script>/* TachoLab 0.3: independent, deliberately bounded rules, no network. */
@@ -2610,14 +2830,59 @@ function renderNow(v) {
   box.append(tabs);
   if (tab === 'rest') nowRest(box, s, v); else nowWork(box, s, left);
 }
-function issueRow(i) { const r = el('div', undefined, 'issue ' + i.level); r.append(el('span', i.level === 'violation' ? '⚠ ' : i.level === 'warn' ? '• ' : 'ℹ '), document.createTextNode(I18n.core(i.text))); return r; }
+// Severity class of a violation (Annex III of Directive 2006/22/EC). null class = no unambiguous row: say so, do not guess.
+const sevWord = lvl => (lvl === 'MI' ? T('sev.MI') : lvl === 'SI' ? T('sev.SI') : lvl === 'VSI' ? T('sev.VSI') : T('sev.MSI'));
+const issueTitles = { driveDay: () => T('iss.t.driveDay'), extCount: () => T('iss.t.extCount'), break: () => T('iss.t.break'), span: () => T('iss.t.span'),
+  window: () => T('iss.t.window'), reducedCount: () => T('iss.t.reducedCount'), week: () => T('iss.t.week'), fortnight: () => T('iss.t.fortnight'), weeklyGap: () => T('iss.t.weeklyGap') };
+const issueTitle = code => (issueTitles[code] ? issueTitles[code]() : null);
+function sevBadge(i) {
+  const c = Severity.classify(i);
+  const b = el('span', undefined, 'sev ' + (c ? c.level : 'none'));
+  b.textContent = c ? '▲'.repeat(Severity.RANK[c.level]) + '\u00a0' + (c.partial ? '≥\u00a0' : '') + c.level + (c.maybeMSI ? '+' : '') : T('sev.none');
+  b.title = c ? sevWord(c.level) + (c.partial ? T('sev.atLeast') : '') : T('sev.noneTip');
+  return b;
+}
+function issueRow(i) {
+  const r = el('div', undefined, 'issue ' + i.level);
+  r.append(el('span', i.level === 'violation' ? '⚠ ' : i.level === 'warn' ? '• ' : 'ℹ '), document.createTextNode(I18n.core(i.text)));
+  if (i.level === 'violation' && i.kind) r.append(document.createTextNode(' '), sevBadge(i));
+  return r;
+}
+function issuePeriod(i) {
+  if (i.from === null || i.from === undefined) return T('iss.exceededAt', { t: dtLocal(i.at) });
+  if (i.code === 'week') return T('iss.weekP', { a: Shifts.isoWeek(i.from).week, from: dUTC(i.from), to: dUTC(i.to - 1) });
+  if (i.code === 'fortnight') return T('iss.fortP', { a: Shifts.isoWeek(i.from).week, b: Shifts.isoWeek(i.to - 7 * 1440).week, from: dUTC(i.from), to: dUTC(i.to - 1) });
+  return dtLocal(i.from) + ' → ' + (sameDay(i.from, i.to) ? '' : dLocal(i.to) + ' ') + tLocal(i.to);
+}
+function issueFact(i) {
+  if (!Number.isFinite(i.fact)) return null;
+  // unknown time: driving is at least this much, rest is at most this much
+  const lb = i.partial ? (i.kind === 'min' ? T('sev.atMost') : T('sev.atLeast')) : '';
+  if (i.kind === 'excess') return T('iss.excess', { t: fmt(i.fact) }) + lb;
+  if (i.kind === 'min') return T('iss.fMin', { fact: fmt(i.fact), limit: fmt(i.limit), diff: fmt(i.limit - i.fact) }) + lb;
+  return T('iss.fMax', { fact: fmt(i.fact), limit: fmt(i.limit), diff: fmt(i.fact - i.limit) }) + lb;
+}
+function violationCard(i) {
+  const c = Severity.classify(i), box = el('div', undefined, 'viol' + (c ? ' ' + c.level : '')), title = issueTitle(i.code), text = I18n.core(i.text);
+  const head = el('div', undefined, 'sectionhead');
+  head.append(el('strong', title || text), sevBadge(i));
+  box.append(head, el('small', issuePeriod(i)));
+  const f = issueFact(i); if (f) box.append(el('div', f, 'vfact'));
+  if (title && text !== title) box.append(el('small', text));
+  box.append(el('small', c ? T('iss.ref', { art: c.art, row: c.row }) + (c.maybeMSI ? T('iss.refMsi') : '') : T('iss.refNone'), 'ref'));
+  return box;
+}
 function renderIssues(v) {
   const box = $('issuecard'); box.replaceChildren();
   const all = v.A.issues.filter(i => i.level === 'violation');
-  const since = v.tl.end - 28 * 1440, recent = all.filter(i => i.at >= since);
+  const since = v.tl.end - 28 * 1440, recent = all.filter(i => i.at >= since), older = all.filter(i => i.at < since);
   box.append(el('h2', T('issues.title')));
   box.append(kv(T('issues.28d'), String(recent.length), recent.length ? 'warnrow' : ''), kv(T('issues.all'), String(all.length)));
-  for (const i of recent.slice().reverse()) { const r = issueRow(i); r.append(el('small', dtLocal(i.at))); box.append(r); }
+  const by = {}; for (const i of recent) { const c = Severity.classify(i), k = c ? c.level : '—'; by[k] = (by[k] || 0) + 1; }
+  const parts = [...Severity.LEVELS.slice().reverse(), '—'].filter(k => by[k]).map(k => (k === '—' ? T('iss.noneN', { n: by[k] }) : k + ' ' + by[k]));
+  if (parts.length) box.append(kv(T('iss.bySev'), parts.join(' · ')));
+  for (const i of recent.slice().reverse()) box.append(violationCard(i));
+  if (older.length) { const d = el('details'); d.append(el('summary', T('iss.older', { n: older.length }))); for (const i of older.slice().reverse()) d.append(violationCard(i)); box.append(d); }
   box.append(el('p', T('issues.note'), 'note'));
 }
 const wkNo = m => Shifts.isoWeek(Shifts.weekStart(m)).week;
