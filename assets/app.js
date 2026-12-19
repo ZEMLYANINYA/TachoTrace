@@ -4,7 +4,7 @@
 const $ = id => document.getElementById(id);
 const act = t => T('act.' + t); // activity names come from the dictionary, never from code
 const key = 'tacholab-v1';
-let state = { files: [], calc: [] }, active = null, day = 0, storageError = '', view = null, viewMode = 'shifts', shown = 14;
+let state = { files: [], calc: [] }, active = null, day = 0, storageError = '', view = null, viewMode = 'shifts', shown = 14, shownWeeks = 8, nowTab = null;
 const parsedCache = new Map();
 
 function el(tag, txt, cls) { const x = document.createElement(tag); if (txt !== undefined) x.textContent = txt; if (cls) x.className = cls; return x; }
@@ -14,9 +14,13 @@ function clock(m) { return fmt(m).padStart(5, '0'); }
 const p2 = n => String(n).padStart(2, '0');
 const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
 function tLocal(m) { const d = new Date(m * 60000); return p2(d.getHours()) + ':' + p2(d.getMinutes()); }
-function wd(d) { const w = new Intl.DateTimeFormat(I18n.tag(), { weekday: 'short' }).format(d); return w.charAt(0).toUpperCase() + w.slice(1); }
-function dLocal(m) { const d = new Date(m * 60000); return wd(d) + ' ' + p2(d.getDate()) + '.' + p2(d.getMonth() + 1); }
+function wd(d, utc) { const w = new Intl.DateTimeFormat(I18n.tag(), utc ? { weekday: 'short', timeZone: 'UTC' } : { weekday: 'short' }).format(d); return w.charAt(0).toUpperCase() + w.slice(1); }
+// NBSP keeps a date ("Mon 23.11") in one piece when a narrow row wraps; date and time may still wrap apart (at 200% font scale a joined date+time is wider than its column)
+function dLocal(m) { const d = new Date(m * 60000); return wd(d) + '\u00a0' + p2(d.getDate()) + '.' + p2(d.getMonth() + 1); }
 function dtLocal(m) { return dLocal(m) + ' ' + tLocal(m); }
+// UTC day labels: the tachograph (and the rules) count weeks and days in UTC
+function dUTC(m) { const d = new Date(m * 60000); return wd(d, true) + ' ' + p2(d.getUTCDate()) + '.' + p2(d.getUTCMonth() + 1); }
+function dUTCshort(m) { const d = new Date(m * 60000); return wd(d, true) + '\u00a0' + p2(d.getUTCDate()); }
 function sameDay(a, b) { return new Date(a * 60000).toDateString() === new Date(b * 60000).toDateString(); }
 function tzLabel() {
   let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* old WebView */ }
@@ -103,7 +107,7 @@ function row(t, title, sub, value) {
 function showFile(f) {
   const full = f.demo ? f : withDays(f);
   if (!full) { UI.alert(T('file.unparsable')); return; }
-  active = full; view = null; shown = 14;
+  active = full; view = null; shown = 14; shownWeeks = 8; nowTab = null;
   viewMode = f.demo ? 'days' : 'shifts';
   const v = currentView(); day = v ? v.local.length - 1 : 0;
   renderOverview(); go('overview');
@@ -115,19 +119,70 @@ function renderOverview() {
   if (!active) return;
   const v = currentView(); if (!v) return;
   document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === viewMode));
-  $('shiftview').hidden = viewMode !== 'shifts'; $('dayview').hidden = viewMode !== 'days';
-  $('tzinfo').textContent = T('overview.tz', { tz: tzLabel() });
-  if (viewMode === 'shifts') renderShifts(v); else renderDay();
+  $('shiftview').hidden = viewMode !== 'shifts'; $('weekview').hidden = viewMode !== 'weeks'; $('dayview').hidden = viewMode !== 'days';
+  $('tzinfo').textContent = viewMode === 'weeks' ? T('overview.tzWeeks') : T('overview.tz', { tz: tzLabel() });
+  if (viewMode === 'shifts') renderShifts(v); else if (viewMode === 'weeks') renderWeeks(v); else renderDay();
 }
 
 // ---------- shifts ----------
-const restKind = t => T('rest.' + (t === 'dailyShort' ? 'daily' : t));
 const restStatusText = st => (st && st !== 'open' ? T('rs.' + st) : '');
-function kv(label, value, cls) { const r = el('div', undefined, 'event' + (cls ? ' ' + cls : '')); r.append(el('div', label), el('strong', value)); return r; }
+// value is a string or a DOM node (pips)
+function kv(label, value, cls) { const r = el('div', undefined, 'event kv' + (cls ? ' ' + cls : '')), v = el('strong'); v.append(value); r.append(el('div', label), v); return r; }
+// n of max as filled dots; unknown is never drawn as zero (UI-027)
+function pips(left, max) {
+  const w = el('span', undefined, 'nw');
+  if (left === null || left === undefined) { w.textContent = T('common.unknown'); return w; }
+  const p = el('span', undefined, 'pips'); p.setAttribute('role', 'img'); p.setAttribute('aria-label', T('pips.aria', { left, max }));
+  for (let i = 0; i < max; i++) p.append(el('i', undefined, i < left ? 'on' : ''));
+  w.append(p, document.createTextNode(' ' + T('pips.of', { left, max }))); return w;
+}
 function dlSrc(src) { return src === 'ble' ? T('dl.ble') : src === 'name' ? T('dl.name') : ''; }
 function dlText(v) {
   if (!v.dl) return T('dl.unknown');
   return T('dl.at', { t: dtLocal(Math.floor(v.dl / 60000)) }) + dlSrc(v.dlSource);
+}
+// "Now" is split like an inspector's screen: limits and next rests (Work) / the current rest and its possible ends (Rest)
+function nowWork(box, s, left) {
+  const inShift = s.mode === 'shift' || s.mode === 'break';
+  box.append(el('h3', T('nw.hDrive')));
+  if (inShift) {
+    box.append(kv(T('now.shiftOn'), T('now.from', { t: dtLocal(s.shiftStart) })));
+    if (s.mode === 'break') box.append(kv(T('now.break'), fmt(s.breakSoFar)));
+    box.append(kv(T('now.shiftDrive'), fmt(s.shiftDrive)));
+    box.append(kv(T('now.left9'), left('shiftLeftNoExt', s.shiftLeftNoExt)));
+    if (s.extAvailable) box.append(kv(T('now.ext10'), left('shiftLeft', s.shiftLeft)));
+    box.append(kv(T('now.contLeft'), s.contLeft === null ? T('common.unknown') : fmt(s.contLeft), s.contLeft !== null && s.contLeft < 30 ? 'warnrow' : ''));
+    if (s.firstPartTaken) box.append(el('small', T('now.firstPart')));
+  } else if (s.mode === 'rest') box.append(el('p', T('nw.restNow'), 'muted'));
+  else box.append(el('p', T('now.none'), 'muted'));
+  box.append(kv(T('nw.ext2'), pips(s.extLeft, 2)));
+  box.append(kv(T('now.weekDrive'), fmt(s.weekDrive)), kv(T('nw.weekLeft'), left('weekLeft', s.weekLeft)));
+  if (s.fortnightLeft !== null && s.fortnightLeft !== undefined) box.append(kv(T('now.fortnight'), left('fortnightLeft', s.fortnightLeft)));
+  if (inShift || s.weeklyDeadline) box.append(el('h3', T('nw.hNext')));
+  if (inShift) {
+    box.append(kv(T('now.restBy'), dtLocal(s.restBy)));
+    if (s.restBySplit) box.append(kv(T('now.restBySplit'), dtLocal(s.restBySplit)));
+    else if (s.restByReduced) box.append(kv(T('now.restByReduced'), dtLocal(s.restByReduced)));
+    box.append(kv(T('nw.redLeft'), pips(s.reducedLeft, 3)));
+  }
+  if (s.weeklyDeadline) box.append(kv(T('now.weeklyDeadline'), dtLocal(s.weeklyDeadline)));
+}
+function nowRest(box, s, v) {
+  if (s.mode === 'rest') {
+    box.append(el('h3', T('nw.hCur')), kv(T('now.restOn'), T('now.restFrom', { t: dtLocal(s.restStart), d: fmt(s.restSoFar) })));
+    box.append(el('h3', T('nw.hEnd')));
+    if (s.canStartReduced) box.append(kv(T('now.red9'), dtLocal(s.canStartReduced)));
+    box.append(kv(T('now.reg11'), dtLocal(s.canStartRegular)), kv(T('now.weekly24'), dtLocal(s.weeklyAt)), kv(T('now.weekly45'), dtLocal(s.weeklyFullAt)));
+    box.append(kv(T('nw.redLeft'), pips(s.reducedLeft, 3)));
+  } else box.append(el('p', T('nw.noRest'), 'muted'));
+  const lw = v.A.rests.filter(r => r.kind === 'weekly' || r.kind === 'weeklyReduced').pop();
+  if (lw) {
+    box.append(el('h3', T('nw.hLast')));
+    box.append(kv(lw.kind === 'weekly' ? T('nw.lwRegular') : T('nw.lwReduced'), fmt(lw.len) + (lw.ongoing ? ' ' + T('common.ongoing') : '')), kv(T('nw.lwStart'), dtLocal(lw.a)));
+    if (!lw.ongoing) box.append(kv(T('nw.lwEnd'), dtLocal(lw.b)));
+    if (lw.unknown) box.append(kv(T('nw.lwUnknown'), fmt(lw.unknown), 'warnrow'));
+    if (lw.compensation) box.append(kv(T('nw.lwComp'), fmt(lw.compensation)), el('small', T('nw.lwCompNote')));
+  }
 }
 function renderNow(v) {
   const box = $('nowcard'); box.replaceChildren();
@@ -135,25 +190,13 @@ function renderNow(v) {
   const left = (name, value) => UI.atLeast(fmt(value), lb.has(name));
   box.append(el('h2', T('now.title')), el('small', dlText(v)));
   if (!s || !s.known) { box.append(el('p', T('now.noDl'), 'note')); return; }
-  if (s.mode === 'rest') {
-    box.append(kv(T('now.restOn'), T('now.restFrom', { t: tLocal(s.restStart), d: fmt(s.restSoFar) })));
-    if (s.canStartReduced) box.append(kv(T('now.red9', { n: s.reducedLeft }), T('now.from', { t: dtLocal(s.canStartReduced) })));
-    box.append(kv(T('now.reg11'), T('now.from', { t: dtLocal(s.canStartRegular) })), kv(T('now.weekly24'), dtLocal(s.weeklyAt)), kv(T('now.weekly45'), dtLocal(s.weeklyFullAt)));
-  } else if (s.mode === 'shift' || s.mode === 'break') {
-    box.append(kv(T('now.shiftOn'), T('now.from', { t: dtLocal(s.shiftStart) })));
-    if (s.mode === 'break') box.append(kv(T('now.break'), fmt(s.breakSoFar)));
-    box.append(kv(T('now.shiftDrive'), fmt(s.shiftDrive)));
-    box.append(kv(T('now.left9'), left('shiftLeftNoExt', s.shiftLeftNoExt)));
-    if (s.extAvailable) box.append(kv(T('now.ext10'), T('now.extVal', { t: left('shiftLeft', s.shiftLeft), n: s.extLeft === null || s.extLeft === undefined ? T('common.unknown') : s.extLeft })));
-    box.append(kv(T('now.contLeft'), s.contLeft === null ? T('common.unknown') : fmt(s.contLeft), s.contLeft !== null && s.contLeft < 30 ? 'warnrow' : ''));
-    if (s.firstPartTaken) box.append(el('small', T('now.firstPart')));
-    box.append(kv(T('now.restBy'), dtLocal(s.restBy)));
-    if (s.restBySplit) box.append(kv(T('now.restBySplit'), dtLocal(s.restBySplit)));
-    else if (s.restByReduced) box.append(kv(T('now.restByReduced', { n: s.reducedLeft }), dtLocal(s.restByReduced)));
-  } else box.append(el('p', T('now.none'), 'muted'));
-  box.append(kv(T('now.weekDrive'), T('now.weekVal', { drive: fmt(s.weekDrive), left: left('weekLeft', s.weekLeft) })));
-  if (s.fortnightLeft !== null && s.fortnightLeft !== undefined) box.append(kv(T('now.fortnight'), left('fortnightLeft', s.fortnightLeft)));
-  if (s.weeklyDeadline) box.append(kv(T('now.weeklyDeadline'), dtLocal(s.weeklyDeadline)));
+  const tab = nowTab || (s.mode === 'rest' ? 'rest' : 'work'), tabs = el('div', undefined, 'seg mini');
+  for (const [id, label] of [['work', T('nw.tabWork')], ['rest', T('nw.tabRest')]]) {
+    const b = el('button', label); if (id === tab) b.className = 'on';
+    b.setAttribute('aria-pressed', id === tab ? 'true' : 'false'); b.onclick = () => { nowTab = id; renderNow(v); }; tabs.append(b);
+  }
+  box.append(tabs);
+  if (tab === 'rest') nowRest(box, s, v); else nowWork(box, s, left);
 }
 function issueRow(i) { const r = el('div', undefined, 'issue ' + i.level); r.append(el('span', i.level === 'violation' ? '⚠ ' : i.level === 'warn' ? '• ' : 'ℹ '), document.createTextNode(I18n.core(i.text))); return r; }
 function renderIssues(v) {
@@ -164,6 +207,26 @@ function renderIssues(v) {
   box.append(kv(T('issues.28d'), String(recent.length), recent.length ? 'warnrow' : ''), kv(T('issues.all'), String(all.length)));
   for (const i of recent.slice().reverse()) { const r = issueRow(i); r.append(el('small', dtLocal(i.at))); box.append(r); }
   box.append(el('p', T('issues.note'), 'note'));
+}
+const wkNo = m => Shifts.isoWeek(Shifts.weekStart(m)).week;
+function weekTag(r) {
+  const a = wkNo(r.a), b = wkNo(r.b - 1);
+  return a === b ? T('rc.wk', { a }) : T('rc.wk2', { a, b }); // a weekly rest spanning two weeks may be attributed to either, so both are shown
+}
+// A rest is its own card in the ribbon (weekly ones are highlighted); sh = the shift before it, which carries the daily-rest verdict.
+function restCard(r, sh) {
+  const weekly = r.kind === 'weekly' || r.kind === 'weeklyReduced';
+  const title = r.kind === 'weekly' ? T('rc.weekly') : r.kind === 'weeklyReduced' ? T('rc.weeklyReduced') : T('rc.daily');
+  const c = el('div', undefined, 'panel restcard' + (weekly ? ' weekly' : '')), head = el('div', undefined, 'sectionhead');
+  head.append(el('strong', title), el('span', fmt(r.len), 'badge'));
+  c.append(head, el('small', dtLocal(r.a) + ' → ' + (sameDay(r.a, r.b) ? '' : dLocal(r.b) + ' ') + tLocal(r.b) + (r.ongoing ? ' ' + T('common.ongoing') : '') + (weekly ? ' · ' + weekTag(r) : '')));
+  const bits = [], st = !weekly && sh ? sh.restStatus : null;
+  if (st && st !== 'pending' && st !== 'open') bits.push(restStatusText(st) + (st === 'reduced' && sh.reducedNo ? ' №' + sh.reducedNo : ''));
+  if (r.unknown) bits.push(T('shift.unknownPart', { t: fmt(r.unknown) }));
+  if (r.manual) bits.push(T('rc.manual'));
+  if (r.compensation) bits.push(T('shift.compPart', { t: fmt(r.compensation) }));
+  if (bits.length) c.append(el('p', bits.join(' · '), 'restline' + (st === 'short' ? ' error' : '')));
+  return c;
 }
 function shiftCard(sh) {
   const c = el('div', undefined, 'panel shift');
@@ -176,12 +239,6 @@ function shiftCard(sh) {
   const brk = sh.rest;
   const tags = [(sh.extended ? T('shift.extTag') : ''), (sh.manual ? T('shift.manualTag', { t: fmt(sh.manual) }) : '')].filter(Boolean);
   c.append(el('small', [T('shift.sum', { drive: fmt(sh.drive), work: fmt(sh.work), avail: fmt(sh.availability), brk: fmt(brk) }), ...tags].join(' · ')));
-  if (sh.restAfter) {
-    const r = sh.restAfter, parts = [T('shift.restAfter', { len: fmt(r.len) }) + (r.ongoing ? ' ' + T('common.ongoing') : ''), restKind(r.kind) + (sh.restStatus && (r.kind === 'daily' || r.kind === 'dailyShort') ? ', ' + restStatusText(sh.restStatus) + (sh.reducedNo ? ' №' + sh.reducedNo : '') : '')];
-    if (r.unknown) parts.push(T('shift.unknownPart', { t: fmt(r.unknown) }));
-    if (r.compensation) parts.push(T('shift.compPart', { t: fmt(r.compensation) }));
-    c.append(el('p', parts.join(' · '), 'restline'));
-  }
   for (const i of sh.issues) c.append(issueRow(i));
   const det = el('details'), sum = el('summary', T('shift.records', { n: sh.segs.length })); det.append(sum);
   det.addEventListener('toggle', () => {
@@ -196,11 +253,54 @@ function renderShifts(v) {
   const list = $('shiftlist'); list.replaceChildren();
   const sh = v.A.shifts.slice().reverse();
   if (!sh.length) list.append(el('p', T('shifts.none'), 'muted'));
-  for (const s of sh.slice(0, shown)) list.append(shiftCard(s));
+  for (const s of sh.slice(0, shown)) {
+    const g = el('div', undefined, 'group');
+    if (s.restAfter) g.append(restCard(s.restAfter, s)); // newest first: the rest after a shift is drawn above it
+    g.append(shiftCard(s)); list.append(g);
+  }
+  const lead = v.A.rests[0];
+  if (lead && !lead.before && sh.length <= shown) list.append(restCard(lead, null)); // the data begins with a rest
   $('moreshifts').hidden = sh.length <= shown;
   $('shiftinfo').textContent = T('shifts.info', { gen: v.generation, n: v.A.shifts.length }) + (v.files > 1 ? T('shifts.merged', { n: v.files }) : '') + ' · ' + (v.demo ? T('common.demo') : T('common.unsigned'));
 }
 $('moreshifts').onclick = () => { shown += 14; renderOverview(); };
+
+// ---------- weeks (UTC Mon-Sun, as the rules count them) ----------
+function weekCard(v, w) {
+  const R = Shifts.R, iso = Shifts.isoWeek(w.start);
+  const viol = v.A.issues.filter(i => i.level === 'violation' && Shifts.weekStart(i.at) === w.start);
+  const c = el('div', undefined, 'panel week' + (viol.length ? ' bad' : '')), head = el('div', undefined, 'sectionhead');
+  head.append(el('strong', T('wk.title', { n: iso.week, a: dUTC(w.start), b: dUTC(w.start + 6 * 1440) })), el('span', fmt(w.drive) + ' / 56:00', 'badge' + (w.drive > R.driveWeek ? ' bad' : '')));
+  c.append(head);
+  const rows = Shifts.daySums(v.tl, w.start, 7), g = el('div', undefined, 'wk'), tot = { drive: 0, work: 0, availability: 0, unknown: 0 }, F = Object.keys(tot);
+  const hd = (cls, txt) => { const x = el('span', undefined, 'h'); if (cls) x.append(el('i', undefined, 'dot ' + cls)); x.append(document.createTextNode(txt)); return x; };
+  g.append(hd('', ''), hd('drive', T('wk.hDrive')), hd('work', T('wk.hWork')), hd('availability', T('wk.hAvail')), hd('unknown', T('wk.hUnk')));
+  for (const d of rows) {
+    const lab = el('span', dUTCshort(d.start)); lab.title = dUTC(d.start); g.append(lab);
+    for (const f of F) { tot[f] += d[f]; g.append(d[f] ? el('span', fmt(d[f])) : el('span', d.covered ? '–' : '·', 'z')); }
+  }
+  g.append(el('span', 'Σ', 'tot'));
+  for (const f of F) g.append(el('span', tot[f] ? fmt(tot[f]) : '–', 'tot' + (f === 'drive' && tot.drive > R.driveWeek ? ' bad' : '')));
+  c.append(g);
+  const cov = rows.filter(d => d.covered > 0).length, meta = [];
+  if (w.fortnight !== null) meta.push(T('wk.fortnight', { t: fmt(w.fortnight) }));
+  if (cov < 7) meta.push(T('wk.cov', { n: cov }));
+  if (meta.length) c.append(el('small', cap(meta.join(' · ')), 'restline'));
+  for (const i of w.issues) c.append(issueRow(i));
+  const inShifts = viol.length - w.issues.filter(i => i.level === 'violation').length;
+  if (inShifts > 0) c.append(el('div', T('wk.inShifts', { n: inShifts }), 'issue violation'));
+  return c;
+}
+function renderWeeks(v) {
+  const list = $('weeklist'); list.replaceChildren();
+  const ws = v.A.weeks.slice().reverse();
+  if (!ws.length) list.append(el('p', T('wk.none'), 'muted'));
+  for (const w of ws.slice(0, shownWeeks)) list.append(weekCard(v, w));
+  if (ws.length) list.append(el('p', T('wk.note'), 'note'));
+  $('moreweeks').hidden = ws.length <= shownWeeks;
+  $('weekinfo').textContent = T('wk.info', { gen: v.generation, n: v.A.weeks.length }) + ' · ' + (v.demo ? T('common.demo') : T('common.unsigned'));
+}
+$('moreweeks').onclick = () => { shownWeeks += 8; renderOverview(); };
 
 // ---------- local calendar days ----------
 function renderDay() {
@@ -350,7 +450,7 @@ $('clearall').onclick = async () => {
   });
   if (changed) { state = { ...state, files }; try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) { /* retried on next save */ } }
 })();
-if (state.files.length) { const last = state.files[state.files.length - 1]; active = withDays(last); if (active) { day = (currentView() || { local: [1] }).local.length - 1; if (UI.get('view') === 'days') viewMode = 'days'; } }
+if (state.files.length) { const last = state.files[state.files.length - 1]; active = withDays(last); if (active) { day = (currentView() || { local: [1] }).local.length - 1; if (UI.get('view') === 'days' || UI.get('view') === 'weeks') viewMode = UI.get('view'); } }
 renderOverview(); renderCalc(); renderFiles();
 // re-render everything that holds generated text (language switch keeps state, UI-003)
 function rerenderAll() { UI.resay(); renderOverview(); renderCalc(); renderFiles(); if (typeof renderJournal === 'function') renderJournal(); if (typeof rerunResults === 'function') rerunResults(); }

@@ -31,6 +31,17 @@ function syntheticDDD() {
   return Buffer.from(file).toString('base64');
 }
 
+// one-day card whose last day ends in an open break inside a shift (same bytes as the Bluetooth fixture of tests/golden_ru.js).
+// Imported with a download moment inside that day, the Now card is "known" and in shift mode (Work tab with limits).
+function shiftDDD() {
+  const d0 = Math.floor(Date.UTC(2026, 10, 20) / 1000), DAY = 86400;
+  const mk = (sec, ch) => { const len = 12 + 2 * ch.length, b = new Uint8Array(len); b[2] = len >> 8; b[3] = len & 255; b[4] = sec >>> 24; b[5] = (sec >>> 16) & 255; b[6] = (sec >>> 8) & 255; b[7] = sec & 255; ch.forEach(([m, a], i) => { const x = (a << 11) | m; b[12 + 2 * i] = x >> 8; b[13 + 2 * i] = x & 255; }); return b; };
+  const r = mk(d0 + 3 * DAY, [[0, 0], [300, 3], [600, 0]]);
+  const data = new Uint8Array(4 + r.length); data.set(r, 4);
+  const f = new Uint8Array(5 + data.length); f.set([0x05, 0x04, 0x02, data.length >> 8, data.length & 255]); f.set(data, 5);
+  return Buffer.from(f).toString('base64');
+}
+
 async function launch() {
   const pw = loadPlaywright();
   const exe = process.env.CHROME_PATH || (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined);
@@ -38,7 +49,7 @@ async function launch() {
 }
 
 // Opens a fresh page with preferences preset (locale/theme), clock frozen, optional data loaded.
-async function openApp(browser, bundlePath, { width, height, theme = 'dark', locale = 'ru', fontScale = 1, withData = true, tz = 'Europe/Warsaw', ui = {} }) {
+async function openApp(browser, bundlePath, { width, height, theme = 'dark', locale = 'ru', fontScale = 1, withData = true, tz = 'Europe/Warsaw', ui = {}, dlAt = Date.UTC(2026, 10, 24, 12, 0) }) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, timezoneId: tz, locale: locale === 'pl' ? 'pl-PL' : locale === 'en' ? 'en-GB' : 'ru-RU', reducedMotion: 'reduce', colorScheme: theme === 'light' ? 'light' : 'dark' });
   const page = await ctx.newPage();
   const errors = [];
@@ -50,10 +61,10 @@ async function openApp(browser, bundlePath, { width, height, theme = 'dark', loc
   // CSSOM writes are allowed by the CSP (only style attributes / <style> injection are blocked) - keeps the CSP in force during tests
   if (fontScale !== 1) await page.evaluate(v => document.documentElement.style.setProperty('--fs-scale', String(v)), fontScale);
   if (withData) {
-    await page.evaluate(([b64, at]) => window.tacholabImport('card_20261203_2150.ddd', b64, at), [syntheticDDD(), Date.UTC(2026, 10, 24, 12, 0)]);
+    await page.evaluate(([b64, at]) => window.tacholabImport('card_20261203_2150.ddd', b64, at), [syntheticDDD(), dlAt]);
     await page.waitForTimeout(50);
   }
   return { ctx, page, errors };
 }
 
-module.exports = { launch, openApp, syntheticDDD, loadPlaywright };
+module.exports = { launch, openApp, syntheticDDD, shiftDDD, loadPlaywright };

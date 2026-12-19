@@ -3,7 +3,7 @@
 // Matrix: viewport x language x font scale (dark theme) + a light-theme pass that must produce IDENTICAL geometry (themes change colour only, UI-019).
 'use strict';
 const path = require('path');
-const { launch, openApp } = require('./ui_harness');
+const { launch, openApp, shiftDDD } = require('./ui_harness');
 const bundle = path.resolve(process.argv[2] || 'assets/bundle.html');
 const quick = process.argv.includes('--quick');
 const SCREENS = ['overview', 'calc', 'journal', 'plan', 'finance', 'files', 'settings'];
@@ -86,7 +86,7 @@ async function overlayCheck(page, vw, vh) {
     const { ctx, page, errors } = await openApp(browser, bundle, { width: vw, height: vh, theme: 'dark', locale, fontScale: scale });
     for (const screen of SCREENS) {
       await page.evaluate(id => document.querySelector(`nav [data-go="${id}"]`).click(), screen);
-      if (screen === 'overview') for (const v of ['shifts', 'days']) {
+      if (screen === 'overview') for (const v of ['shifts', 'weeks', 'days']) { // UI stage A adds the weeks view
         await page.evaluate(x => document.querySelector(`[data-view="${x}"]`).click(), v);
         const r = await page.evaluate(inspect, { screen, vw }); checks++; r.out.forEach(m => bad(`${cfg} overview-${v}`, m)); sigDark.set(`${cfg}|overview-${v}`, r.sig);
       } else {
@@ -96,6 +96,19 @@ async function overlayCheck(page, vw, vh) {
         if (screen === 'finance') await page.evaluate(() => { for (const id of ['fcalc', 'tcalc', 'gcalc', 'postcalc']) document.getElementById(id).click(); });
         const r = await page.evaluate(inspect, { screen, vw }); checks++; r.out.forEach(m => bad(`${cfg} ${screen}`, m)); sigDark.set(`${cfg}|${screen}`, r.sig);
       }
+    }
+    { // UI stage A: the Now card is "known" only with a download moment inside the open tail, then it has Work / Rest tabs.
+      // rest mode: the 4-day card downloaded in the evening of its last day; shift mode: a card that ends in a break inside a shift.
+      const k = await openApp(browser, bundle, { width: vw, height: vh, theme: 'dark', locale, fontScale: scale, dlAt: Date.UTC(2026, 10, 21, 18, 0) });
+      const s2 = await openApp(browser, bundle, { width: vw, height: vh, theme: 'dark', locale, fontScale: scale, withData: false });
+      await s2.page.evaluate(([b64, at]) => window.tacholabImport('card_20261123_1300.ddd', b64, at), [shiftDDD(), Date.UTC(2026, 10, 23, 12, 0)]);
+      await s2.page.waitForTimeout(50);
+      for (const [h, mode] of [[k, 'rest-mode'], [s2, 'shift-mode']]) for (const [i, tab] of [[0, 'work'], [1, 'rest']]) {
+        const n = await h.page.evaluate(n => { const b = document.querySelectorAll('#nowcard .seg.mini button'); if (b[n]) b[n].click(); return b.length; }, i);
+        if (n !== 2) { bad(`${cfg} overview-now-${mode}`, 'the Now card has no Work/Rest tabs (state not known)'); continue; }
+        const r = await h.page.evaluate(inspect, { screen: 'overview', vw }); checks++; r.out.forEach(m => bad(`${cfg} overview-now-${mode}-${tab}`, m));
+      }
+      for (const h of [k, s2]) { h.errors.forEach(e => bad(cfg, 'page error: ' + e)); await h.ctx.close(); }
     }
     if (scale === 1) { for (const m of await overlayCheck(page, vw, vh)) bad(cfg + ' overlay', m); checks++; }
     errors.forEach(e => bad(cfg, 'page error: ' + e));

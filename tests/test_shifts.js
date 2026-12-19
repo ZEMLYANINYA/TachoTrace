@@ -97,6 +97,30 @@ const M = S.mergeFiles([f1, f2]);
 check('newer download wins on overlapping date', [M.days.length, M.days[1].intervals[0].t], [3, 'drive']);
 
 console.log('\n== local days (TZ=' + process.env.TZ + ') ==');
+console.log('\n== isoWeek (UTC week starting Monday) ==');
+const mon = s => Date.parse(s + 'T00:00:00Z') / 60000;
+check('2017-06-19 is ISO week 25', S.isoWeek(mon('2017-06-19')), { year: 2017, week: 25 });
+check('2017-06-26 is ISO week 26', S.isoWeek(mon('2017-06-26')), { year: 2017, week: 26 });
+check('2026-12-28 is week 53 of 2026 (Thursday is Dec 31)', S.isoWeek(mon('2026-12-28')), { year: 2026, week: 53 });
+check('2027-01-04 is week 1 of 2027', S.isoWeek(mon('2027-01-04')), { year: 2027, week: 1 });
+check('2024-12-30 belongs to week 1 of 2025', S.isoWeek(mon('2024-12-30')), { year: 2025, week: 1 });
+check('weekStart() output feeds isoWeek()', S.isoWeek(S.weekStart(mon('2026-12-16'))), { year: 2026, week: 51 });
+
+console.log('\n== daySums (UTC days cut from the timeline) ==');
+{
+  const tl = S.timeline(days('2026-11-02', [['rest', 22 * H], ['drive', 4 * H], ['rest', 20 * H], ['work', 90], ['availability', 30], ['rest', 26 * H]]), null);
+  const d = S.daySums(tl, mon('2026-11-02'), 3);
+  check('drive crossing midnight is split between the two days', [d[0].drive, d[1].drive], [120, 120]);
+  check('work and availability land in their day', [d[1].work, d[1].availability], [90, 30]);
+  check('covered equals the sum of known fields', d.map(x => x.covered), [1440, 1440, 1440]);
+  const part = S.daySums(tl, mon('2026-11-01'), 2);
+  check('day before the first record is not covered', [part[0].covered, part[1].covered], [0, 1440]);
+  const gap = S.timeline(days('2026-11-02', [['drive', 60]]).concat(days('2026-11-04', [['drive', 60]])), null);
+  const g = S.daySums(gap, mon('2026-11-02'), 3);
+  check('missing record day is unknown, not rest', [g[1].unknown, g[1].rest, g[1].covered], [1440, 0, 1440]);
+  check('window outside the timeline gives zeros', S.daySums(tl, mon('2026-12-01'), 2).map(x => x.covered), [0, 0]);
+}
+
 if (process.env.TZ === 'Europe/Warsaw') {
   const L = S.localDays(S.timeline(days('2026-10-24', [['rest', 3 * DAY]]), null));
   check('DST end day has 25 h', L.find(x => x.date === '2026-10-25').len, 1500);

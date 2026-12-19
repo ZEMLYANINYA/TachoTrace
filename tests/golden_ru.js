@@ -62,6 +62,8 @@ const rec = (k, v) => { snap[k] = v; };
   d.querySelector('[data-view="days"]').click();
   rec('import.days.last', screenText('overview'));
   $('prev').click(); rec('import.days.first', screenText('overview'));
+  // new surfaces (UI stage A) are excluded from the old-text comparison above, so they are recorded on their own
+  d.querySelector('[data-view="weeks"]').click(); rec('import.weeks', text('weekview'));
 
   // Bluetooth bridge file with a known download moment
   const r3 = mk(d0 + 3 * DAY, [[0, 0], [300, 3], [600, 0]]);
@@ -71,6 +73,7 @@ const rec = (k, v) => { snap[k] = v; };
   rec('bridge.status', text('importstatus'));
   d.querySelector('[data-view="shifts"]').click();
   rec('bridge.shifts', screenText('overview'));
+  $('nowcard').querySelectorAll('.seg.mini button')[1].click(); rec('bridge.now.rest', text('nowcard')); // UI stage A: the "Rest" tab of Now
   await w.tacholabImport('x', '@@not base64@@'); rec('bridge.garbage', text('importstatus'));
   go('files'); rec('files.list', screenText('files'));
 

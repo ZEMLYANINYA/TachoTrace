@@ -41,6 +41,8 @@ const check = (n, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? '
   await $('picker').onchange.call($('picker'));
   check('import ok', /Готово: 2 суток/.test($('importstatus').textContent), $('importstatus').textContent);
   check('opens in shifts view with one shift', !$('shiftview').hidden && $('shiftlist').children.length === 1, $('shiftlist').children.length);
+  const rc = w.document.querySelectorAll('#shiftlist .group .restcard');
+  check('rest is its own card in the ribbon: weekly style, unknown shown, week tag', rc.length === 1 && rc[0].classList.contains('weekly') && /неизвестно 23:00/.test(rc[0].textContent) && /нед\. 47/.test(rc[0].textContent), rc.length ? rc[0].textContent : 'no card');
   check('picker import: download time unknown, no invented remainder', /Время выкачки неизвестно/.test($('nowcard').textContent), $('nowcard').textContent.slice(0, 120));
   w.document.querySelector('[data-view="days"]').click();
   $('prev').click();
@@ -59,6 +61,19 @@ const check = (n, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? '
   check('Bluetooth bridge imports base64 card', /Готово: 1 сутки/.test($('importstatus').textContent), $('importstatus').textContent);
   check('BLE download time is used: current shift shown', /Bluetooth/.test($('nowcard').textContent) && /Смена идёт/.test($('nowcard').textContent), $('nowcard').textContent.slice(0, 200));
   check('tail keeps real type (rest 2:00 as break, not unknown)', /Сейчасперерыв2:00/.test($('nowcard').textContent.replace(/\s/g, '')), $('nowcard').textContent.slice(0, 300));
+  // inspector-style layout: rest cards in the ribbon, Now tabs, weeks view
+  const sv = () => w.document.querySelector('[data-view="shifts"]');
+  const tabs = $('nowcard').querySelectorAll('.seg.mini button');
+  check('Now has two tabs, Работа active while a shift runs', tabs.length === 2 && tabs[0].classList.contains('on') && !tabs[1].classList.contains('on'));
+  tabs[1].click();
+  check('Отдых tab renders without a running rest', /Сейчас отдых не идёт/.test($('nowcard').textContent) && !/Смена идёт/.test($('nowcard').textContent), $('nowcard').textContent.slice(0, 200));
+  w.document.querySelector('[data-view="weeks"]').click();
+  check('weeks view opens, shifts view hidden', !$('weekview').hidden && $('shiftview').hidden && $('dayview').hidden);
+  check('ISO week number shown (Mon 2026-11-23 = week 48), partial coverage flagged', /Неделя 48/.test($('weeklist').textContent) && /[Дд]анные есть за 1 из 7 суток/.test($('weeklist').textContent), $('weeklist').textContent.slice(0, 200));
+  check('week grid has 7 day rows + header + total (5 columns)', w.document.querySelector('#weeklist .week .wk').children.length === 5 * 9);
+  sv().click();
+  check('back to shifts view', !$('shiftview').hidden && $('weekview').hidden);
+
   await w.tacholabImport('x', '@@not base64@@');
   check('bridge rejects garbage without crashing', /Ошибка/.test($('importstatus').textContent), $('importstatus').textContent);
   check('no runtime errors at the end', errors.length === 0, JSON.stringify(errors));
