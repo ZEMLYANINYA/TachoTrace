@@ -2,19 +2,20 @@
 /* TachoLab UI core (0.5). Storage keeps only the raw DDD (base64) + small metadata; files are re-parsed on start.
    Activity is shown per SHIFT (between daily/weekly rests) and per LOCAL calendar day. All rules work in UTC. */
 const $ = id => document.getElementById(id);
-const names = { drive: 'Вождение', work: 'Работа', availability: 'Готовность', rest: 'Отдых', unknown: 'Неизвестно', future: 'После выкачки' };
+const act = t => T('act.' + t); // activity names come from the dictionary, never from code
 const key = 'tacholab-v1';
 let state = { files: [], calc: [] }, active = null, day = 0, storageError = '', view = null, viewMode = 'shifts', shown = 14;
 const parsedCache = new Map();
 
 function el(tag, txt, cls) { const x = document.createElement(tag); if (txt !== undefined) x.textContent = txt; if (cls) x.className = cls; return x; }
-function fmt(m) { return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; }
+function fmt(m) { return UI.fmtMin(m); } // unknown/null is never shown as 0:00 (UI-027)
 function clock(m) { return fmt(m).padStart(5, '0'); }
 // local time of an epoch minute
-const WD = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 const p2 = n => String(n).padStart(2, '0');
+const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
 function tLocal(m) { const d = new Date(m * 60000); return p2(d.getHours()) + ':' + p2(d.getMinutes()); }
-function dLocal(m) { const d = new Date(m * 60000); return WD[d.getDay()] + ' ' + p2(d.getDate()) + '.' + p2(d.getMonth() + 1); }
+function wd(d) { const w = new Intl.DateTimeFormat(I18n.tag(), { weekday: 'short' }).format(d); return w.charAt(0).toUpperCase() + w.slice(1); }
+function dLocal(m) { const d = new Date(m * 60000); return wd(d) + ' ' + p2(d.getDate()) + '.' + p2(d.getMonth() + 1); }
 function dtLocal(m) { return dLocal(m) + ' ' + tLocal(m); }
 function sameDay(a, b) { return new Date(a * 60000).toDateString() === new Date(b * 60000).toDateString(); }
 function tzLabel() {
@@ -37,10 +38,10 @@ try {
       }
     }
   }
-} catch (e) { storageError = 'Хранилище недоступно: ' + e.message; }
+} catch (e) { storageError = e.message; }
 function save(next) {
   try { localStorage.setItem(key, JSON.stringify(next)); state = next; view = null; return true; }
-  catch (e) { alert('Не удалось сохранить данные. Возможно, заполнено локальное хранилище. ' + e.message); return false; }
+  catch (e) { UI.alert(T('save.fail', { msg: e.message })); return false; }
 }
 function unb64(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 function b64(bytes) { let s = ''; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192)); return btoa(s); }
@@ -75,16 +76,24 @@ function buildView(f) {
 }
 
 // ---------- navigation ----------
-function go(id) {
+const SCREENS = ['overview', 'calc', 'journal', 'plan', 'finance', 'files', 'settings'];
+let currentTab = 'overview';
+function show(id) {
+  if (!SCREENS.includes(id)) id = 'overview';
+  currentTab = id;
   document.querySelectorAll('.screen').forEach(x => x.hidden = x.id !== id);
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x.dataset.go === id));
+  document.querySelectorAll('nav button').forEach(x => { const on = x.dataset.go === id; x.classList.toggle('active', on); if (on) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
   window.scrollTo(0, 0);
+  UI.set('tab', id);
   if (id === 'files') renderFiles();
   if (id === 'calc') renderCalc();
   if (id === 'journal' && typeof renderJournal === 'function') renderJournal();
 }
+// every tab change is a history entry, so Android Back walks back through tabs instead of closing the app (UI-022)
+function go(id) { show(id); try { if (location.hash !== '#' + id) history.pushState(null, '', '#' + id); } catch (e) { /* file:// quirks: navigation still works */ } }
+window.addEventListener('popstate', () => { const id = location.hash.slice(1); if (SCREENS.includes(id) && id !== currentTab) show(id); });
 document.querySelectorAll('[data-go]').forEach(x => x.addEventListener('click', () => go(x.dataset.go)));
-document.querySelectorAll('[data-view]').forEach(x => x.addEventListener('click', () => { viewMode = x.dataset.view; renderOverview(); }));
+document.querySelectorAll('[data-view]').forEach(x => x.addEventListener('click', () => { viewMode = x.dataset.view; UI.set('view', viewMode); renderOverview(); }));
 function row(t, title, sub, value) {
   const r = el('div', undefined, 'event'), l = el('div');
   l.append(el('span', undefined, 'dot ' + t), document.createTextNode(title)); if (sub) l.append(el('small', sub));
@@ -93,7 +102,7 @@ function row(t, title, sub, value) {
 
 function showFile(f) {
   const full = f.demo ? f : withDays(f);
-  if (!full) { alert('Файл не разбирается этой версией.'); return; }
+  if (!full) { UI.alert(T('file.unparsable')); return; }
   active = full; view = null; shown = 14;
   viewMode = f.demo ? 'days' : 'shifts';
   const v = currentView(); day = v ? v.local.length - 1 : 0;
@@ -107,75 +116,77 @@ function renderOverview() {
   const v = currentView(); if (!v) return;
   document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === viewMode));
   $('shiftview').hidden = viewMode !== 'shifts'; $('dayview').hidden = viewMode !== 'days';
-  $('tzinfo').textContent = 'Время местное: ' + tzLabel() + '. Расчёты по правилам идут в UTC, как в тахографе.';
+  $('tzinfo').textContent = T('overview.tz', { tz: tzLabel() });
   if (viewMode === 'shifts') renderShifts(v); else renderDay();
 }
 
 // ---------- shifts ----------
-const restKind = { weekly: 'недельный', weeklyReduced: 'сокращённый недельный', daily: 'суточный', dailyShort: 'суточный' };
-const restStatusText = { regular: 'обычный (≥ 11 ч в окне 24 ч)', split: 'разделённый 3 + 9 ч', reduced: 'сокращённый (9–11 ч в окне 24 ч)', short: 'не уложился в 24 ч', pending: 'идёт', open: '' };
+const restKind = t => T('rest.' + (t === 'dailyShort' ? 'daily' : t));
+const restStatusText = st => (st && st !== 'open' ? T('rs.' + st) : '');
 function kv(label, value, cls) { const r = el('div', undefined, 'event' + (cls ? ' ' + cls : '')); r.append(el('div', label), el('strong', value)); return r; }
+function dlSrc(src) { return src === 'ble' ? T('dl.ble') : src === 'name' ? T('dl.name') : ''; }
 function dlText(v) {
-  if (!v.dl) return 'время выкачки неизвестно';
-  return 'на момент выкачки ' + dtLocal(Math.floor(v.dl / 60000)) + (v.dlSource === 'ble' ? ' (Bluetooth)' : v.dlSource === 'name' ? ' (по имени файла)' : '');
+  if (!v.dl) return T('dl.unknown');
+  return T('dl.at', { t: dtLocal(Math.floor(v.dl / 60000)) }) + dlSrc(v.dlSource);
 }
 function renderNow(v) {
   const box = $('nowcard'); box.replaceChildren();
-  const s = v.A.state;
-  box.append(el('h2', 'Сейчас'), el('small', dlText(v)));
-  if (!s || !s.known) {
-    box.append(el('p', 'Время выкачки неизвестно, поэтому последняя активность обрезана и остатки не считаются. Выкачай карту по Bluetooth или импортируй файл, сохранённый TachoLab (в имени есть время).', 'note'));
-    return;
-  }
+  const s = v.A.state, lb = new Set((s && s.lowerBounds) || []); // TT-IR-001: the core marks values that are only lower bounds
+  const left = (name, value) => UI.atLeast(fmt(value), lb.has(name));
+  box.append(el('h2', T('now.title')), el('small', dlText(v)));
+  if (!s || !s.known) { box.append(el('p', T('now.noDl'), 'note')); return; }
   if (s.mode === 'rest') {
-    box.append(kv('Отдых идёт', 'с ' + tLocal(s.restStart) + ' · ' + fmt(s.restSoFar)));
-    if (s.canStartReduced) box.append(kv('9 ч (сокращённый, осталось ' + s.reducedLeft + ')', 'с ' + dtLocal(s.canStartReduced)));
-    box.append(kv('11 ч (обычный)', 'с ' + dtLocal(s.canStartRegular)), kv('24 ч (сокращённый недельный)', dtLocal(s.weeklyAt)), kv('45 ч (недельный)', dtLocal(s.weeklyFullAt)));
+    box.append(kv(T('now.restOn'), T('now.restFrom', { t: tLocal(s.restStart), d: fmt(s.restSoFar) })));
+    if (s.canStartReduced) box.append(kv(T('now.red9', { n: s.reducedLeft }), T('now.from', { t: dtLocal(s.canStartReduced) })));
+    box.append(kv(T('now.reg11'), T('now.from', { t: dtLocal(s.canStartRegular) })), kv(T('now.weekly24'), dtLocal(s.weeklyAt)), kv(T('now.weekly45'), dtLocal(s.weeklyFullAt)));
   } else if (s.mode === 'shift' || s.mode === 'break') {
-    box.append(kv('Смена идёт', 'с ' + dtLocal(s.shiftStart)));
-    if (s.mode === 'break') box.append(kv('Сейчас перерыв', fmt(s.breakSoFar)));
-    box.append(kv('Вождение в смене', fmt(s.shiftDrive)));
-    box.append(kv('Можно ещё ехать (9 ч)', fmt(s.shiftLeftNoExt)));
-    if (s.extAvailable) box.append(kv('С продлением до 10 ч', fmt(s.shiftLeft) + ' (продлений на неделе: ' + s.extLeft + ')'));
-    box.append(kv('До паузы (4:30)', s.contLeft === null ? 'неизвестно' : fmt(s.contLeft), s.contLeft !== null && s.contLeft < 30 ? 'warnrow' : ''));
-    if (s.firstPartTaken) box.append(el('small', 'Первая часть перерыва (15 мин) уже была: дальше достаточно 30 мин.'));
-    box.append(kv('Начать отдых 11 ч до', dtLocal(s.restBy)));
-    if (s.restBySplit) box.append(kv('Или 9 ч (вторая часть 3 + 9) до', dtLocal(s.restBySplit)));
-    else if (s.restByReduced) box.append(kv('Или 9 ч (сокращённый, осталось ' + s.reducedLeft + ') до', dtLocal(s.restByReduced)));
-  } else box.append(el('p', 'Открытой смены нет.', 'muted'));
-  box.append(kv('Вождение на неделе', fmt(s.weekDrive) + ' · осталось ' + fmt(s.weekLeft)));
-  if (s.fortnightLeft !== null) box.append(kv('Осталось за 2 недели (90 ч)', fmt(s.fortnightLeft)));
-  if (s.weeklyDeadline) box.append(kv('Недельный отдых начать до', dtLocal(s.weeklyDeadline)));
+    box.append(kv(T('now.shiftOn'), T('now.from', { t: dtLocal(s.shiftStart) })));
+    if (s.mode === 'break') box.append(kv(T('now.break'), fmt(s.breakSoFar)));
+    box.append(kv(T('now.shiftDrive'), fmt(s.shiftDrive)));
+    box.append(kv(T('now.left9'), left('shiftLeftNoExt', s.shiftLeftNoExt)));
+    if (s.extAvailable) box.append(kv(T('now.ext10'), T('now.extVal', { t: left('shiftLeft', s.shiftLeft), n: s.extLeft === null || s.extLeft === undefined ? T('common.unknown') : s.extLeft })));
+    box.append(kv(T('now.contLeft'), s.contLeft === null ? T('common.unknown') : fmt(s.contLeft), s.contLeft !== null && s.contLeft < 30 ? 'warnrow' : ''));
+    if (s.firstPartTaken) box.append(el('small', T('now.firstPart')));
+    box.append(kv(T('now.restBy'), dtLocal(s.restBy)));
+    if (s.restBySplit) box.append(kv(T('now.restBySplit'), dtLocal(s.restBySplit)));
+    else if (s.restByReduced) box.append(kv(T('now.restByReduced', { n: s.reducedLeft }), dtLocal(s.restByReduced)));
+  } else box.append(el('p', T('now.none'), 'muted'));
+  box.append(kv(T('now.weekDrive'), T('now.weekVal', { drive: fmt(s.weekDrive), left: left('weekLeft', s.weekLeft) })));
+  if (s.fortnightLeft !== null && s.fortnightLeft !== undefined) box.append(kv(T('now.fortnight'), left('fortnightLeft', s.fortnightLeft)));
+  if (s.weeklyDeadline) box.append(kv(T('now.weeklyDeadline'), dtLocal(s.weeklyDeadline)));
 }
-function issueRow(i) { const r = el('div', undefined, 'issue ' + i.level); r.append(el('span', i.level === 'violation' ? '⚠ ' : i.level === 'warn' ? '• ' : 'ℹ '), document.createTextNode(i.text)); return r; }
+function issueRow(i) { const r = el('div', undefined, 'issue ' + i.level); r.append(el('span', i.level === 'violation' ? '⚠ ' : i.level === 'warn' ? '• ' : 'ℹ '), document.createTextNode(I18n.core(i.text))); return r; }
 function renderIssues(v) {
   const box = $('issuecard'); box.replaceChildren();
   const all = v.A.issues.filter(i => i.level === 'violation');
   const since = v.tl.end - 28 * 1440, recent = all.filter(i => i.at >= since);
-  box.append(el('h2', 'Нарушения'));
-  box.append(kv('За последние 28 дней', String(recent.length), recent.length ? 'warnrow' : ''), kv('За всю историю карты', String(all.length)));
+  box.append(el('h2', T('issues.title')));
+  box.append(kv(T('issues.28d'), String(recent.length), recent.length ? 'warnrow' : ''), kv(T('issues.all'), String(all.length)));
   for (const i of recent.slice().reverse()) { const r = issueRow(i); r.append(el('small', dtLocal(i.at))); box.append(r); }
-  box.append(el('p', 'Проверка по 561/2006 для одиночного водителя, грузовые перевозки. Подписи DDD не проверены. Не юридическое заключение.', 'note'));
+  box.append(el('p', T('issues.note'), 'note'));
 }
 function shiftCard(sh) {
   const c = el('div', undefined, 'panel shift');
   const head = el('div', undefined, 'sectionhead');
-  head.append(el('strong', dLocal(sh.start) + ' · ' + tLocal(sh.start) + ' → ' + (sameDay(sh.start, sh.end) ? '' : dLocal(sh.end) + ' ') + tLocal(sh.end) + (sh.open ? ' (идёт)' : '')), el('span', fmt(sh.span), 'badge'));
+  head.append(el('strong', dLocal(sh.start) + ' · ' + tLocal(sh.start) + ' → ' + (sameDay(sh.start, sh.end) ? '' : dLocal(sh.end) + ' ') + tLocal(sh.end) + (sh.open ? ' ' + T('common.ongoing') : '')), el('span', fmt(sh.span), 'badge'));
   c.append(head);
   const bar = el('div', undefined, 'timeline');
   for (const s of sh.segs) { const x = el('div', undefined, 'segment ' + s.t + (s.manual ? ' manual' : '')); x.style.width = ((s.b - s.a) / Math.max(1, sh.span) * 100) + '%'; bar.append(x); }
   c.append(bar);
   const brk = sh.rest;
-  c.append(el('small', `Вождение ${fmt(sh.drive)} · работа ${fmt(sh.work)} · готовность ${fmt(sh.availability)} · перерывы ${fmt(brk)}` + (sh.extended ? ' · продление 10 ч' : '') + (sh.manual ? ' · ручной ввод ' + fmt(sh.manual) : '')));
+  const tags = [(sh.extended ? T('shift.extTag') : ''), (sh.manual ? T('shift.manualTag', { t: fmt(sh.manual) }) : '')].filter(Boolean);
+  c.append(el('small', [T('shift.sum', { drive: fmt(sh.drive), work: fmt(sh.work), avail: fmt(sh.availability), brk: fmt(brk) }), ...tags].join(' · ')));
   if (sh.restAfter) {
-    const r = sh.restAfter;
-    c.append(el('p', 'Отдых после: ' + fmt(r.len) + (r.ongoing ? ' (идёт)' : '') + ' · ' + restKind[r.kind] + (sh.restStatus && (r.kind === 'daily' || r.kind === 'dailyShort') ? ', ' + restStatusText[sh.restStatus] + (sh.reducedNo ? ' №' + sh.reducedNo : '') : '') + (r.unknown ? ' · неизвестно ' + fmt(r.unknown) : '') + (r.compensation ? ' · компенсировать ' + fmt(r.compensation) : ''), 'restline'));
+    const r = sh.restAfter, parts = [T('shift.restAfter', { len: fmt(r.len) }) + (r.ongoing ? ' ' + T('common.ongoing') : ''), restKind(r.kind) + (sh.restStatus && (r.kind === 'daily' || r.kind === 'dailyShort') ? ', ' + restStatusText(sh.restStatus) + (sh.reducedNo ? ' №' + sh.reducedNo : '') : '')];
+    if (r.unknown) parts.push(T('shift.unknownPart', { t: fmt(r.unknown) }));
+    if (r.compensation) parts.push(T('shift.compPart', { t: fmt(r.compensation) }));
+    c.append(el('p', parts.join(' · '), 'restline'));
   }
   for (const i of sh.issues) c.append(issueRow(i));
-  const det = el('details'), sum = el('summary', 'Записи (' + sh.segs.length + ')'); det.append(sum);
+  const det = el('details'), sum = el('summary', T('shift.records', { n: sh.segs.length })); det.append(sum);
   det.addEventListener('toggle', () => {
     if (!det.open || det.childElementCount > 1) return;
-    for (const s of sh.segs) det.append(row(s.t, names[s.t] + (s.manual ? ' · ручной ввод' : '') + (s.open ? ' · текущая' : ''), (sameDay(sh.start, s.a) ? '' : dLocal(s.a) + ' ') + tLocal(s.a) + ' – ' + tLocal(s.b), fmt(s.b - s.a)));
+    for (const s of sh.segs) det.append(row(s.t, act(s.t) + (s.manual ? ' · ' + T('act.manual') : '') + (s.open ? ' · ' + T('act.current') : ''), (sameDay(sh.start, s.a) ? '' : dLocal(s.a) + ' ') + tLocal(s.a) + ' – ' + tLocal(s.b), fmt(s.b - s.a)));
   });
   c.append(det);
   return c;
@@ -184,10 +195,10 @@ function renderShifts(v) {
   renderNow(v); renderIssues(v);
   const list = $('shiftlist'); list.replaceChildren();
   const sh = v.A.shifts.slice().reverse();
-  if (!sh.length) list.append(el('p', 'Смен не найдено.', 'muted'));
+  if (!sh.length) list.append(el('p', T('shifts.none'), 'muted'));
   for (const s of sh.slice(0, shown)) list.append(shiftCard(s));
   $('moreshifts').hidden = sh.length <= shown;
-  $('shiftinfo').textContent = `${v.generation} · смен: ${v.A.shifts.length}` + (v.files > 1 ? ` · склеено выкачек: ${v.files}` : '') + (v.demo ? ' · учебный пример' : ' · подпись не проверена');
+  $('shiftinfo').textContent = T('shifts.info', { gen: v.generation, n: v.A.shifts.length }) + (v.files > 1 ? T('shifts.merged', { n: v.files }) : '') + ' · ' + (v.demo ? T('common.demo') : T('common.unsigned'));
 }
 $('moreshifts').onclick = () => { shown += 14; renderOverview(); };
 
@@ -198,27 +209,27 @@ function renderDay() {
   const d = v.local[day];
   $('daydate').textContent = d.date; $('datejump').value = d.date;
   $('datejump').min = v.local[0].date; $('datejump').max = v.local[v.local.length - 1].date;
-  $('dayinfo').textContent = `${v.generation} · ${day + 1}/${v.local.length} · ${v.demo ? 'учебный пример' : 'подпись не проверена'}`;
+  $('dayinfo').textContent = T('day.info', { gen: v.generation, i: day + 1, n: v.local.length, tag: v.demo ? T('common.demo') : T('common.unsigned') });
   $('prev').disabled = day === 0; $('next').disabled = day === v.local.length - 1;
   const t = Shifts.sums(d.intervals);
   $('summary').replaceChildren();
   for (const mode of ['drive', 'work', 'availability', 'rest']) {
     const c = el('div', undefined, 'metric'), l = el('div', undefined, 'muted');
-    l.append(el('span', undefined, 'dot ' + mode), document.createTextNode(names[mode])); c.append(l, el('div', fmt(t[mode]), 'value')); $('summary').append(c);
+    l.append(el('span', undefined, 'dot ' + mode), document.createTextNode(act(mode))); c.append(l, el('div', fmt(t[mode]), 'value')); $('summary').append(c);
   }
   $('timeline').replaceChildren(); $('events').replaceChildren();
   for (const a of d.intervals) {
     const s = el('div', undefined, 'segment ' + a.t + (a.manual ? ' manual' : '')); s.style.width = ((a.b - a.a) / d.len * 100) + '%';
-    s.title = `${clock(a.a)}–${clock(a.b)} ${names[a.t]}`; $('timeline').append(s);
-    $('events').append(row(a.t, names[a.t] + (a.manual ? ' · ручной ввод' : '') + (a.open ? ' · текущая на момент выкачки' : ''), `${clock(a.a)} – ${clock(a.b)}`, fmt(a.b - a.a)));
+    s.title = `${clock(a.a)}–${clock(a.b)} ${act(a.t)}`; $('timeline').append(s);
+    $('events').append(row(a.t, act(a.t) + (a.manual ? ' · ' + T('act.manual') : '') + (a.open ? ' · ' + T('act.currentAtDl') : ''), `${clock(a.a)} – ${clock(a.b)}`, fmt(a.b - a.a)));
   }
-  $('coverage').textContent = `Неизвестно: ${fmt(t.unknown)}. Работа + вождение: ${fmt(t.work + t.drive)}.` + (t.future ? ` После выкачки: ${fmt(t.future)}.` : '') +
-    (d.len !== 1440 ? ` В этих сутках ${fmt(d.len)} (перевод часов).` : '') + ' Это календарные сутки, не смена: смены — во вкладке «Смены».';
+  $('coverage').textContent = T('day.cov', { unk: fmt(t.unknown), wd: fmt(t.work + t.drive) }) + (t.future ? T('day.covFuture', { t: fmt(t.future) }) : '') +
+    (d.len !== 1440 ? T('day.covLen', { len: fmt(d.len) }) : '') + T('day.covNote');
 }
-$('datejump').onchange = () => {
+$('datejump').onchange = async () => {
   const v = currentView(); if (!v) return;
   const i = v.local.findIndex(x => x.date === $('datejump').value);
-  if (i >= 0) { day = i; renderDay(); } else { alert('На выбранную дату нет записи.'); $('datejump').value = v.local[day].date; }
+  if (i >= 0) { day = i; renderDay(); } else { $('datejump').value = v.local[day].date; await UI.alert(T('day.noRecord')); }
 };
 $('prev').onclick = () => { if (day > 0) { day--; renderDay(); } };
 $('next').onclick = () => { const v = currentView(); if (v && day < v.local.length - 1) { day++; renderDay(); } };
@@ -233,26 +244,26 @@ function timeFromName(name) {
   return Number.isFinite(t) ? t + 59999 : null; // the file is written within that minute
 }
 async function importBytes(bytes, name, downloadedAt) {
-  $('importstatus').textContent = 'Чтение файла…';
+  UI.say('importstatus', () => T('imp.reading'));
   try {
-    if (bytes.length > 1048576 || bytes.length === 0) throw new Error('Лимит 1 МиБ, файл не должен быть пустым');
+    if (bytes.length > 1048576 || bytes.length === 0) throw new Error(T('imp.limit'));
     const hash = await sha256(bytes);
     const old = state.files.find(x => x.hash === hash);
-    if (old) { $('importstatus').textContent = 'Файл уже существует'; showFile(old); return; }
+    if (old) { UI.say('importstatus', () => T('imp.exists')); showFile(old); return; }
     const p = Tacho.parseDDD(bytes);
     let dl = Number.isFinite(downloadedAt) && downloadedAt > 0 ? downloadedAt : null, src = dl ? 'ble' : null;
     if (!dl) { dl = timeFromName(name); src = dl ? 'name' : null; }
     const f = { hash, name, size: bytes.length, raw: b64(bytes), generation: p.generation, card: p.card || null, downloadedAt: dl, dlSource: src, importedAt: Date.now(),
       first: p.days[0].date, last: p.days[p.days.length - 1].date, dayCount: p.days.length };
     parsedCache.set(hash, p);
-    if (!save({ ...state, files: [...state.files, f] })) throw new Error('Импорт не сохранён (память заполнена? удали старые файлы)');
-    $('importstatus').textContent = `Готово: ${p.days.length} суток, ${p.generation}`;
+    if (!save({ ...state, files: [...state.files, f] })) throw new Error(T('imp.notSaved'));
+    UI.say('importstatus', () => T('imp.done', { days: T('imp.days', { n: p.days.length }), gen: p.generation }));
     renderFiles(); showFile(f);
-  } catch (e) { $('importstatus').textContent = 'Ошибка: ' + e.message; }
+  } catch (e) { UI.say('importstatus', () => T('common.error', { msg: I18n.core(e.message) })); }
 }
 $('picker').onchange = async function () {
   const file = this.files && this.files[0]; if (!file) return; this.value = '';
-  if (file.size > 1048576 || file.size === 0) { $('importstatus').textContent = 'Ошибка: Лимит 1 МиБ, файл не должен быть пустым'; return; }
+  if (file.size > 1048576 || file.size === 0) { UI.say('importstatus', () => T('common.error', { msg: T('imp.limit') })); return; }
   await importBytes(new Uint8Array(await file.arrayBuffer()), file.name, null);
 };
 // Bridge for cards downloaded over Bluetooth by the native layer (name and base64 are sanitized there; at = ms).
@@ -261,30 +272,30 @@ window.tacholabImport = function (name, data, at) {
     const u = unb64(String(data));
     const g = document.querySelector('[data-go="files"]'); if (g) g.click();
     return importBytes(u, String(name).replace(/[^\w.\-]/g, '_'), Number(at));
-  } catch (e) { $('importstatus').textContent = 'Ошибка: ' + e.message; }
+  } catch (e) { UI.say('importstatus', () => T('common.error', { msg: I18n.core(e.message) })); }
 };
 
 // ---------- files ----------
-function cardLabel(card) { return card ? 'карта …' + card.split(':')[1].slice(-4) : 'карта не определена'; }
+function cardLabel(card) { return card ? T('file.card', { last4: card.split(':')[1].slice(-4) }) : T('file.cardNone'); }
 function covered(f) { // every date of f is also in a newer download of the same card
   if (!f.card || !f.first) return null;
   return state.files.find(x => x !== f && x.card === f.card && (x.downloadedAt || x.importedAt || 0) > (f.downloadedAt || f.importedAt || 0) && x.first <= f.first && x.last >= f.last) || null;
 }
 function renderFiles() {
   const list = $('filelist'); list.replaceChildren();
-  if (storageError) list.append(el('p', storageError, 'error'));
-  if (!state.files.length) list.append(el('p', 'Пока нет файлов', 'muted'));
+  if (storageError) list.append(el('p', T('storage.unavailable', { msg: storageError }), 'error'));
+  if (!state.files.length) list.append(el('p', T('file.none'), 'muted'));
   for (const f of state.files.slice().reverse()) {
     const r = el('div', undefined, 'filemeta');
     r.append(el('h2', f.name));
-    r.append(el('small', `${f.generation || ''} · ${cardLabel(f.card)} · ${f.dayCount || '?'} суток` + (f.first ? ` (${f.first} … ${f.last})` : '') + ` · ${f.size} байт`));
-    r.append(el('p', f.downloadedAt ? 'Выкачано: ' + dtLocal(Math.floor(f.downloadedAt / 60000)) + (f.dlSource === 'ble' ? ' (Bluetooth)' : ' (по имени файла)') : 'Время выкачки неизвестно', 'muted'));
-    const c = covered(f); if (c) r.append(el('p', 'Все дни есть в более новой выкачке «' + c.name + '». Этот файл можно удалить.', 'note'));
+    r.append(el('small', T('file.meta', { gen: f.generation || '', card: cardLabel(f.card), days: f.dayCount ? T('imp.days', { n: f.dayCount }) : T('file.daysUnknown'), period: f.first ? ` (${f.first} … ${f.last})` : '', size: f.size })));
+    r.append(el('p', f.downloadedAt ? T('file.dlAt', { t: dtLocal(Math.floor(f.downloadedAt / 60000)), src: f.dlSource === 'ble' ? T('dl.ble') : T('dl.name') }) : cap(T('dl.unknown')), 'muted'));
+    const c = covered(f); if (c) r.append(el('p', T('file.covered', { name: c.name }), 'note'));
     r.append(el('p', 'SHA-256: ' + f.hash, 'muted'));
-    const buttons = el('div', undefined, 'filebuttons'), open = el('button', 'Открыть'), del = el('button', 'Удалить');
+    const buttons = el('div', undefined, 'filebuttons'), open = el('button', T('common.open')), del = el('button', T('common.delete'));
     open.onclick = () => showFile(f);
-    del.onclick = () => {
-      if (confirm('Удалить файл и его записи?') && save({ ...state, files: state.files.filter(x => x.hash !== f.hash) })) {
+    del.onclick = async () => {
+      if ((await UI.confirm(T('file.confirmDelete'), T('common.delete'))) && save({ ...state, files: state.files.filter(x => x.hash !== f.hash) })) {
         parsedCache.delete(f.hash);
         if (active && active.hash === f.hash) { active = null; const last = state.files[state.files.length - 1]; if (last) { active = withDays(last); } renderOverview(); }
         renderFiles();
@@ -293,7 +304,7 @@ function renderFiles() {
     buttons.append(open, del); r.append(buttons); list.append(r, el('hr'));
   }
   let used = 0; try { used = (localStorage.getItem(key) || '').length; } catch (e) { /* ignore */ }
-  list.append(el('small', 'Занято в хранилище: ~' + Math.round(used / 1024) + ' тыс. символов из ~5 млн (лимит WebView). Одна выкачка ≈ 165 тыс.'));
+  list.append(el('small', T('file.used', { k: Math.round(used / 1024) })));
 }
 
 // ---------- manual break calculator ----------
@@ -301,28 +312,28 @@ function renderCalc() {
   const c = Tacho.breakCounter(state.calc);
   $('remaining').textContent = c.remaining === null ? '?' : fmt(c.remaining);
   $('driveprogress').value = Math.min(270, c.drive);
-  $('calcstatus').textContent = (c.exceeded ? 'В истории был выход за 4:30. ' : '') + (c.unknown ? 'Неполные данные: остаток неизвестен.' : c.first ? 'Первая часть перерыва зачтена; следующая не менее 30 мин.' : 'Накоплено вождения: ' + fmt(c.drive));
+  $('calcstatus').textContent = (c.exceeded ? T('calc.excess') : '') + (c.unknown ? T('calc.incomplete') : c.first ? T('calc.firstTaken') : T('calc.accum', { t: fmt(c.drive) }));
   $('calclist').replaceChildren();
-  if (!state.calc.length) $('calclist').append(el('p', 'Нет записей', 'muted'));
+  if (!state.calc.length) $('calclist').append(el('p', T('calc.none'), 'muted'));
   state.calc.forEach((x, i) => {
-    const r = row(x.t, names[x.t], `Запись ${i + 1}`, fmt(x.m)), b = el('button', '×');
-    b.setAttribute('aria-label', 'Удалить запись');
+    const r = row(x.t, act(x.t), T('calc.recordN', { n: i + 1 }), fmt(x.m)), b = el('button', '×');
+    b.setAttribute('aria-label', T('calc.removeRecord'));
     b.onclick = () => { if (save({ ...state, calc: state.calc.filter((_, j) => i !== j) })) renderCalc(); };
     r.append(b); $('calclist').append(r);
   });
 }
 document.querySelectorAll('[data-min]').forEach(x => x.onclick = () => { $('minutes').value = x.dataset.min; });
 $('add').onclick = () => {
-  const m = Number($('minutes').value), t = $('activity').value; $('calcerror').textContent = '';
-  try { const calc = [...state.calc, { t, m }]; if (calc.length > 2000) throw new Error('Лимит 2000 записей'); Tacho.breakCounter(calc); if (save({ ...state, calc })) renderCalc(); }
-  catch (e) { $('calcerror').textContent = e.message; }
+  const m = Number($('minutes').value), t = $('activity').value; UI.say('calcerror', null);
+  try { const calc = [...state.calc, { t, m }]; if (calc.length > 2000) throw new Error(T('calc.limit')); Tacho.breakCounter(calc); if (save({ ...state, calc })) renderCalc(); }
+  catch (e) { UI.say('calcerror', () => I18n.core(e.message)); }
 };
-$('clearcalc').onclick = () => { if (confirm('Сбросить историю ручного расчёта?') && save({ ...state, calc: [] })) renderCalc(); };
-$('clearall').onclick = () => {
-  if (confirm('Удалить все файлы, журнал, финансовые данные и ручные записи?') && save({ files: [], calc: [] })) {
+$('clearcalc').onclick = async () => { if ((await UI.confirm(T('calc.confirmReset'), T('calc.btn2'))) && save({ ...state, calc: [] })) renderCalc(); };
+$('clearall').onclick = async () => {
+  if ((await UI.confirm(T('settings.confirmAll'), T('settings.btn1'))) && save({ files: [], calc: [] })) {
     active = null; parsedCache.clear(); renderOverview(); renderFiles(); renderCalc();
     if (typeof resetAudit === 'function') resetAudit();
-    $('settingstatus').textContent = 'Локальные данные удалены.';
+    UI.say('settingstatus', () => T('settings.deleted'));
   }
 };
 
@@ -339,6 +350,8 @@ $('clearall').onclick = () => {
   });
   if (changed) { state = { ...state, files }; try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) { /* retried on next save */ } }
 })();
-if (state.files.length) { const last = state.files[state.files.length - 1]; active = withDays(last); if (active) day = (currentView() || { local: [1] }).local.length - 1; }
+if (state.files.length) { const last = state.files[state.files.length - 1]; active = withDays(last); if (active) { day = (currentView() || { local: [1] }).local.length - 1; if (UI.get('view') === 'days') viewMode = 'days'; } }
 renderOverview(); renderCalc(); renderFiles();
+// re-render everything that holds generated text (language switch keeps state, UI-003)
+function rerenderAll() { UI.resay(); renderOverview(); renderCalc(); renderFiles(); if (typeof renderJournal === 'function') renderJournal(); if (typeof rerunResults === 'function') rerunResults(); }
 $('ble').onclick = () => { location.href = 'tacholab://bluetooth'; };
