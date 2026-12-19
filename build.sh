@@ -42,7 +42,7 @@ java -Dfile.encoding=UTF-8 -cp "$OUT/ptest" org.tacholab.app.SpecTransportTest $
 java -Dfile.encoding=UTF-8 -cp "$OUT/ptest" org.tacholab.app.Round2Test | tail -1 | grep -q "all passed" || { echo "round-2 orchestration tests failed"; exit 1; }
 
 echo "== 4. package"
-aapt package -f -M AndroidManifest.xml -I "$ANDROID_JAR" -A "$OUT/apk/assets" -F "$OUT/unsigned.apk"
+aapt package -f -M AndroidManifest.xml -S res -I "$ANDROID_JAR" -A "$OUT/apk/assets" -F "$OUT/unsigned.apk"
 (cd "$OUT/apk" && zip -q -X "../unsigned.apk" classes.dex)
 zipalign -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 
