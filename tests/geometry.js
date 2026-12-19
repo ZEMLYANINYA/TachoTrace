@@ -28,6 +28,22 @@ const VIOLATIONS = (() => {
   ] };
 })();
 
+// hand-made places and vehicles (the synthetic cards carry no EF 0x0505 / 0x0506): long plates, unknown nation code, every GNSS state, bad odometer
+const RECORDS = (() => {
+  const t0 = Math.floor(Date.UTC(2026, 10, 20, 5, 55) / 60000), nat = (code, alpha, name) => ({ code, alpha, name });
+  const PL = nat(0x28, 'PL', 'Poland'), SLO = nat(0x2E, 'SLO', 'Slovenia'), UNK = nat(0xEE, null, null), BIH = nat(0x08, 'BIH', 'Bosnia Herzegovina');
+  const g = (known, bad) => ({ t: t0 + 3, accuracy: 12, lat: known ? 52.14333 : null, lon: known ? 21.015 : null, known, bad: !!bad });
+  return { vehicles: [
+    { first: t0, last: t0 + 800, odoBegin: 1234567, odoEnd: 1235017, nation: PL, plate: 'WX 12345 ABCDEF', counter: 1, vin: 'WSMAAAAAAAAAAAAAA', gen: 2 },
+    { first: t0 - 3000, last: t0 - 2000, odoBegin: 999999, odoEnd: 1000100, nation: BIH, plate: 'ABCDEFGHIJKLM', counter: 2, vin: null, gen: 1 },
+    { first: t0 - 5000, last: t0 - 4900, odoBegin: 500, odoEnd: 100, nation: UNK, plate: '', counter: 3, vin: null, gen: 1, odoBad: true }],
+  places: [
+    { t: t0, type: 2, country: PL, region: 0, odo: 1234567, gnss: g(true), gen: 2 },
+    { t: t0 + 800, type: 3, country: SLO, region: 17, odo: 1235017, gnss: g(false), gen: 2 },
+    { t: t0 + 805, type: 3, country: UNK, region: 0, odo: 1235017, gnss: g(false, true), gen: 2 },
+    { t: t0 - 1000, type: 255, country: BIH, region: 255, odo: 1000100, gnss: null, gen: 1 }] };
+})();
+
 // runs inside the page; returns violations + a geometry signature
 function inspect({ screen, vw }) {
   const out = [], sig = [];
@@ -101,8 +117,9 @@ async function overlayCheck(page, vw, vh) {
     const { ctx, page, errors } = await openApp(browser, bundle, { width: vw, height: vh, theme: 'dark', locale, fontScale: scale });
     for (const screen of SCREENS) {
       await page.evaluate(id => document.querySelector(`nav [data-go="${id}"]`).click(), screen);
-      if (screen === 'overview') for (const v of ['shifts', 'shifts-viol', 'weeks', 'days']) { // UI stage A adds the weeks view, stage B the violation cards
-        await page.evaluate(([x, vio]) => { document.querySelector(`[data-view="${x.split('-')[0]}"]`).click(); if (x === 'shifts-viol') { renderIssues({ A: { issues: vio.issues }, tl: { end: vio.end } }); const d = document.querySelector('#issuecard details'); if (d) d.open = true; } }, [v, VIOLATIONS]);
+      if (screen === 'overview') for (const v of ['shifts', 'shifts-viol', 'weeks', 'days', 'places']) { // UI stage A adds the weeks view, stage B the violation cards
+        await page.evaluate(([x, vio, recs]) => { document.querySelector(`[data-view="${x.split('-')[0]}"]`).click(); if (x === 'places') renderPlaces({ rec: recs, recNotes: ['Усечённый блок'] });
+        if (x === 'shifts-viol') { renderIssues({ A: { issues: vio.issues }, tl: { end: vio.end } }); const d = document.querySelector('#issuecard details'); if (d) d.open = true; } }, [v, VIOLATIONS, RECORDS]);
         const r = await page.evaluate(inspect, { screen, vw }); checks++; r.out.forEach(m => bad(`${cfg} overview-${v}`, m)); sigDark.set(`${cfg}|overview-${v}`, r.sig);
       } else {
         // fill a result block so result layouts are measured as well

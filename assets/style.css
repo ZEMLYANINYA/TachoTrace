@@ -188,3 +188,15 @@ h3 { font-size: var(--fs-12); letter-spacing: .9px; text-transform: uppercase; c
   .screen.cols > .eyebrow, .screen.cols > h1 { grid-column: 1 / -1; }
   .screen[hidden] { display: none; }
 }
+
+/* places and vehicles (UI stage C) */
+#placeview h2 { margin: 18px 0 8px; }
+.panel.veh { padding: 13px 17px; }
+.place { padding: 9px 0; border-top: 1px solid var(--line); }
+.place:first-of-type { border-top: 0; }
+.place small { display: block; margin-top: 2px; }
+.place .coord { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.place .sectionhead { gap: var(--space-2); align-items: flex-start; }
+.place .sectionhead strong, .veh .sectionhead strong { min-width: 0; overflow-wrap: anywhere; }
+.panel h3 { font-size: var(--fs-16); margin: 0 0 6px; }
+.seg button { min-width: 0; overflow-wrap: anywhere; padding-left: 4px; padding-right: 4px; }

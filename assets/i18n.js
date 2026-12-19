@@ -17,7 +17,9 @@ const I18n = (function () {
 
   // Core messages that carry a variable part: [source prefix, key]. Source text is the Russian string thrown by legal.js.
   const CORE_PREFIX = [['Проверь поле: ', 'core.checkField'], ['Нужно целое число: ', 'core.needInteger']];
-  const CORE_REGEX = [[/^Суточный отдых не уложился в 24 ч от начала смены: в окне (\d+:\d\d), нужно не меньше 9:00$/, 'core.restShort', ['win']]];
+  const CORE_REGEX = [[/^Суточный отдых не уложился в 24 ч от начала смены: в окне (\d+:\d\d), нужно не меньше 9:00$/, 'core.restShort', ['win']],
+    [/^Транспортные средства: длина блока (\d+) не сходится с записью (\d+) Б$/, 'core.recShapeVeh', ['len', 'rec']],
+    [/^Места: длина блока (\d+) не сходится с записью (\d+) Б$/, 'core.recShapePl', ['len', 'rec']]];
 
   function register(code, dict) { dicts[code] = dict; }
   function problem(kind, key) {

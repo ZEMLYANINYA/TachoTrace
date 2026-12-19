@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-MWn+5TVcLlE+uMXXa7a7JBJRH16urgzP893XSDO3FDk=' 'sha256-YvJf+yTcwY5dI+2DYIFEO6e1xaqoh/ybKFKxKATnr08=' 'sha256-s/0PXpQx6k17yPT0Q8kGbeuR1jd/jcEQYQiLCawIiU4=' 'sha256-VieSfJGT8U3pJJSeZ1TN82lelcevA+70V2DJZR4c/VM=' 'sha256-gEouo4iBw2qdLkYKFnRRUzTPXvK1Bgfu3s3fTK6pK84=' 'sha256-hEhkhF7E1zrZDn/vEbHs7hb3OngLC/BnaR6MkAa9KNc=' 'sha256-4AcDovivirSjvpHHwNVG1cjifAWVGIhyrTUMMzvz/Ds=' 'sha256-5o+doXuVNFRKYcKh77g3JfMfAg9+E2OAU95mDN8wg1Y=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-n+PkPY2iqJByKf8xKKqQQAKgkZdgACUP66zH1T4rc4U=' 'sha256-RGAAKS+b00Xp9OzoL1eRzXg38175A4vK8FvtAv3plUs=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-DgHIpm0xxZy6tN2C7r6JGnmNIJAw8Mf4rgPTE8qMGaA='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace</title><script>'use strict';
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-u0OJU8mXIdAMWMNSu/Bbkv7BjlReB8V27zgCuWnikkA=' 'sha256-s683cg8e6L+YJd7lR2XbpiCKUJhYxbRiWQ+O3mPRKiw=' 'sha256-oUIjZCo6S2KDAGW64YvzLjFrcV/WTnp0bP/TQSMiVJc=' 'sha256-0QTayDENgDpGs1GkzBoPxTuxz56txpFvYi8HRpsoAt4=' 'sha256-gEouo4iBw2qdLkYKFnRRUzTPXvK1Bgfu3s3fTK6pK84=' 'sha256-hEhkhF7E1zrZDn/vEbHs7hb3OngLC/BnaR6MkAa9KNc=' 'sha256-4AcDovivirSjvpHHwNVG1cjifAWVGIhyrTUMMzvz/Ds=' 'sha256-19KdYaXxPF48+zWsb3aiTmx457DVQfAG+zBXlKF5Z54=' 'sha256-5o+doXuVNFRKYcKh77g3JfMfAg9+E2OAU95mDN8wg1Y=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-A/QQ654djz2mGqVALDE6rAX6oShTUutbzuENZtiIOEw=' 'sha256-RGAAKS+b00Xp9OzoL1eRzXg38175A4vK8FvtAv3plUs=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-tIw+x2c1S9S2VXOfbRKl21LN9ztwMBZfVMBAS+WnN1E='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace</title><script>'use strict';
 /* Runs from <head>, before the first paint (bundled as a hashed inline script, so the CSP stays strict).
    Resolves the theme preference (system | light | dark) into <html data-theme>, so a dark phone never flashes a light page.
    The preference lives in the UI-state key 'tacholab-ui-v1' (separate from the data keys, never mixed with stored cards). */
@@ -363,9 +363,21 @@ h3 { font-size: var(--fs-12); letter-spacing: .9px; text-transform: uppercase; c
   .screen.cols > .eyebrow, .screen.cols > h1 { grid-column: 1 / -1; }
   .screen[hidden] { display: none; }
 }
+
+/* places and vehicles (UI stage C) */
+#placeview h2 { margin: 18px 0 8px; }
+.panel.veh { padding: 13px 17px; }
+.place { padding: 9px 0; border-top: 1px solid var(--line); }
+.place:first-of-type { border-top: 0; }
+.place small { display: block; margin-top: 2px; }
+.place .coord { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.place .sectionhead { gap: var(--space-2); align-items: flex-start; }
+.place .sectionhead strong, .veh .sectionhead strong { min-width: 0; overflow-wrap: anywhere; }
+.panel h3 { font-size: var(--fs-16); margin: 0 0 6px; }
+.seg button { min-width: 0; overflow-wrap: anywhere; padding-left: 4px; padding-right: 4px; }
 </style></head><body>
 <header><div><div class="brand">TACHO<span>TRACE</span></div><small data-i18n="hdr.small1"></small></div><div class="pill">OFFLINE</div></header>
-<main><section id="overview" class="screen"><div class="eyebrow" data-i18n="overview.eyebrow1"></div><h1 data-i18n="overview.title1"></h1><div id="empty" class="panel hero"><h2 data-i18n="overview.h1"></h2><p data-i18n="overview.p1"></p><button data-go="files" class="primary" data-i18n="overview.btn1"></button><button id="demo" class="secondary" data-i18n="overview.btn2"></button></div><div id="cardview" hidden><div class="seg"><button data-view="shifts" data-i18n="overview.btn3"></button><button data-view="days" data-i18n="overview.btn4"></button><button data-view="weeks" data-golden-skip data-i18n="overview.btn6"></button></div><p id="tzinfo" class="muted"></p><div id="shiftview"><small id="shiftinfo"></small><div id="nowcard" class="panel"></div><div id="issuecard" class="panel"></div><div id="shiftlist"></div><button id="moreshifts" class="secondary" hidden data-i18n="overview.btn5"></button></div><div id="weekview" hidden data-golden-skip><small id="weekinfo"></small><div id="weeklist"></div><button id="moreweeks" class="secondary" hidden data-i18n="overview.btn5"></button></div><div id="dayview" hidden><div class="daytop"><button id="prev" data-i18n-attrs="aria-label:overview.a1">‹</button><div><div id="daydate" class="daydate"></div><small id="dayinfo"></small><input id="datejump" type="date" data-i18n-attrs="aria-label:overview.a2"></div><button id="next" data-i18n-attrs="aria-label:overview.a3">›</button></div><div id="summary" class="metrics"></div><div class="panel"><h2><span data-i18n="overview.h2"></span> <small data-i18n="overview.small1"></small></h2><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div id="timeline" class="timeline"></div><p id="coverage" class="muted"></p></div><div class="panel"><h2 data-i18n="overview.h3"></h2><div id="events"></div></div></div></div></section>
+<main><section id="overview" class="screen"><div class="eyebrow" data-i18n="overview.eyebrow1"></div><h1 data-i18n="overview.title1"></h1><div id="empty" class="panel hero"><h2 data-i18n="overview.h1"></h2><p data-i18n="overview.p1"></p><button data-go="files" class="primary" data-i18n="overview.btn1"></button><button id="demo" class="secondary" data-i18n="overview.btn2"></button></div><div id="cardview" hidden><div class="seg"><button data-view="shifts" data-i18n="overview.btn3"></button><button data-view="days" data-i18n="overview.btn4"></button><button data-view="weeks" data-golden-skip data-i18n="overview.btn6"></button><button data-view="places" data-golden-skip data-i18n="overview.btn7"></button></div><p id="tzinfo" class="muted"></p><div id="shiftview"><small id="shiftinfo"></small><div id="nowcard" class="panel"></div><div id="issuecard" class="panel"></div><div id="shiftlist"></div><button id="moreshifts" class="secondary" hidden data-i18n="overview.btn5"></button></div><div id="weekview" hidden data-golden-skip><small id="weekinfo"></small><div id="weeklist"></div><button id="moreweeks" class="secondary" hidden data-i18n="overview.btn5"></button></div><div id="placeview" hidden data-golden-skip><small id="placeinfo"></small><div id="vehlist"></div><div id="placelist"></div><button id="moreplaces" class="secondary" hidden data-i18n="overview.btn5"></button></div><div id="dayview" hidden><div class="daytop"><button id="prev" data-i18n-attrs="aria-label:overview.a1">‹</button><div><div id="daydate" class="daydate"></div><small id="dayinfo"></small><input id="datejump" type="date" data-i18n-attrs="aria-label:overview.a2"></div><button id="next" data-i18n-attrs="aria-label:overview.a3">›</button></div><div id="summary" class="metrics"></div><div class="panel"><h2><span data-i18n="overview.h2"></span> <small data-i18n="overview.small1"></small></h2><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div id="timeline" class="timeline"></div><p id="coverage" class="muted"></p></div><div class="panel"><h2 data-i18n="overview.h3"></h2><div id="events"></div></div></div></div></section>
 <section id="calc" class="screen cols" hidden><div class="eyebrow" data-i18n="calc.eyebrow1"></div><h1 data-i18n="calc.title1"></h1><div class="panel"><div class="muted" data-i18n="calc.txt1"></div><div id="remaining" class="big">4:30</div><progress id="driveprogress" max="270" value="0"></progress><p id="calcstatus"></p><p class="note" data-i18n="calc.note1"></p></div><div class="panel"><h2 data-i18n="calc.h1"></h2><label><span data-i18n="calc.lbl1"></span><select id="activity"><option value="drive" data-i18n="calc.opt1"></option><option value="work" data-i18n="calc.opt2"></option><option value="availability" data-i18n="calc.opt3"></option><option value="rest" data-i18n="calc.opt4"></option><option value="unknown" data-i18n="calc.opt5"></option></select></label><label><span data-i18n="calc.lbl2"></span><input id="minutes" type="number" min="1" max="10080" value="45" inputmode="numeric"></label><div class="quick"><button data-min="15">15</button><button data-min="30">30</button><button data-min="45">45</button><button data-min="60">60</button><button data-min="270">270</button></div><button id="add" class="primary" data-i18n="calc.btn1"></button><p id="calcerror" class="error" role="status"></p></div><div class="panel"><div class="sectionhead"><h2 data-i18n="calc.h2"></h2><button id="clearcalc" class="small" data-i18n="calc.btn2"></button></div><div id="calclist"></div></div></section>
 <section id="files" class="screen cols" hidden><div class="eyebrow" data-i18n="files.eyebrow1"></div><h1 data-i18n="files.title1"></h1><div class="panel"><h2>Bluetooth</h2><p data-i18n="files.p1"></p><button id="ble" class="primary" data-i18n="files.btn1"></button></div><div class="panel"><h2 data-i18n="files.h1"></h2><p data-i18n="files.p2"></p><label class="pick"><span data-i18n="files.lbl1"></span><input id="picker" type="file" accept="*/*"></label><p id="importstatus" role="status"></p></div><div class="panel"><h2 data-i18n="files.h2"></h2><div id="filelist"></div></div></section>
 <section id="journal" class="screen cols" hidden><div class="eyebrow" data-i18n="journal.eyebrow1"></div><h1 data-i18n="journal.title1"></h1><div class="panel"><h2 data-i18n="journal.h1"></h2><div class="fields"><label><span data-i18n="journal.lbl1"></span><input id="jstart" type="datetime-local" value=""></label><label><span data-i18n="journal.lbl2"></span><input id="jend" type="datetime-local" value=""></label></div><div class="fields"><label><span data-i18n="journal.lbl3"></span><input id="jdrive" type="number" min="0" step="1" value=""></label><label><span data-i18n="journal.lbl4"></span><input id="jwork" type="number" min="0" step="1" value=""></label><label><span data-i18n="journal.lbl5"></span><input id="jother" type="number" min="0" step="1" value=""></label></div><p class="note" data-i18n="journal.note1"></p><button id="jadd" class="primary" data-i18n="journal.btn1"></button><div id="jmsg" class="result" role="status"></div></div><div class="panel"><h2 data-i18n="journal.h2"></h2><div class="fields"><label><span data-i18n="journal.lbl6"></span><input id="jfrom" type="date" value=""></label><label><span data-i18n="journal.lbl7"></span><input id="jto" type="date" value=""></label></div><button id="jrefresh" class="secondary" data-i18n="journal.btn2"></button><div id="jtot" class="result" role="status"></div><div id="jlist"></div></div><div class="panel"><h2 data-i18n="journal.h3"></h2><p data-i18n="journal.p1"></p><div class="fields"><label><span data-i18n="journal.lbl8"></span><input id="dfrom" type="date" value=""></label><label><span data-i18n="journal.lbl9"></span><input id="dto" type="date" value=""></label></div><button id="dcalc" class="primary" data-i18n="journal.btn3"></button><div id="dout" class="result" role="status"></div><p class="note" data-i18n="journal.note2"></p></div><div class="panel"><h2 data-i18n="journal.h4"></h2><div class="fields"><label><span data-i18n="journal.lbl10"></span><input id="rend" type="datetime-local" value=""></label><label><span data-i18n="journal.lbl11"></span><input id="rstart" type="datetime-local" value=""></label><label><span data-i18n="journal.lbl12"></span><input id="rminutes" type="number" min="0" step="1" value="2700"></label></div><button id="rcalc" class="primary" data-i18n="journal.btn4"></button><div id="rout" class="result" role="status"></div><p class="note" data-i18n="journal.note3"></p></div></section><section id="plan" class="screen cols" hidden><div class="eyebrow" data-i18n="plan.eyebrow1"></div><h1 data-i18n="plan.title1"></h1><div class="panel"><h2 data-i18n="plan.h1"></h2><div class="fields"><label><span data-i18n="plan.lbl1"></span><input id="pstart" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl2"></span><input id="pnow" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl3"></span><input id="pdrive" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl4"></span><input id="psince" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl5"></span><input id="pweek" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl6"></span><input id="pprev" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl7"></span><input id="pextensions" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl8"></span><input id="preductions" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl9"></span><input id="pdoneWork" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl10"></span><input id="pworkWeek" type="number" min="0" step="1" value=""></label></div><label class="check"><input id="pnight" type="checkbox"><span data-i18n="plan.lbl11"></span></label><label class="check"><input id="pextended" type="checkbox"><span data-i18n="plan.lbl12"></span></label><label class="check"><input id="preduced" type="checkbox"><span data-i18n="plan.lbl13"></span></label><label><span data-i18n="plan.lbl14"></span><input id="pweeklyDeadline" type="datetime-local" value=""></label></div><div class="panel"><h2 data-i18n="plan.h2"></h2><div class="fields"><label><span data-i18n="plan.lbl15"></span><input id="pslot" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl16"></span><input id="pclose" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl17"></span><input id="proute" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl18"></span><input id="pservice" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl19"></span><input id="pparking" type="number" min="0" step="1" value="45"></label><label><span data-i18n="plan.lbl20"></span><input id="pextra" type="number" min="0" step="1" value="30"></label></div><button id="pcalc" class="primary" data-i18n="plan.btn1"></button><div id="pout" class="result" role="status"></div><p class="note" data-i18n="plan.note1"></p></div><div class="panel"><h2 data-i18n="plan.h3"></h2><div class="fields"><label><span data-i18n="plan.lbl21"></span><input id="cloading" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl22"></span><input id="cdelivery" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl23"></span><input id="cdoc" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl24"></span><input id="capp" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl25"></span><input id="crefA" type="text" value=""></label><label><span data-i18n="plan.lbl26"></span><input id="crefB" type="text" value=""></label></div><button id="ccalc" class="primary" data-i18n="plan.btn2"></button><div id="cout" class="result" role="status"></div><p class="note" data-i18n="plan.note2"></p></div></section><section id="finance" class="screen cols" hidden><div class="eyebrow" data-i18n="finance.eyebrow1"></div><h1 data-i18n="finance.title1"></h1><div class="panel"><h2 data-i18n="finance.h1"></h2><div class="fields"><label><span data-i18n="finance.lbl1"></span><input id="fdays" type="number" min="0" step="1" value=""></label><label><span data-i18n="finance.lbl2"></span><input id="frate" type="number" min="0" step="0.01" value="420"></label><label><span data-i18n="finance.lbl3"></span><input id="fhours" type="number" min="0" step="0.01" value=""></label><label><span data-i18n="finance.lbl4"></span><input id="fpaid" type="number" min="0" step="0.01" value=""></label></div><label class="check"><input id="fcomparable" type="checkbox"><span data-i18n="finance.lbl5"></span></label><button id="fjournal" class="secondary" data-i18n="finance.btn1"></button><p class="note" data-i18n="finance.note1"></p></div><div class="panel"><h2 data-i18n="finance.h2"></h2><div class="fields"><label><span data-i18n="finance.lbl6"></span><input id="fbase" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl7"></span><input id="fnominal" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl8"></span><input id="fotBase" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl9"></span><input id="fot50" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl10"></span><input id="fot100" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl11"></span><input id="fnight" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl12"></span><input id="fotCredit" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl13"></span><input id="fnightCredit" type="number" min="0" step="0.01" value="0"></label></div><label class="check"><input id="fmincheck" type="checkbox"><span data-i18n="finance.lbl14"></span></label><label><span data-i18n="finance.lbl15"></span><input id="fmineligible" type="number" min="0" step="0.01" value="0"></label><button id="fcalc" class="primary" data-i18n="finance.btn2"></button><div id="fout" class="result" role="status"></div><p class="note" data-i18n="finance.note2"></p></div><div class="panel"><h2 data-i18n="finance.h3"></h2><div class="fields"><label><span data-i18n="finance.lbl16"></span><input id="tfull" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl17"></span><input id="thalf" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl18"></span><input id="tthird" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl19"></span><input id="tgross" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl20"></span><input id="tfx" type="number" min="0" step="0.0001" value=""></label></div><button id="tcalc" class="primary" data-i18n="finance.btn3"></button><div id="tout" class="result" role="status"></div><p class="note" data-i18n="finance.note3"></p></div><div class="panel"><h2 data-i18n="finance.h4"></h2><div class="fields"><label><span data-i18n="finance.lbl21"></span><input id="gfull" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl22"></span><input id="gshort" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl23"></span><input id="gcabEligible" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl24"></span><input id="gcab" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl25"></span><input id="gbreakfast" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl26"></span><input id="glunch" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl27"></span><input id="gdinner" type="number" min="0" step="1" value="0"></label></div><button id="gcalc" class="primary" data-i18n="finance.btn4"></button><div id="gout" class="result" role="status"></div><p class="note" data-i18n="finance.note4"></p></div><div class="panel"><h2 data-i18n="finance.h5"></h2><label><span data-i18n="finance.lbl28"></span><select id="pkind"><option value="unknown" data-i18n="finance.opt1"></option><option value="cross" data-i18n="finance.opt5"></option><option value="cabotage" data-i18n="finance.opt2"></option><option value="bilateral" data-i18n="finance.opt3"></option><option value="transit" data-i18n="finance.opt4"></option></select></label><label><span data-i18n="finance.lbl29"></span><input id="pcountry" type="text" value=""></label><div class="fields"><label><span data-i18n="finance.lbl30"></span><input id="phours" type="number" min="0" step="0.01" value=""></label><label><span data-i18n="finance.lbl31"></span><input id="prate" type="number" min="0" step="0.01" value=""></label><label><span data-i18n="finance.lbl32"></span><input id="pcredit" type="number" min="0" step="0.01" value=""></label></div><button id="postcalc" class="primary" data-i18n="finance.btn5"></button><div id="postout" class="result" role="status"></div><p class="note" data-i18n="finance.note5"></p></div><div class="panel"><h2 data-i18n="finance.h6"></h2><p data-i18n="finance.p1"></p><div id="sources"></div></div></section><section id="settings" class="screen cols" hidden><div class="eyebrow" data-i18n="settings.eyebrow1"></div><h1 data-i18n="settings.title1"></h1><div class="panel" data-golden-skip><h2 data-i18n="settings.themeH"></h2><p data-i18n="settings.themeP"></p><div class="seg wrap" role="group" data-theme><button type="button" data-theme-val="system" aria-pressed="false" data-i18n="settings.theme.system"></button><button type="button" data-theme-val="light" aria-pressed="false" data-i18n="settings.theme.light"></button><button type="button" data-theme-val="dark" aria-pressed="false" data-i18n="settings.theme.dark"></button></div></div><div class="panel" data-golden-skip><h2 data-i18n="settings.langH"></h2><p data-i18n="settings.langP"></p><div class="seg wrap" role="group" data-lang><button type="button" data-lang-val="auto" aria-pressed="false" data-i18n="settings.lang.auto"></button><button type="button" data-lang-val="ru" aria-pressed="false" data-i18n="settings.lang.ru"></button><button type="button" data-lang-val="en" aria-pressed="false" data-i18n="settings.lang.en"></button><button type="button" data-lang-val="pl" aria-pressed="false" data-i18n="settings.lang.pl"></button></div><p class="note" data-i18n="settings.i18nNote"></p></div><div class="panel"><h2 data-i18n="settings.h1"></h2><p data-i18n="settings.p1"></p><p class="note" data-i18n="settings.note1"></p><p data-i18n="settings.p2"></p><p data-i18n="settings.p3"></p><button id="clearall" class="danger" data-i18n="settings.btn1"></button><p id="settingstatus" role="status"></p></div></section></main>
@@ -388,7 +400,9 @@ const I18n = (function () {
 
   // Core messages that carry a variable part: [source prefix, key]. Source text is the Russian string thrown by legal.js.
   const CORE_PREFIX = [['Проверь поле: ', 'core.checkField'], ['Нужно целое число: ', 'core.needInteger']];
-  const CORE_REGEX = [[/^Суточный отдых не уложился в 24 ч от начала смены: в окне (\d+:\d\d), нужно не меньше 9:00$/, 'core.restShort', ['win']]];
+  const CORE_REGEX = [[/^Суточный отдых не уложился в 24 ч от начала смены: в окне (\d+:\d\d), нужно не меньше 9:00$/, 'core.restShort', ['win']],
+    [/^Транспортные средства: длина блока (\d+) не сходится с записью (\d+) Б$/, 'core.recShapeVeh', ['len', 'rec']],
+    [/^Места: длина блока (\d+) не сходится с записью (\d+) Б$/, 'core.recShapePl', ['len', 'rec']]];
 
   function register(code, dict) { dicts[code] = dict; }
   function problem(kind, key) {
@@ -728,6 +742,27 @@ I18n.register("ru", {
     "now.weeklyDeadline": "Недельный отдых начать до",
     "overview.btn6": "Недели",
     "overview.tzWeeks": "Недели и сутки здесь в UTC, как в тахографе и в правилах.",
+    "overview.btn7": "Места",
+    "overview.tzPlaces": "Время местное: {tz}. Данные из карты как записаны, без интерпретации нарушений.",
+    "pl.info": "{p} мест, {v} записей о ТС. Одометр и координаты — как записаны на карте.",
+    "pl.vehTitle": "Транспортные средства",
+    "pl.noVeh": "В файле нет записей о ТС (EF 0x0505).",
+    "pl.placesTitle": "Места начала и конца рабочего дня",
+    "pl.noPlaces": "В файле нет записей о местах (EF 0x0506).",
+    "pl.type": "тип {n}",
+    "pl.region": "рег. {n}",
+    "pl.odo": "Одометр {v}",
+    "pl.odoLabel": "Одометр",
+    "pl.km": "{n}\u00a0км",
+    "pl.code": "код 0x{hex}",
+    "pl.noPos": "позиция не определена (0x7FFFFF)",
+    "pl.badPos": "координаты записаны некорректно",
+    "pl.dop": "DOP {v}",
+    "pl.vin": "VIN {v}",
+    "pl.notRead": "Часть данных не прочитана: {msg}",
+    "pl.note": "Число в бейдже «тип N» — код записи как на карте, без расшифровки: таблица значений (начало/конец, ручной ввод) из Annex 1C Appendix 1 не сверена. Знак координат: + = N/E (в тексте регламента не указано). Страны — по списку JRC от {date}. DOP — значение GSA ×10, как в Annex 1C.",
+    "core.recShapeVeh": "Транспортные средства: длина блока {len} не сходится с записью {rec} Б",
+    "core.recShapePl": "Места: длина блока {len} не сходится с записью {rec} Б",
     "rc.weekly": "Недельный отдых",
     "rc.weeklyReduced": "Сокращённый недельный отдых",
     "rc.daily": "Суточный отдых",
@@ -1206,6 +1241,27 @@ I18n.register("en", {
     "now.weeklyDeadline": "Start the weekly rest by",
     "overview.btn6": "Weeks",
     "overview.tzWeeks": "Weeks and days here are in UTC, as in the tachograph and in the rules.",
+    "overview.btn7": "Places",
+    "overview.tzPlaces": "Local time: {tz}. Card data as recorded, with no interpretation of violations.",
+    "pl.info": "{p} places, {v} vehicle records. Odometer and coordinates are as recorded on the card.",
+    "pl.vehTitle": "Vehicles",
+    "pl.noVeh": "No vehicle records in the file (EF 0x0505).",
+    "pl.placesTitle": "Places where the working day began and ended",
+    "pl.noPlaces": "No place records in the file (EF 0x0506).",
+    "pl.type": "type {n}",
+    "pl.region": "reg. {n}",
+    "pl.odo": "Odometer {v}",
+    "pl.odoLabel": "Odometer",
+    "pl.km": "{n}\u00a0km",
+    "pl.code": "code 0x{hex}",
+    "pl.noPos": "position unknown (0x7FFFFF)",
+    "pl.badPos": "coordinates recorded incorrectly",
+    "pl.dop": "DOP {v}",
+    "pl.vin": "VIN {v}",
+    "pl.notRead": "Part of the data could not be read: {msg}",
+    "pl.note": "The number in the “type N” badge is the record code as stored on the card, not decoded: the value table (begin/end, manual entry) from Annex 1C Appendix 1 has not been checked. Coordinate sign: + = N/E (the regulation text does not say). Countries follow the JRC list of {date}. DOP is the GSA value ×10, as in Annex 1C.",
+    "core.recShapeVeh": "Vehicles: block length {len} does not match the {rec}-byte record",
+    "core.recShapePl": "Places: block length {len} does not match the {rec}-byte record",
     "rc.weekly": "Weekly rest",
     "rc.weeklyReduced": "Reduced weekly rest",
     "rc.daily": "Daily rest",
@@ -1768,6 +1824,27 @@ I18n.register("pl", {
     "now.weeklyDeadline": "Rozpocznij odpoczynek tygodniowy do",
     "overview.btn6": "Tygodnie",
     "overview.tzWeeks": "Tygodnie i doby są tu w UTC, jak w tachografie i w przepisach.",
+    "overview.btn7": "Miejsca",
+    "overview.tzPlaces": "Czas lokalny: {tz}. Dane z karty tak, jak zapisane, bez interpretacji naruszeń.",
+    "pl.info": "{p} miejsc, {v} wpisów o pojazdach. Licznik i współrzędne — tak, jak zapisane na karcie.",
+    "pl.vehTitle": "Pojazdy",
+    "pl.noVeh": "W pliku brak wpisów o pojazdach (EF 0x0505).",
+    "pl.placesTitle": "Miejsca rozpoczęcia i zakończenia dnia pracy",
+    "pl.noPlaces": "W pliku brak wpisów o miejscach (EF 0x0506).",
+    "pl.type": "typ {n}",
+    "pl.region": "reg. {n}",
+    "pl.odo": "Licznik {v}",
+    "pl.odoLabel": "Licznik",
+    "pl.km": "{n}\u00a0km",
+    "pl.code": "kod 0x{hex}",
+    "pl.noPos": "pozycja nieokreślona (0x7FFFFF)",
+    "pl.badPos": "współrzędne zapisane błędnie",
+    "pl.dop": "DOP {v}",
+    "pl.vin": "VIN {v}",
+    "pl.notRead": "Część danych nie została odczytana: {msg}",
+    "pl.note": "Liczba w plakietce „typ N” to kod wpisu z karty, bez rozszyfrowania: tabela wartości (początek/koniec, wpis ręczny) z Annex 1C Appendix 1 nie została zweryfikowana. Znak współrzędnych: + = N/E (tekst rozporządzenia tego nie określa). Kraje — według listy JRC z dnia {date}. DOP — wartość GSA ×10, jak w Annex 1C.",
+    "core.recShapeVeh": "Pojazdy: długość bloku {len} nie zgadza się z rekordem {rec} B",
+    "core.recShapePl": "Miejsca: długość bloku {len} nie zgadza się z rekordem {rec} B",
     "rc.weekly": "Odpoczynek tygodniowy",
     "rc.weeklyReduced": "Skrócony odpoczynek tygodniowy",
     "rc.daily": "Odpoczynek dobowy",
@@ -2536,6 +2613,147 @@ root.Tacho={parseDDD,totals,breakCounter,withDownload,TYPES,sha256Hex};if(typeof
   root.Severity = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
+</script><script>/* TachoLab: places and vehicles from a driver-card download. Pure logic, no DOM, no network.
+   Reads two elementary files from the same TLV chain as engine.js (tag16, type8, length16, data):
+     0x0505 EF_VehiclesUsed      type 0 = Gen1, type 2 = Gen2
+     0x0506 EF_Places            type 0 = Gen1, type 2 = Gen2
+
+   SOURCES (Regulation (EU) 2016/799, Annex 1C, Appendix 1 "Data dictionary"):
+     2.37 CardVehicleRecord  2.38 CardVehiclesUsed  2.27 CardPlaceDailyWorkPeriod  2.117 PlaceRecord
+     2.80 GNSSPlaceRecord    2.76 GeoCoordinates    2.113 OdometerShort            2.101 NationNumeric
+   Cross-checked for sizes/order with an independent open-source decoder (tachoparser) and with docs/EVIDENCE_DETECTOR_SPEC.md.
+
+   LAYOUT (bytes)
+     CardVehiclesUsed  = pointer(2) + N * record;  record G1 = odoBegin(3) odoEnd(3) firstUse(4) lastUse(4) nation(1) codePage(1) number(13) counter(2) = 31;
+                         G2 adds VIN(17) = 48.
+     CardPlaceDailyWorkPeriod = pointer(1 or 2) + N * record;  record G1 = entryTime(4) entryType(1) country(1) region(1) odometer(3) = 10;
+                         G2 adds GNSSPlaceRecord = time(4) accuracy(1) latitude(3) longitude(3) = 11, so 21.
+   The pointer width is not guessed: it is (block length mod record size) and must be 1 or 2 (places) / 2 (vehicles).
+   GeoCoordinates: signed 24-bit integer, a multiple (x10) of +-DDMM.M (latitude) / +-DDDMM.M (longitude); 0x7FFFFF = unknown.
+   The text of the regulation does not say which sign is which hemisphere; + = north / east is used here (checked against
+   real points in the project spec, but NOT against the regulation text).
+
+   NOT VERIFIED (deliberately not interpreted): the value table of EntryTypeDailyWorkPeriod (begin/end, manual entry...) exists only
+   as images in the official text. The raw code is returned as `type` and the UI shows it as a number. */
+(function (root) {
+  'use strict';
+  const MIN_TIME = Date.UTC(1997, 0, 1) / 1000;
+  const fail = s => { throw new Error(s); };
+
+  /* NationNumeric -> NationAlpha, from the JRC digital tachograph laboratory list (https://dtc.jrc.ec.europa.eu/dtc_nation_codes.php.html,
+     read 2026-12-18). Anything not listed is shown as its hex code, never guessed. */
+  const NATION_SOURCE = 'JRC DTC nation codes list, read 2026-12-18';
+  const NATION = Object.freeze({
+    0x01: ['A', 'Austria'], 0x02: ['AL', 'Albania'], 0x03: ['AND', 'Andorra'], 0x04: ['ARM', 'Armenia'], 0x05: ['AZ', 'Azerbaijan'],
+    0x06: ['B', 'Belgium'], 0x07: ['BG', 'Bulgaria'], 0x08: ['BIH', 'Bosnia Herzegovina'], 0x09: ['BY', 'Belarus'], 0x0A: ['CH', 'Switzerland'],
+    0x0B: ['CY', 'Cyprus'], 0x0C: ['CZ', 'Czech Republic'], 0x0D: ['D', 'Germany'], 0x0E: ['DK', 'Denmark'], 0x0F: ['E', 'Spain'],
+    0x10: ['EST', 'Estonia'], 0x11: ['F', 'France'], 0x12: ['FIN', 'Finland'], 0x13: ['FL', 'Liechtenstein'], 0x14: ['FR', 'Faroe Islands (no longer in use)'],
+    0x15: ['UK', 'United Kingdom'], 0x16: ['GE', 'Georgia'], 0x17: ['GR', 'Greece'], 0x18: ['H', 'Hungary'], 0x19: ['HR', 'Croatia'],
+    0x1A: ['I', 'Italy'], 0x1B: ['IRL', 'Ireland'], 0x1C: ['IS', 'Iceland'], 0x1D: ['KZ', 'Kazakhstan'], 0x1E: ['L', 'Luxembourg'],
+    0x1F: ['LT', 'Lithuania'], 0x20: ['LV', 'Latvia'], 0x21: ['M', 'Malta'], 0x22: ['MC', 'Monaco'], 0x23: ['MD', 'Moldova'],
+    0x24: ['MK', 'North Macedonia'], 0x25: ['N', 'Norway'], 0x26: ['NL', 'Netherlands'], 0x27: ['P', 'Portugal'], 0x28: ['PL', 'Poland'],
+    0x29: ['RO', 'Romania'], 0x2A: ['RSM', 'San Marino'], 0x2B: ['RUS', 'Russia'], 0x2C: ['S', 'Sweden'], 0x2D: ['SK', 'Slovakia'],
+    0x2E: ['SLO', 'Slovenia'], 0x2F: ['TM', 'Turkmenistan'], 0x30: ['TR', 'Turkiye'], 0x31: ['UA', 'Ukraine'], 0x32: ['V', 'Vatican City'],
+    0x33: ['YU', 'Yugoslavia (no longer in use)'], 0x34: ['MNE', 'Montenegro'], 0x35: ['SRB', 'Serbia'], 0x36: ['UZ', 'Uzbekistan'],
+    0x37: ['TJ', 'Tajikistan'], 0x38: ['KG', 'Kyrgyz Republic'], 0xFD: ['EC', 'European Community'], 0xFE: ['EUR', 'Rest of Europe'], 0xFF: ['WLD', 'Rest of the World']
+  });
+  const nation = c => { const n = NATION[c]; return { code: c, alpha: n ? n[0] : null, name: n ? n[1] : null }; };
+
+  const u16 = (b, p) => b[p] * 256 + b[p + 1];
+  const u24 = (b, p) => b[p] * 65536 + b[p + 1] * 256 + b[p + 2];
+  const u32 = (b, p) => b[p] * 16777216 + b[p + 1] * 65536 + b[p + 2] * 256 + b[p + 3];
+  const s24 = (b, p) => { const v = u24(b, p); return v >= 0x800000 ? v - 0x1000000 : v; };
+  const validTime = s => s >= MIN_TIME && s !== 0xFFFFFFFF; // an empty slot is all zeros or all 0xFF
+  const printable = (b, p, n) => { let s = ''; for (let i = 0; i < n; i++) { const c = b[p + i]; s += c >= 32 && c < 127 ? String.fromCharCode(c) : c === 0 ? '' : '?'; } return s.trim(); };
+
+  // GeoCoordinates pair -> degrees. null for "unknown"; {bad:true} when the digits are not DDMM.M (minutes >= 60 or out of range).
+  function coordinate(raw, isLon) {
+    if (raw === 0x7FFFFF) return { raw, deg: null, unknown: true };
+    const a = Math.abs(raw), deg = Math.floor(a / 1000), minTenths = a % 1000, minutes = minTenths / 10;
+    if (minutes >= 60 || deg > (isLon ? 180 : 90)) return { raw, deg: null, bad: true };
+    return { raw, deg: (raw < 0 ? -1 : 1) * (deg + minutes / 60) };
+  }
+  function gnss(b, p) {
+    const t = u32(b, p);
+    if (t === 0 && b[p + 4] === 0 && u24(b, p + 5) === 0 && u24(b, p + 8) === 0) return null; // fully empty
+    const lat = coordinate(s24(b, p + 5), false), lon = coordinate(s24(b, p + 8), true);
+    const ok = Number.isFinite(lat.deg) && Number.isFinite(lon.deg);
+    return { t: validTime(t) ? Math.floor(t / 60) : null, accuracy: b[p + 4], lat: ok ? lat.deg : null, lon: ok ? lon.deg : null, known: ok, bad: !!(lat.bad || lon.bad) };
+  }
+
+  function blocksOf(bytes) {
+    const out = []; let i = 0;
+    while (i < bytes.length) {
+      if (i + 5 > bytes.length) fail('Усечённый заголовок блока');
+      const tag = bytes[i] * 256 + bytes[i + 1], kind = bytes[i + 2], len = bytes[i + 3] * 256 + bytes[i + 4];
+      if (i + 5 + len > bytes.length) fail('Усечённый блок');
+      out.push({ tag, kind, off: i + 5, len }); i += 5 + len;
+      if (out.length > 10000) fail('Слишком много блоков');
+    }
+    return out;
+  }
+  // pointer(ptrOk) + N * rec; the pointer width follows from the length, not from a guess
+  function shape(len, rec, ptrOk, what) {
+    const ptr = len % rec;
+    if (!ptrOk.includes(ptr)) fail(what + ': длина блока ' + len + ' не сходится с записью ' + rec + ' Б');
+    return { ptr, n: (len - ptr) / rec };
+  }
+
+  function vehicles(bytes, blk) {
+    const g2 = blk.kind === 2, rec = g2 ? 48 : 31, { ptr, n } = shape(blk.len, rec, [2], 'Транспортные средства');
+    const base = blk.off, out = [];
+    for (let k = 0; k < n; k++) {
+      const p = base + ptr + k * rec, first = u32(bytes, p + 6), last = u32(bytes, p + 10);
+      if (!validTime(first) || !validTime(last) || last < first) continue;
+      const r = { first: Math.floor(first / 60), last: Math.floor(last / 60), odoBegin: u24(bytes, p), odoEnd: u24(bytes, p + 3),
+        nation: nation(bytes[p + 14]), plate: printable(bytes, p + 16, 13), counter: u16(bytes, p + 29), vin: g2 ? printable(bytes, p + 31, 17) : null, gen: g2 ? 2 : 1 };
+      if (r.odoEnd < r.odoBegin) r.odoBad = true;
+      out.push(r);
+    }
+    return out;
+  }
+  function places(bytes, blk) {
+    const g2 = blk.kind === 2, rec = g2 ? 21 : 10, { ptr, n } = shape(blk.len, rec, [1, 2], 'Места');
+    const base = blk.off, out = [];
+    for (let k = 0; k < n; k++) {
+      const p = base + ptr + k * rec, t = u32(bytes, p);
+      if (!validTime(t)) continue;
+      out.push({ t: Math.floor(t / 60), type: bytes[p + 4], country: nation(bytes[p + 5]), region: bytes[p + 6], odo: u24(bytes, p + 7), gnss: g2 ? gnss(bytes, p + 10) : null, gen: g2 ? 2 : 1 });
+    }
+    return out;
+  }
+
+  /* Gen2 data wins over Gen1 for the same file (the Gen2 records are supersets). */
+  function parse(bytes) {
+    const res = { vehicles: [], places: [], notes: [] };
+    if (!(bytes instanceof Uint8Array)) return res;
+    let blocks; try { blocks = blocksOf(bytes); } catch (e) { res.notes.push(e.message); return res; }
+    for (const [tag, fn, key] of [[0x0505, vehicles, 'vehicles'], [0x0506, places, 'places']]) {
+      const g2 = blocks.find(b => b.tag === tag && b.kind === 2), g1 = blocks.find(b => b.tag === tag && b.kind === 0);
+      for (const b of [g2, g1]) {
+        if (!b || res[key].length) continue;
+        try { res[key] = fn(bytes, b); } catch (e) { res.notes.push(e.message); }
+      }
+    }
+    res.vehicles.sort((x, y) => x.first - y.first); res.places.sort((x, y) => x.t - y.t);
+    return res;
+  }
+
+  /* Several downloads of one card: the same record repeats; keep one per key, newest data wins on ties. */
+  function merge(list) {
+    const v = new Map(), p = new Map();
+    for (const r of list) {
+      if (!r) continue;
+      for (const x of r.vehicles) { const k = x.plate + '|' + x.nation.code + '|' + x.first, o = v.get(k); if (!o || x.last >= o.last) v.set(k, x); }
+      for (const x of r.places) { const k = x.t + '|' + x.type + '|' + x.country.code; if (!p.has(k) || (x.gnss && !p.get(k).gnss)) p.set(k, x); }
+    }
+    return { vehicles: [...v.values()].sort((a, b) => a.first - b.first), places: [...p.values()].sort((a, b) => a.t - b.t) };
+  }
+
+  const api = { parse, merge, nation, NATION, NATION_SOURCE, coordinate };
+  root.Records = api;
+  if (typeof module !== 'undefined') module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
 </script><script>/* TachoLab 0.3: independent, deliberately bounded rules, no network. */
 (function(root){'use strict';
 const rules=Object.freeze({version:'2026.12.02',year:2026,driveDay:540,driveExtended:600,driveWeek:3360,driveFortnight:5400,breakDrive:270,restRegular:660,restReduced:540,workWeekMax:3600,workWeekAverage:2880,workNightMax:600,plMinimum:4806,plZusFloor:9420,plPitEUR:20,plZusEUR:60,deMealShort:14,deMealFull:28,deCab:9});
@@ -2636,7 +2854,7 @@ I18n.init(UI.get('lang', 'auto'));
 const $ = id => document.getElementById(id);
 const act = t => T('act.' + t); // activity names come from the dictionary, never from code
 const key = 'tacholab-v1';
-let state = { files: [], calc: [] }, active = null, day = 0, storageError = '', view = null, viewMode = 'shifts', shown = 14, shownWeeks = 8, nowTab = null;
+let state = { files: [], calc: [] }, active = null, day = 0, storageError = '', view = null, viewMode = 'shifts', shown = 14, shownWeeks = 8, shownPlaces = 40, nowTab = null;
 const parsedCache = new Map();
 
 function el(tag, txt, cls) { const x = document.createElement(tag); if (txt !== undefined) x.textContent = txt; if (cls) x.className = cls; return x; }
@@ -2690,6 +2908,13 @@ function parsed(f) {
   catch (e) { p = null; }
   parsedCache.set(f.hash, p); return p;
 }
+// places and vehicles of a stored file (cached); never throws, an unreadable file just has none
+const recCache = new Map();
+function recordsOf(f) {
+  if (f.demo || !f.raw) return null;
+  if (!recCache.has(f.hash)) { let r = null; try { r = Records.parse(unb64(f.raw)); } catch (e) { r = null; } recCache.set(f.hash, r); }
+  return recCache.get(f.hash);
+}
 function withDays(f) { const p = parsed(f); return p ? { ...f, days: p.days, generation: p.generation, card: p.card || f.card || null } : null; }
 
 // ---------- card view: all downloads of the same card merged ----------
@@ -2702,13 +2927,14 @@ function buildView(f) {
   }
   const own = withDays(f); if (!own) return null;
   const group = state.files.map((x, order) => ({ x, order })).filter(({ x }) => x.hash === f.hash || (own.card && (parsed(x) || {}).card === own.card))
-    .map(({ x, order }) => { const p = parsed(x); return p ? { days: p.days, downloadedAt: x.downloadedAt || null, dlSource: x.dlSource || null, order, name: x.name } : null; })
+    .map(({ x, order }) => { const p = parsed(x); return p ? { days: p.days, downloadedAt: x.downloadedAt || null, dlSource: x.dlSource || null, order, name: x.name, rec: recordsOf(x) } : null; })
     .filter(Boolean);
   const M = Shifts.mergeFiles(group);
   const tl = Shifts.timeline(M.days, M.downloadedAt);
   // day view lists only local days that have at least one known minute (the card skips days without activity)
   const local = Shifts.localDays(tl).filter(d => d.intervals.some(x => x.t !== 'unknown' && x.t !== 'future'));
-  return { file: f, files: group.length, days: M.days, tl, A: Shifts.analyze(tl), local, generation: own.generation, dl: M.downloadedAt, dlSource: M.dlSource };
+  return { file: f, files: group.length, days: M.days, tl, A: Shifts.analyze(tl), local, generation: own.generation, dl: M.downloadedAt, dlSource: M.dlSource,
+    rec: Records.merge(group.map(g => g.rec)), recNotes: [...new Set(group.flatMap(g => g.rec ? g.rec.notes : []))] };
 }
 
 // ---------- navigation ----------
@@ -2751,9 +2977,9 @@ function renderOverview() {
   if (!active) return;
   const v = currentView(); if (!v) return;
   document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === viewMode));
-  $('shiftview').hidden = viewMode !== 'shifts'; $('weekview').hidden = viewMode !== 'weeks'; $('dayview').hidden = viewMode !== 'days';
-  $('tzinfo').textContent = viewMode === 'weeks' ? T('overview.tzWeeks') : T('overview.tz', { tz: tzLabel() });
-  if (viewMode === 'shifts') renderShifts(v); else if (viewMode === 'weeks') renderWeeks(v); else renderDay();
+  $('shiftview').hidden = viewMode !== 'shifts'; $('weekview').hidden = viewMode !== 'weeks'; $('dayview').hidden = viewMode !== 'days'; $('placeview').hidden = viewMode !== 'places';
+  $('tzinfo').textContent = viewMode === 'places' ? T('overview.tzPlaces', { tz: tzLabel() }) : viewMode === 'weeks' ? T('overview.tzWeeks') : T('overview.tz', { tz: tzLabel() });
+  if (viewMode === 'shifts') renderShifts(v); else if (viewMode === 'weeks') renderWeeks(v); else if (viewMode === 'places') renderPlaces(v); else renderDay();
 }
 
 // ---------- shifts ----------
@@ -2886,6 +3112,49 @@ function renderIssues(v) {
   box.append(el('p', T('issues.note'), 'note'));
 }
 const wkNo = m => Shifts.isoWeek(Shifts.weekStart(m)).week;
+// ---------- places and vehicles (EF_Places 0x0506, EF_VehiclesUsed 0x0505) ----------
+const km = n => T('pl.km', { n: I18n.num(n) });
+const natLabel = c => c.alpha ? c.alpha + ' · ' + c.name : T('pl.code', { hex: c.code.toString(16).toUpperCase().padStart(2, '0') });
+function vehicleCard(x) {
+  const c = el('div', undefined, 'panel veh'), head = el('div', undefined, 'sectionhead');
+  head.append(el('strong', (x.plate || '—') + (x.nation.alpha ? ' · ' + x.nation.alpha : '')), el('span', x.odoBad ? '?' : km(x.odoEnd - x.odoBegin), 'badge'));
+  c.append(head, el('small', dtLocal(x.first) + ' → ' + (sameDay(x.first, x.last) ? '' : dLocal(x.last) + '\u00a0') + tLocal(x.last)));
+  c.append(kv(T('pl.odoLabel'), km(x.odoBegin) + ' → ' + km(x.odoEnd)));
+  if (x.vin) c.append(el('small', T('pl.vin', { v: x.vin })));
+  return c;
+}
+function placeRow(x) {
+  const r = el('div', undefined, 'place'), head = el('div', undefined, 'sectionhead');
+  head.append(el('strong', tLocal(x.t) + ' · ' + natLabel(x.country) + (x.region ? ' · ' + T('pl.region', { n: x.region }) : '')), el('span', T('pl.type', { n: x.type }), 'badge'));
+  r.append(head, el('small', T('pl.odo', { v: km(x.odo) })));
+  const g = x.gnss;
+  if (g) {
+    if (g.known) r.append(el('small', g.lat.toFixed(5) + ', ' + g.lon.toFixed(5) + (g.t !== null ? ' · ' + dtLocal(g.t) : '') + ' · ' + T('pl.dop', { v: (g.accuracy / 10).toFixed(1) }), 'coord'));
+    else r.append(el('small', g.bad ? T('pl.badPos') : T('pl.noPos'), 'coord'));
+  }
+  return r;
+}
+function renderPlaces(v) {
+  const rec = v.rec || { vehicles: [], places: [] };
+  $('placeinfo').textContent = T('pl.info', { p: rec.places.length, v: rec.vehicles.length });
+  const vl = $('vehlist'), pl = $('placelist'); vl.replaceChildren(); pl.replaceChildren();
+  vl.append(el('h2', T('pl.vehTitle')));
+  if (!rec.vehicles.length) vl.append(el('p', T('pl.noVeh'), 'muted'));
+  for (const x of rec.vehicles.slice().reverse().slice(0, 12)) vl.append(vehicleCard(x));
+  pl.append(el('h2', T('pl.placesTitle')));
+  if (!rec.places.length) pl.append(el('p', T('pl.noPlaces'), 'muted'));
+  const list = rec.places.slice().reverse(), part = list.slice(0, shownPlaces);
+  let key = null, box = null;
+  for (const x of part) {
+    const k = dLocal(x.t);
+    if (k !== key) { key = k; box = el('div', undefined, 'panel'); box.append(el('h3', k)); pl.append(box); }
+    box.append(placeRow(x));
+  }
+  $('moreplaces').hidden = list.length <= shownPlaces;
+  for (const n of v.recNotes || []) pl.append(el('p', T('pl.notRead', { msg: I18n.core(n) }), 'note'));
+  pl.append(el('p', T('pl.note', { date: Records.NATION_SOURCE.replace(/^.*read /, '') }), 'note'));
+}
+$('moreplaces').onclick = () => { shownPlaces += 40; renderOverview(); };
 function weekTag(r) {
   const a = wkNo(r.a), b = wkNo(r.b - 1);
   return a === b ? T('rc.wk', { a }) : T('rc.wk2', { a, b }); // a weekly rest spanning two weeks may be attributed to either, so both are shown
