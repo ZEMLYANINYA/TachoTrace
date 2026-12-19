@@ -2,8 +2,8 @@
 # The APK is left UNSIGNED on purpose: sign it with your own key (an APK signed with another key cannot update an installed one).
 name: apk
 on:
-  push:
-    branches: [ci/apk-build]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
