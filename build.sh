@@ -17,6 +17,7 @@ node tests/test_records.js assets/records.js | tail -1 | grep -q ", 0 failed" ||
 
 node tests/test_fuel.js
 node tests/test_ddd_range.js
+node tests/test_receipt.js
 echo "== 2. bundle.html + CSP"
 python3 -I make_bundle.py assets
 cp assets/bundle.html "$OUT/apk/assets/"   # only the bundle is loaded at runtime

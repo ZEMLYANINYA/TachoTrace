@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-u0OJU8mXIdAMWMNSu/Bbkv7BjlReB8V27zgCuWnikkA=' 'sha256-R9z8kAIGsSKVBQrIwmYRgCyrAty1QroXYb1FUg5WM+8=' 'sha256-XSRrnlQ+f/bcXRsMrCK3Jq4lvEsy5XHYaJ57LGu1SW0=' 'sha256-EJljjeSWW3HMZ2p9NzCt5enEUljr2Mfs6U3o2RQ1CyY=' 'sha256-gEouo4iBw2qdLkYKFnRRUzTPXvK1Bgfu3s3fTK6pK84=' 'sha256-hEhkhF7E1zrZDn/vEbHs7hb3OngLC/BnaR6MkAa9KNc=' 'sha256-4AcDovivirSjvpHHwNVG1cjifAWVGIhyrTUMMzvz/Ds=' 'sha256-19KdYaXxPF48+zWsb3aiTmx457DVQfAG+zBXlKF5Z54=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-ZwgnneKqbr4XJlixOE8/Og0eRMyDf9aCrL9fwtcQy7Q=' 'sha256-SNtMLTlas5UfJkCI2rQuvy0y2bVXqRBNILk3kkQy55s=' 'sha256-UDG2vJjf7+pWdnf15gBz5d3tSVnuPKsQxjBpV9n8kW8=' 'sha256-qW/e/DzSmkp5A0E1E8MkQV7zbTnMgtqFyTNkeAiti04=' 'sha256-cnC3VBM6nSKJEFtZxAvyK4P3GRPphkVFKbqNWmSP/lk=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-tIw+x2c1S9S2VXOfbRKl21LN9ztwMBZfVMBAS+WnN1E='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace Fleet</title><script>'use strict';
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-u0OJU8mXIdAMWMNSu/Bbkv7BjlReB8V27zgCuWnikkA=' 'sha256-u/vjAaztQuiYZ/k9ZulWLgugPlbMd9lYNI/2WvrjAv8=' 'sha256-/DSs3/hfH6VDRkxd8ALwwvLWcXaO1mC1fJsZCdK1oEI=' 'sha256-ahYA4m5eU8DkkfcqEaKJ/epr5vVPxyWwSdRuA4rsKVc=' 'sha256-gEouo4iBw2qdLkYKFnRRUzTPXvK1Bgfu3s3fTK6pK84=' 'sha256-hEhkhF7E1zrZDn/vEbHs7hb3OngLC/BnaR6MkAa9KNc=' 'sha256-4AcDovivirSjvpHHwNVG1cjifAWVGIhyrTUMMzvz/Ds=' 'sha256-19KdYaXxPF48+zWsb3aiTmx457DVQfAG+zBXlKF5Z54=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-ZwgnneKqbr4XJlixOE8/Og0eRMyDf9aCrL9fwtcQy7Q=' 'sha256-FfZsQFeaOrS44pnsIXxhUrOCLJr/tiwW4SMVaXe9xUk=' 'sha256-aK6oBPt0reycYQ01wKjy91y8FcS5NuogKOuJsng2KNA=' 'sha256-Aetma679YS2BcrKBocRPqB1AkGBKUtmSWZCTEN2Xm4w=' 'sha256-wwEqhOOHkZHWYpQUbn2UKC+aAaoAsYmnOiTepCspfSI=' 'sha256-qW/e/DzSmkp5A0E1E8MkQV7zbTnMgtqFyTNkeAiti04=' 'sha256-cnC3VBM6nSKJEFtZxAvyK4P3GRPphkVFKbqNWmSP/lk=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-ij3yGljMviFAIA0hNNLBgjkyBEOdkNYxnCGvI93w1/8='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace Fleet</title><script>'use strict';
 /* Runs from <head>, before the first paint (bundled as a hashed inline script, so the CSP stays strict).
    Resolves the theme preference (system | light | dark) into <html data-theme>, so a dark phone never flashes a light page.
    The preference lives in the UI-state key 'tacholab-ui-v1' (separate from the data keys, never mixed with stored cards). */
@@ -375,6 +375,11 @@ h3 { font-size: var(--fs-12); letter-spacing: .9px; text-transform: uppercase; c
 .place .sectionhead strong, .veh .sectionhead strong { min-width: 0; overflow-wrap: anywhere; }
 .panel h3 { font-size: var(--fs-16); margin: 0 0 6px; }
 .seg button { min-width: 0; overflow-wrap: anywhere; padding-left: 4px; padding-right: 4px; }
+
+.receipt-panel { background: var(--panel-sunken); margin: 0 0 12px; }
+.receipt-panel textarea { width:100%; min-height:100px; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-control); font:inherit; padding:8px; resize:vertical; }
+.receipt-panel summary { cursor:pointer; padding:8px 0; }
+.receipt-panel ul { margin: 6px 0; padding-inline-start: 20px; font-size:var(--fs-13); }
 </style></head><body>
 <header><div><div class="brand">TACHO<span>TRACE</span> Fleet</div><small data-i18n="hdr.small1"></small></div><div class="pill">OFFLINE</div></header>
 <main><section id="overview" class="screen"><div class="eyebrow" data-i18n="overview.eyebrow1"></div><h1 data-i18n="overview.title1"></h1><div id="empty" class="panel hero"><h2 data-i18n="overview.h1"></h2><p data-i18n="overview.p1"></p><button data-go="files" class="primary" data-i18n="overview.btn1"></button><button id="demo" class="secondary" data-i18n="overview.btn2"></button></div><div id="cardview" hidden><div class="seg"><button data-view="shifts" data-i18n="overview.btn3"></button><button data-view="days" data-i18n="overview.btn4"></button><button data-view="weeks" data-golden-skip data-i18n="overview.btn6"></button><button data-view="places" data-golden-skip data-i18n="overview.btn7"></button></div><p id="tzinfo" class="muted"></p><div id="shiftview"><small id="shiftinfo"></small><div id="nowcard" class="panel"></div><div id="issuecard" class="panel"></div><div id="shiftlist"></div><button id="moreshifts" class="secondary" hidden data-i18n="overview.btn5"></button></div><div id="weekview" hidden data-golden-skip><small id="weekinfo"></small><div id="weeklist"></div><button id="moreweeks" class="secondary" hidden data-i18n="overview.btn5"></button></div><div id="placeview" hidden data-golden-skip><small id="placeinfo"></small><div id="vehlist"></div><div id="placelist"></div><button id="moreplaces" class="secondary" hidden data-i18n="overview.btn5"></button></div><div id="dayview" hidden><div class="daytop"><button id="prev" data-i18n-attrs="aria-label:overview.a1">‹</button><div><div id="daydate" class="daydate"></div><small id="dayinfo"></small><input id="datejump" type="date" data-i18n-attrs="aria-label:overview.a2"></div><button id="next" data-i18n-attrs="aria-label:overview.a3">›</button></div><div id="summary" class="metrics"></div><div class="panel"><h2><span data-i18n="overview.h2"></span> <small data-i18n="overview.small1"></small></h2><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div id="timeline" class="timeline"></div><p id="coverage" class="muted"></p></div><div class="panel"><h2 data-i18n="overview.h3"></h2><div id="events"></div></div></div></div></section>
@@ -383,11 +388,17 @@ h3 { font-size: var(--fs-12); letter-spacing: .9px; text-transform: uppercase; c
 <section id="fuel" class="screen cols" hidden data-golden-skip>
 <h1 data-i18n="fuel.title"></h1>
 <div class="panel">
-<h2 id="fuelFormTitle" data-i18n="fuel.add"></h2>
+<h2 id="fuelFormTitle" data-i18n="fuel.add"></h2><div class="panel receipt-panel" data-golden-skip>
+<h2 data-i18n="receipt.title"></h2>
+<p class="note" data-i18n="receipt.instructions"></p>
+<div id="receiptNative" class="filebuttons" hidden><button id="receiptCamera" class="primary" data-i18n="receipt.camera"></button><button id="receiptGallery" class="secondary" data-i18n="receipt.gallery"></button></div>
+<details><summary data-i18n="receipt.paste"></summary><label><span data-i18n="receipt.text"></span><textarea id="receiptText" maxlength="32000" autocomplete="off" rows="5"></textarea></label><button id="receiptParse" class="secondary" data-i18n="receipt.parse"></button></details>
+<p id="receiptStatus" role="status"></p><ul id="receiptWarnings"></ul>
+</div>
 <div class="fields">
 <label><span data-i18n="fuel.plate"></span><input id="fuelPlate" type="text" maxlength="24" autocomplete="off"></label>
 <label><span data-i18n="fuel.date"></span><input id="fuelDate" type="datetime-local"></label>
-<label><span data-i18n="fuel.type"></span><select id="fuelType"><option value="diesel" data-i18n="fuel.diesel"></option><option value="adblue">AdBlue</option></select></label>
+<label><span data-i18n="fuel.type"></span><select id="fuelType"><option value="" data-i18n="receipt.chooseType"></option><option value="diesel" data-i18n="fuel.diesel"></option><option value="adblue">AdBlue</option></select></label>
 <label><span data-i18n="fuel.liters"></span><input id="fuelLiters" type="text" inputmode="decimal" maxlength="12"></label>
 <label><span data-i18n="fuel.provider"></span><select id="fuelProvider"><option value="DKV">DKV</option><option value="AS24">AS24</option><option value="Shell">Shell</option><option value="OMV">OMV</option><option value="other" data-i18n="fuel.other"></option></select></label>
 <label><span data-i18n="fuel.odometer"></span><input id="fuelOdo" type="text" inputmode="numeric" maxlength="10"></label>
@@ -528,6 +539,34 @@ const T = I18n.t;
    EN/PL are working translations: legal and tax wording needs a native-speaker review. */
 I18n.register("ru", {
   strings: {
+    "receipt.title": "Сканирование чека",
+    "receipt.instructions": "Один чек на фото, ровно и без бликов. Проверь распознанные поля перед сохранением. Номера карт не сохраняются.",
+    "receipt.camera": "Сфотографировать",
+    "receipt.gallery": "Выбрать фото",
+    "receipt.paste": "Вставить текст чека",
+    "receipt.text": "Распознанный текст (не сохраняется)",
+    "receipt.parse": "Заполнить из текста",
+    "receipt.chooseType": "Выбери топливо",
+    "receipt.working": "Распознаю чек локально…",
+    "receipt.review": "Черновик заполнен. Сверь значения с чеком, введи номер машины и сохрани.",
+    "receipt.nothing": "Не удалось выделить данные. Попробуй другое фото или ввод вручную.",
+    "receipt.separate": "Обнаружены признаки нескольких заправок. Раздели чеки и распознай каждый отдельно.",
+    "receipt.finishEdit": "Заверши редактирование текущей записи или получение GPS, затем повтори сканирование.",
+    "receipt.cancelled": "Сканирование отменено.",
+    "receipt.failed": "Не удалось распознать изображение. Попробуй более чёткий снимок.",
+    "receipt.multipleReceipts": "В одном тексте несколько чеков или конфликтующие даты/виды топлива.",
+    "receipt.invalidDate": "OCR прочитал некорректную дату; проверь поле даты.",
+    "receipt.providerUnknown": "Оператор карты не распознан.",
+    "receipt.providerUncertain": "Название оператора распознано с возможной ошибкой.",
+    "receipt.typeUnknown": "Тип топлива не распознан.",
+    "receipt.dateUnknown": "Дата и время не распознаны.",
+    "receipt.odometerConflict": "Найдено несколько значений одометра.",
+    "receipt.volumeConflict": "Найдено несколько значений объёма; укажи литры вручную.",
+    "receipt.volumeUnknown": "Количество литров не распознано.",
+    "receipt.totalConflict": "Несколько итоговых сумм. Проверь чек.",
+    "receipt.priceMismatch": "Объём, цена за литр и сумма не сходятся. Проверь чек.",
+    "receipt.placeUnknown": "Место заправки не распознано.",
+    "receipt.duplicateWarning": "Похожая заправка этой машины уже записана (тот же объём топлива в пределах 15 минут). Всё равно сохранить?",
     "nav.fuel": "Топливо",
     "fuel.title": "Заправки",
     "fuel.add": "Новая заправка",
@@ -1089,6 +1128,34 @@ I18n.register("ru", {
    EN/PL are working translations: legal and tax wording needs a native-speaker review. */
 I18n.register("en", {
   strings: {
+    "receipt.title": "Receipt scan",
+    "receipt.instructions": "One receipt per photo, flat and without glare. Verify extracted fields before saving. Card numbers are not stored.",
+    "receipt.camera": "Take photo",
+    "receipt.gallery": "Choose photo",
+    "receipt.paste": "Paste receipt text",
+    "receipt.text": "Recognized text (not stored)",
+    "receipt.parse": "Fill from text",
+    "receipt.chooseType": "Choose fuel type",
+    "receipt.working": "Recognizing receipt locally…",
+    "receipt.review": "Draft filled. Check against the receipt, enter the vehicle plate and save.",
+    "receipt.nothing": "No fields could be extracted. Try a different photo or manual entry.",
+    "receipt.separate": "Multiple refuellings detected. Separate receipts and scan each individually.",
+    "receipt.finishEdit": "Finish editing the current entry or GPS capture, then scan again.",
+    "receipt.cancelled": "Scan cancelled.",
+    "receipt.failed": "Could not recognize the image. Try a clearer photo.",
+    "receipt.multipleReceipts": "Multiple receipts or conflicting dates/fuel types in one text.",
+    "receipt.invalidDate": "OCR read an invalid date; check the date field.",
+    "receipt.providerUnknown": "Card provider not recognized.",
+    "receipt.providerUncertain": "Card provider may have been misread.",
+    "receipt.typeUnknown": "Fuel type not recognized.",
+    "receipt.dateUnknown": "Date and time not recognized.",
+    "receipt.odometerConflict": "Conflicting odometer values.",
+    "receipt.volumeConflict": "Conflicting volumes; enter litres manually.",
+    "receipt.volumeUnknown": "Litres not recognized.",
+    "receipt.totalConflict": "Conflicting totals. Check the receipt.",
+    "receipt.priceMismatch": "Volume, unit price and total do not match. Check the receipt.",
+    "receipt.placeUnknown": "Station location not recognized.",
+    "receipt.duplicateWarning": "A similar fill for this vehicle already exists (same fuel volume within 15 minutes). Save anyway?",
     "nav.fuel": "Fuel",
     "fuel.title": "Fuel log",
     "fuel.add": "New refuelling",
@@ -1734,6 +1801,34 @@ I18n.register("en", {
    EN/PL are working translations: legal and tax wording needs a native-speaker review. */
 I18n.register("pl", {
   strings: {
+    "receipt.title": "Skan paragonu",
+    "receipt.instructions": "Jeden paragon na zdjęciu, płasko i bez odblasków. Sprawdź odczytane pola przed zapisem. Numery kart nie są zapisywane.",
+    "receipt.camera": "Zrób zdjęcie",
+    "receipt.gallery": "Wybierz zdjęcie",
+    "receipt.paste": "Wklej tekst paragonu",
+    "receipt.text": "Odczytany tekst (nie jest zapisywany)",
+    "receipt.parse": "Uzupełnij z tekstu",
+    "receipt.chooseType": "Wybierz rodzaj paliwa",
+    "receipt.working": "Rozpoznawanie paragonu lokalnie…",
+    "receipt.review": "Szkic uzupełniony. Porównaj z paragonem, podaj numer rejestracyjny i zapisz.",
+    "receipt.nothing": "Nie udało się odczytać danych. Spróbuj innego zdjęcia lub wpisz ręcznie.",
+    "receipt.separate": "Wykryto kilka tankowań. Rozdziel paragony i zeskanuj każdy osobno.",
+    "receipt.finishEdit": "Zakończ edycję wpisu lub pobieranie GPS, a następnie ponów skanowanie.",
+    "receipt.cancelled": "Skanowanie anulowane.",
+    "receipt.failed": "Nie udało się rozpoznać zdjęcia. Spróbuj wyraźniejszego zdjęcia.",
+    "receipt.multipleReceipts": "Kilka paragonów lub sprzeczne daty/rodzaje paliwa w tekście.",
+    "receipt.invalidDate": "OCR odczytał nieprawidłową datę; sprawdź pole daty.",
+    "receipt.providerUnknown": "Nie rozpoznano operatora karty.",
+    "receipt.providerUncertain": "Nazwa operatora mogła zostać błędnie odczytana.",
+    "receipt.typeUnknown": "Nie rozpoznano rodzaju paliwa.",
+    "receipt.dateUnknown": "Nie rozpoznano daty i czasu.",
+    "receipt.odometerConflict": "Sprzeczne wartości przebiegu.",
+    "receipt.volumeConflict": "Sprzeczne objętości; wpisz litry ręcznie.",
+    "receipt.volumeUnknown": "Nie rozpoznano liczby litrów.",
+    "receipt.totalConflict": "Sprzeczne kwoty. Sprawdź paragon.",
+    "receipt.priceMismatch": "Objętość, cena jednostkowa i kwota nie zgadzają się. Sprawdź paragon.",
+    "receipt.placeUnknown": "Nie rozpoznano miejsca tankowania.",
+    "receipt.duplicateWarning": "Podobne tankowanie tego pojazdu już istnieje (ta sama ilość paliwa w ciągu 15 minut). Zapisać mimo to?",
     "nav.fuel": "Paliwo",
     "fuel.title": "Tankowania",
     "fuel.add": "Nowe tankowanie",
@@ -3646,6 +3741,10 @@ function rerenderAll() { UI.resay(); renderOverview(); renderFiles(); if (typeof
     const fields = ['plate','localDate','type','ml','provider','odometer','station','address','country','cents','currency','full','latE6','lonE6','note'];
     return rows.some(x => x.id !== r.id && fields.every(k => x[k] === r[k]));
   }
+  function possibleDuplicate(rows,r) {
+    const t=Date.parse(r.localDate+':00Z');
+    return rows.some(x=>x.id!==r.id&&x.plate===r.plate&&x.type===r.type&&x.ml===r.ml&&Math.abs(Date.parse(x.localDate+':00Z')-t)<=15*60000);
+  }
   function sorted(rows) { return rows.slice().sort((a,b) => a.localDate.localeCompare(b.localDate) || a.id.localeCompare(b.id)); }
   function filter(rows, plate, from, to) {
     if (from && to && from > to) fail('invalidPeriod');
@@ -3694,9 +3793,127 @@ function rerenderAll() { UI.resay(); renderOverview(); renderFiles(); if (typeof
     const lines = rows.map(r => [cell(r.id),cell(r.plate),cell(r.localDate),cell(r.type),(r.ml/1000).toFixed(3),cell(r.provider),r.odometer ?? '',cell(r.station),cell(r.address),cell(r.country),r.cents === null ? '' : (r.cents/100).toFixed(2),cell(r.currency),r.full ? '1' : '0',r.latE6 === null ? '' : (r.latE6/1e6).toFixed(6),r.lonE6 === null ? '' : (r.lonE6/1e6).toFixed(6),cell(r.gpsAt),r.accuracyM ?? '',cell(r.note)].join(','));
     return '\uFEFF' + [header.join(','), ...lines].join('\r\n') + '\r\n';
   }
-  root.Fuel = {KEY, MAX, normalize, input, load, persist, duplicate, filter, totals, consumption, csv};
+  root.Fuel = {KEY, MAX, normalize, input, load, persist, duplicate, possibleDuplicate, filter, totals, consumption, csv};
   if (typeof module !== 'undefined') module.exports = root.Fuel;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
+</script><script>'use strict';
+// Conservative parser for OCR text from DKV/Esso and AS24. Never stores raw text, card numbers,
+// terminal identifiers or guessed fields; returns an editable draft, not a Fuel record.
+(function(root) {
+  function folded(s) { return s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+  const dec = '(\\d{1,4}[.,]\\s*\\d{1,3})';
+  const dateTime = /\b(\d{2})[.\/-](\d{2})[.\/-](\d{4}|\d{2})\s+(\d{2}):(\d{2})(?::\d{2})?\b/g;
+  function localDate(m) {
+    const y = m[3].length===2 ? '20'+m[3] : m[3];
+    if (y<'2000'||y>'2099') return null;
+    const s = y+'-'+m[2]+'-'+m[1]+'T'+m[4]+':'+m[5];
+    const d = new Date(s+':00Z');
+    return Number.isFinite(d.getTime())&&d.toISOString().slice(0,16)===s?s:null;
+  }
+  function num(s, max, zero=false) {
+    const n=Number(String(s).replace(/\s/g,'').replace(',','.'));
+    return Number.isFinite(n)&&n<max&&(zero?n>=0:n>0)?String(n):null;
+  }
+  function unique(values) {return [...new Set(values.filter(x=>x!=null&&x!==''))];}
+  function parse(input) {
+    const lines=String(input||'').slice(0,32000).split(/\r?\n/).map(x=>x.replace(/[\u0000-\u001f\u007f]/g,' ').trim()).filter(Boolean);
+    const f=lines.map(folded), whole=f.join('\n'), fields={}, warnings=[];
+    const asHeads=f.map((x,i)=>/^as\s*24\s+[\p{L}]/u.test(x)?i:-1).filter(i=>i>=0);
+    const fuelTypes=unique(f.flatMap(x=>[/\b(?:lkw\s+)?diesel\b|\bdie_\d+\b/.test(x)?'diesel':null,/\bad\s*blue\b|\badb_\d+\b/.test(x)?'adblue':null]));
+    const allDates=[];
+    for (let i=0;i<lines.length;i++) {
+      for (const m of lines[i].matchAll(dateTime)) {
+        const d=localDate(m);
+        if(d) allDates.push({d,i});
+        else warnings.push('invalidDate');
+      }
+    }
+    const distinctDays=unique(allDates.map(x=>x.d.slice(0,10)));
+    if(asHeads.length>1||fuelTypes.length>1||distinctDays.length>1) return {fields:{},warnings:['multipleReceipts'],ambiguous:true};
+    const as24=asHeads.length===1 || /\bas\s*24\b/.test(whole)&&/\b(?:opt|quantity|ilosc|paragon)\b/.test(whole);
+    const dkv=/\bdkv\b/.test(whole)||/\bdky\s+selection\b/.test(whole);
+    if(!/\bdkv\b/.test(whole)&&dkv) warnings.push('providerUncertain');
+    if(as24&&dkv) return {fields:{},warnings:['multipleReceipts'],ambiguous:true};
+    if(as24) fields.provider='AS24';
+    else if(dkv) fields.provider='DKV';
+    else warnings.push('providerUnknown');
+    if(fuelTypes.length===1) fields.type=fuelTypes[0];
+    else warnings.push('typeUnknown');
+    // Product transaction timestamp follows product on AS24; DKV sales timestamp is on Beleg-Nr line.
+    const sale=allDates.find(x=>/\bbeleg\s*[-.]?\s*nr\b/.test(f[x.i]));
+    const tx=allDates.find(x=>x.i>0&&/\b(?:diesel|ad\s*blue)\b/.test(f[x.i-1]));
+    const chosen=as24?(tx||allDates[0]):(sale||allDates[0]);
+    if(chosen) fields.localDate=chosen.d;
+    else {
+      const di=lines.findIndex(x=>/\bdatum\s*:/i.test(x)), ti=lines.findIndex(x=>/\buhrzeit\s*:/i.test(x));
+      if(di>=0&&ti>=0) {
+        const joined=lines[di].match(/\b\d{2}\.\d{2}\.\d{4}\b/)?.[0]+' '+lines[ti].match(/\b\d{2}:\d{2}(?::\d{2})?\b/)?.[0];
+        const m=[...joined.matchAll(dateTime)][0]; if(m) fields.localDate=localDate(m);
+      }
+    }
+    if(!fields.localDate) warnings.push('dateUnknown');
+    // Odometer is taken only from named fields (never OPT, card, terminal or pump number).
+    const odos=[];
+    f.forEach((s,i)=>{
+      const m=s.match(/\b(?:km\s*[:=]|odometer\s+reading\s*[:=]?|(?:stan\s+)?licznika\s*[:=]|kilometerstand\s*[:=]?)\s*(\d{1,8})\b/);
+      if(m) odos.push(String(Number(m[1])));
+      else if((/\b(?:km\s*[:=]|odometer\s+reading\s*[:=]?|licznika\s*[:=]|kilometerstand\s*[:=]?)\s*$/.test(s)||/^km\s*[:=][^\d]*$/.test(s))&&/^\d{1,8}$/.test(f[i+1]||'')) odos.push(String(Number(f[i+1])));
+    });
+    const odo=unique(odos); if(odo.length===1) fields.odometer=odo[0]; else if(odo.length>1) warnings.push('odometerConflict');
+    const vols=[], prices=[], totals=[];
+    const quantity=new RegExp('(?:quantity|quantite|ilosc|menge|\\blose)\\s*[:=*]?\\s*l\\s*'+dec,'i');
+    const zp=new RegExp('(?:\\bzp|\\bzapf\\w*)\\s*\\d{1,3}\\s+'+dec+'\\s*(?:l\\b|[\\]\\|])','i');
+    const pairedVolume=new RegExp(dec+'\\s*(?:l\\b|[\\]\\|])\\s+'+dec+'\\s*(?:EUR|PLN|CZK|GBP|CHF)\\s*/','i');
+    const volume=new RegExp('(?<![\\d.,])'+dec+'\\s*(?:l\\b|lit(?:er|re)s?\\b)(?!\\s*[/])','gi');
+    const price=new RegExp(dec+'\\s*(EUR|PLN|CZK|GBP|CHF)\\s*/\\s*[l\\]|]','i');
+    const total=new RegExp('(?:gesamtbetrag|totalbetrag|betrag\\s+(?:eur|pln|czk|gbp|chf)|\\btotal(?:\\s+amount)?)\\s*[:=]?\\s*'+dec+'(?:\\s*(EUR|PLN|CZK|GBP|CHF))?','i');
+    f.forEach((s,i)=>{
+      const q=lines[i].match(quantity)||lines[i].match(zp)||lines[i].match(pairedVolume);
+      if(q) vols.push(num(q[1],2000.001));
+      else if(!/(?:eur|pln|czk|gbp|chf)\s*\//i.test(s)) for(const m of s.matchAll(volume)) vols.push(num(m[1],2000.001));
+      const p=lines[i].match(price); if(p) prices.push({price:num(p[1],100),currency:p[2].toUpperCase()});
+      const t=lines[i].match(total);
+      if(t) {
+        const c=t[2]||s.match(/\b(eur|pln|czk|gbp|chf)\b/i)?.[1];
+        const value=num(t[1],1000000,true);
+        if(c&&value!==null) totals.push({total:value,currency:c.toUpperCase()});
+      }
+      // DKV item price is an explicit money amount next to product, not the unit price.
+      if(/\b(?:lkw\s+diesel|ad\s*blue)\b/.test(s)) {
+        const m=lines[i].match(new RegExp(dec+'\\s*(EUR|PLN|CZK|GBP|CHF)(?!\\s*/)','i'));
+        if(m) totals.push({total:num(m[1],1000000,true),currency:m[2].toUpperCase()});
+      }
+    });
+    const v=unique(vols); if(v.length===1) fields.liters=v[0]; else warnings.push(v.length?'volumeConflict':'volumeUnknown');
+    const ts=unique(totals.filter(x=>x.total!==null).map(x=>JSON.stringify(x)));
+    if(ts.length===1) Object.assign(fields,JSON.parse(ts[0])); else if(ts.length>1) warnings.push('totalConflict');
+    const ps=unique(prices.filter(x=>x.price!==null).map(x=>JSON.stringify(x)));
+    let unitPrice=ps.length===1?JSON.parse(ps[0]):null;
+    if(unitPrice&&fields.liters&&fields.total&&unitPrice.currency===fields.currency&&Math.abs(Number(unitPrice.price)*Number(fields.liters)-Number(fields.total))>0.03) warnings.push('priceMismatch');
+    // Only the station header, never the corporate payment-slip address underneath Kundenbeleg.
+    const boundary=f.findIndex(x=>/\b(?:kundenbeleg|beleg\s*[-.]?\s*nr|rechnung|paragon|receipt|date\s*:|datum\s*:|opt\s*:)\b/.test(x));
+    const headEnd=boundary<0?Math.min(lines.length,7):Math.min(boundary,8);
+    const stationIndex=as24&&asHeads.length?asHeads[0]:f.findIndex((x,i)=>i<headEnd&&/\b(?:autohof|esso|shell|omv)\b/.test(x));
+    const safeHeader=s=>!/[#*]{3,}|\d{7,}|(?:\d{3,}[- ]+){2,}\d{3,}/.test(s)&&!/\b(?:card|karte|karta|terminal|trace|referenz|authorization|genehmigung|beleg\s*nr)\b/i.test(s);
+    if(stationIndex>=0&&stationIndex<headEnd&&safeHeader(lines[stationIndex])) {
+      fields.station=lines[stationIndex].slice(0,120);
+      const addr=[];
+      for(let i=stationIndex+1;i<headEnd;i++){
+        if(/\b(?:tel|fax|tankstellen|tankstel|tel\.|www)\b/.test(f[i]))break;
+        if(/^\s*(?:esso|shell|omv)\s*$/i.test(f[i])){fields.station=(fields.station+' · '+lines[i]).slice(0,120);continue;}
+        // Named street with house number and postal locality only.
+        if(safeHeader(lines[i])&&(/^\s*(?:[a-z]{2}-)?\d{4,5}\s+\p{L}/u.test(f[i])||/\p{L}.*\s\d{1,4}[a-z]?\s*$/u.test(f[i])))addr.push(lines[i]);
+      }
+      if(addr.length)fields.address=addr.join(', ').slice(0,240);
+      const country=addr.join(' ').match(/\b([A-Z]{2})-\d{4,5}\b/);
+      if(country)fields.country=country[1];
+    }
+    if(!fields.station&&!fields.address)warnings.push('placeUnknown');
+    return {fields,warnings:unique(warnings),unitPrice,ambiguous:false};
+  }
+  root.Receipt={parse};
+  if(typeof module!=='undefined')module.exports=root.Receipt;
+})(typeof globalThis!=='undefined'?globalThis:this);
 </script><script>'use strict';
 let renderFuel;
 (function () {
@@ -3772,7 +3989,7 @@ let renderFuel;
   f('Type').onchange = () => { f('Full').disabled = f('Type').value !== 'diesel'; if (f('Full').disabled) f('Full').checked = false; };
   f('Lat').oninput = f('Lon').oninput = () => { gps = null; say('GPSStatus', null); };
   f('Cancel').onclick = () => { if (gpsPending) return; reset(); say('Status',null); renderFuel(); };
-  f('Save').onclick = () => {
+  f('Save').onclick = async () => {
     if (unavailable || gpsPending) return;
     try {
       const x = Object.fromEntries(Object.entries(ids).map(([k,id]) => [k,f(id).value]));
@@ -3780,6 +3997,13 @@ let renderFuel;
       const id = editing || (Date.now().toString(36) + '-' + Array.from(crypto.getRandomValues(new Uint32Array(2)), n => n.toString(36)).join('-'));
       const r = Fuel.normalize(x,id);
       if (Fuel.duplicate(rows,r)) throw Error('duplicate');
+      if (Fuel.possibleDuplicate(rows,r)) {
+        f('Save').disabled=true;
+        const yes=await UI.confirm(T('receipt.duplicateWarning'),T('fuel.save'));
+        f('Save').disabled=false;
+        if(!yes)return;
+        if(Fuel.duplicate(rows,r))throw Error('duplicate');
+      }
       if (persist([...rows.filter(x => x.id !== id),r])) { reset(); say('Status','saved'); renderFuel(); }
     } catch (e) { say('Status',knownError(e)); }
   };
@@ -3800,6 +4024,16 @@ let renderFuel;
   };
   // Called by native evaluation, only from the fixed local bundle.
   window.FleetFuel = {
+    applyReceipt: fields => {
+      if (unavailable || gpsPending || editing) return false;
+      const plate=f('Plate').value;
+      reset();
+      // OCR creates a new draft. Unknown date/type must stay empty, not today/diesel.
+      for (const [k,id] of Object.entries(ids)) f(id).value = k==='plate' ? plate : k==='provider' ? (fields.provider || 'other') : k==='note' || k==='lat' || k==='lon' ? '' : (fields[k] || '');
+      f('Full').checked=false; f('Full').disabled=f('Type').value!=='diesel';
+      say('Status',null); renderFuel();
+      return true;
+    },
     exportData: () => exportPending ? exportCsv : null,
     exportLength: () => exportPending ? exportCsv.length : -1,
     exportChunk: (start, end) => exportPending && Number.isSafeInteger(start) && Number.isSafeInteger(end) && start >= 0 && end <= exportCsv.length && end - start <= 16384 ? exportCsv.slice(start, end) : null,
@@ -3819,6 +4053,53 @@ let renderFuel;
     }
   };
   reset(); renderFuel();
+})();
+</script><script>'use strict';
+// OCR output is an ephemeral, editable draft. Never export/persist the raw OCR string.
+(function(){
+  const q=id=>$('receipt'+id);
+  let available=false,busy=false;
+  const say=key=>UI.say('receiptStatus',key?()=>T('receipt.'+key):null);
+  let warnings=[];
+  function renderWarnings(){
+    q('Warnings').replaceChildren();
+    for(const k of warnings) q('Warnings').append(el('li',T('receipt.'+k)));
+  }
+  I18n.onChange(renderWarnings);
+  function pending(on){
+    busy=on;
+    q('Camera').disabled=q('Gallery').disabled=q('Parse').disabled=on;
+  }
+  function accept(raw){
+    pending(false);
+    const result=Receipt.parse(raw);
+    warnings=result.warnings; renderWarnings();
+    if(result.ambiguous){say('separate');return;}
+    if(Object.keys(result.fields).length===0){say('nothing');return;}
+    if(!FleetFuel.applyReceipt(result.fields)){say('finishEdit');return;}
+    say('review');
+  }
+  q('Parse').onclick=()=>{
+    if(busy)return;
+    const raw=q('Text').value;
+    q('Text').value='';
+    accept(raw);
+  };
+  function request(kind){
+    if(!available||busy)return;
+    warnings=[];renderWarnings();pending(true);say('working');
+    location.href='tachotrace://receipt-'+kind;
+  }
+  q('Camera').onclick=()=>request('camera');
+  q('Gallery').onclick=()=>request('gallery');
+  window.FleetReceipt={
+    nativeAvailable:()=>{available=true;q('Native').hidden=false;},
+    nativeResult:(status,raw)=>{
+      if(!busy)return;
+      if(status==='ok'&&typeof raw==='string')accept(raw);
+      else{pending(false);say(status==='cancelled'?'cancelled':'failed');}
+    }
+  };
 })();
 </script><script>'use strict';
 // UTC day-range totals from the normalized, merged timeline. Missing days remain separate;

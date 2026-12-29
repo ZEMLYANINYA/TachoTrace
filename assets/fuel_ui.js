@@ -73,7 +73,7 @@ let renderFuel;
   f('Type').onchange = () => { f('Full').disabled = f('Type').value !== 'diesel'; if (f('Full').disabled) f('Full').checked = false; };
   f('Lat').oninput = f('Lon').oninput = () => { gps = null; say('GPSStatus', null); };
   f('Cancel').onclick = () => { if (gpsPending) return; reset(); say('Status',null); renderFuel(); };
-  f('Save').onclick = () => {
+  f('Save').onclick = async () => {
     if (unavailable || gpsPending) return;
     try {
       const x = Object.fromEntries(Object.entries(ids).map(([k,id]) => [k,f(id).value]));
@@ -81,6 +81,13 @@ let renderFuel;
       const id = editing || (Date.now().toString(36) + '-' + Array.from(crypto.getRandomValues(new Uint32Array(2)), n => n.toString(36)).join('-'));
       const r = Fuel.normalize(x,id);
       if (Fuel.duplicate(rows,r)) throw Error('duplicate');
+      if (Fuel.possibleDuplicate(rows,r)) {
+        f('Save').disabled=true;
+        const yes=await UI.confirm(T('receipt.duplicateWarning'),T('fuel.save'));
+        f('Save').disabled=false;
+        if(!yes)return;
+        if(Fuel.duplicate(rows,r))throw Error('duplicate');
+      }
       if (persist([...rows.filter(x => x.id !== id),r])) { reset(); say('Status','saved'); renderFuel(); }
     } catch (e) { say('Status',knownError(e)); }
   };
@@ -101,6 +108,16 @@ let renderFuel;
   };
   // Called by native evaluation, only from the fixed local bundle.
   window.FleetFuel = {
+    applyReceipt: fields => {
+      if (unavailable || gpsPending || editing) return false;
+      const plate=f('Plate').value;
+      reset();
+      // OCR creates a new draft. Unknown date/type must stay empty, not today/diesel.
+      for (const [k,id] of Object.entries(ids)) f(id).value = k==='plate' ? plate : k==='provider' ? (fields.provider || 'other') : k==='note' || k==='lat' || k==='lon' ? '' : (fields[k] || '');
+      f('Full').checked=false; f('Full').disabled=f('Type').value!=='diesel';
+      say('Status',null); renderFuel();
+      return true;
+    },
     exportData: () => exportPending ? exportCsv : null,
     exportLength: () => exportPending ? exportCsv.length : -1,
     exportChunk: (start, end) => exportPending && Number.isSafeInteger(start) && Number.isSafeInteger(end) && start >= 0 && end <= exportCsv.length && end - start <= 16384 ? exportCsv.slice(start, end) : null,

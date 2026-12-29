@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application' version '8.8.2'
+}
+android {
+    namespace 'org.tacholab.app.fleet'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'org.tacholab.app.fleet'
+        minSdk 27
+        targetSdk 32
+        versionCode 2
+        versionName '0.2-fleet-ocr'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    sourceSets {
+        main {
+            java.srcDirs = ['src/main/java', '../src']
+            java.includes = ['org/tacholab/app/MainActivity.java', 'org/tacholab/app/OcrActivity.java']
+            res.srcDirs = ['src/main/res', '../res']
+            assets.srcDirs = [layout.buildDirectory.dir('generated/receiptAssets').get().asFile]
+        }
+    }
+}
+dependencies {
+    // Bundled Latin recognition model; no Play Services model download.
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+    implementation 'androidx.core:core:1.13.1'
+}
+def bundle = tasks.register('generateReceiptBundle', Exec) {
+    workingDir projectDir.parentFile
+    commandLine 'python3', 'make_bundle.py', 'assets'
+    inputs.files(fileTree('../assets') { exclude 'bundle.html' })
+    inputs.file('../make_bundle.py')
+    outputs.file('../assets/bundle.html')
+}
+def copyBundle = tasks.register('copyReceiptBundle', Copy) {
+    dependsOn bundle
+    from '../assets/bundle.html'
+    into layout.buildDirectory.dir('generated/receiptAssets')
+}
+tasks.configureEach { if (name == 'preBuild') dependsOn copyBundle }

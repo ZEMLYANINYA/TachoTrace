@@ -78,6 +78,10 @@
     const fields = ['plate','localDate','type','ml','provider','odometer','station','address','country','cents','currency','full','latE6','lonE6','note'];
     return rows.some(x => x.id !== r.id && fields.every(k => x[k] === r[k]));
   }
+  function possibleDuplicate(rows,r) {
+    const t=Date.parse(r.localDate+':00Z');
+    return rows.some(x=>x.id!==r.id&&x.plate===r.plate&&x.type===r.type&&x.ml===r.ml&&Math.abs(Date.parse(x.localDate+':00Z')-t)<=15*60000);
+  }
   function sorted(rows) { return rows.slice().sort((a,b) => a.localDate.localeCompare(b.localDate) || a.id.localeCompare(b.id)); }
   function filter(rows, plate, from, to) {
     if (from && to && from > to) fail('invalidPeriod');
@@ -126,6 +130,6 @@
     const lines = rows.map(r => [cell(r.id),cell(r.plate),cell(r.localDate),cell(r.type),(r.ml/1000).toFixed(3),cell(r.provider),r.odometer ?? '',cell(r.station),cell(r.address),cell(r.country),r.cents === null ? '' : (r.cents/100).toFixed(2),cell(r.currency),r.full ? '1' : '0',r.latE6 === null ? '' : (r.latE6/1e6).toFixed(6),r.lonE6 === null ? '' : (r.lonE6/1e6).toFixed(6),cell(r.gpsAt),r.accuracyM ?? '',cell(r.note)].join(','));
     return '\uFEFF' + [header.join(','), ...lines].join('\r\n') + '\r\n';
   }
-  root.Fuel = {KEY, MAX, normalize, input, load, persist, duplicate, filter, totals, consumption, csv};
+  root.Fuel = {KEY, MAX, normalize, input, load, persist, duplicate, possibleDuplicate, filter, totals, consumption, csv};
   if (typeof module !== 'undefined') module.exports = root.Fuel;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

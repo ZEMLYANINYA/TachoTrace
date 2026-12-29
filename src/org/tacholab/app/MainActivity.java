@@ -68,23 +68,32 @@ public class MainActivity extends Activity {
                 if (trustedPage()) {
                     if ("tachotrace://fuel-location".equals(url)) requestLocation();
                     else if ("tachotrace://fuel-export".equals(url)) requestExport();
+                    else if ("tachotrace://receipt-camera".equals(url)) onReceiptCommand(true);
+                    else if ("tachotrace://receipt-gallery".equals(url)) onReceiptCommand(false);
                 }
                 return true; // never navigate to any external content
+            }
+            @Override public void onPageFinished(WebView view, String url) {
+                if (trustedPage()) onReceiptPageReady();
             }
         });
         setContentView(web);
         web.loadUrl(BUNDLE);
     }
 
-    private boolean trustedPage() {
+    protected final boolean trustedPage() {
         if (web == null) return false;
         String u = web.getUrl();
         return BUNDLE.equals(u) || (u != null && u.startsWith(BUNDLE + "#"));
     }
 
-    private void eval(String js) {
+    protected final void eval(String js) {
         if (trustedPage()) web.evaluateJavascript(js, null);
     }
+
+    // Optional bundled OCR build overrides these narrow hooks; manual APK has no photo buttons.
+    protected void onReceiptPageReady() {}
+    protected void onReceiptCommand(boolean camera) {}
 
     private void cancelPending() {
         if (pending != null) { pending.onReceiveValue(null); pending = null; }

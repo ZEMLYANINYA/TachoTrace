@@ -42,5 +42,21 @@ Device acceptance:
 5. Check RU/EN/PL layouts on a small phone, large font and dark/light themes.
 6. Verify long CSV export, full storage and restart behavior before real use.
 
-## Next stage: receipt OCR
-Not implemented yet. Collect a few redacted photos from different stations. Add on-device OCR and structured field extraction, preserving manual entry. OCR populates an editable draft with uncertain fields flagged; user verifies and explicitly saves. Do not retain or export card identifiers; do not infer missing data. Compare decimal separators, dates, currency, multiple fuel lines, total vs net, and receipt location vs GPS. No network upload.
+## Initial 0.1 plan: receipt OCR
+Not implemented in the initial 0.1 APK. Collect a few redacted photos from different stations. Add on-device OCR and structured field extraction, preserving manual entry. OCR populates an editable draft with uncertain fields flagged; user verifies and explicitly saves. Do not retain or export card identifiers; do not infer missing data. Compare decimal separators, dates, currency, multiple fuel lines, total vs net, and receipt location vs GPS. No network upload.
+
+## Receipt OCR development update (0.2)
+
+`assets/receipt.js` parses recognized text for DKV/Esso and AS24 (English, Polish and German field labels) into an editable, ephemeral draft. No raw OCR text, image, terminal or card number is persisted. No default date or diesel type is inserted when recognition misses that field. Unknown amount, country and odometer remain blank. Payment-slip corporate address is not used as station address. The parser refuses evident multiple receipts/conflicting fuel types; use one receipt per photo. Price/VAT/net versus gross fields may vary; volume/price/total disagreement is flagged. Near-duplicate same-vehicle/same-fuel/same-volume captures within 15 minutes require confirmation; exact duplicates remain blocked.
+
+The existing dependency-free `build.sh` now supports pasting OCR text manually. Its photo buttons remain hidden. For a photo-capable APK use the optional Gradle project `android-ocr/` (JDK 17, Gradle 8.10.2, Android SDK 35; AGP 8.8.2). It includes the existing Fleet MainActivity and a separate OcrActivity; same application ID, incremented version code. The OCR build uses bundled Latin ML Kit `com.google.mlkit:text-recognition:16.0.1`, not the on-demand Play Services model. Source: https://developers.google.com/ml-kit/vision/text-recognition/v2/android . It accepts a gallery image or takes a full-resolution camera photo into a private temporary cache file, bounds decode size, tries orientation candidates, discards the temporary photo and forwards recognized text only to the local page. No Internet permission is requested in its manifest (transitive Internet/network-state and advertising-ID permissions are explicitly removed; verify merged manifest before real use). No photo, receipt, raw OCR transcript or authentic transaction identifier is checked into this public repo.
+
+Build with a provisioned SDK and Gradle:
+```bash
+node tests/test_receipt.js
+gradle -p android-ocr assembleRelease
+# output: android-ocr/build/outputs/apk/release/ (unsigned)
+```
+Sign locally with the same Fleet signing key when upgrading an installed Fleet APK. Do not mix keys. The legacy build remains available without the OCR dependencies.
+
+Verification completed locally: actual sample photos processed with desktop Tesseract (not the Android OCR engine), handwritten interpretation cross-check, synthetic/redacted receipt-parser unit tests, prior fuel/DDD tests, bundle generation and static UI/key checks. Desktop OCR was imperfect on folded receipts and low-resolution/two-receipt scenes. Android Gradle build, merged manifest, runtime permissions, camera/gallery URI handling and ML Kit recognition have not been verified here (SDK/Gradle unavailable). Device acceptance must include airplane-mode first scan, app restart, two-receipt rejection, ambiguous volume/currency, card-number omission, duplicate warnings, image/cache deletion, very large/corrupted image handling and all three UI languages.
