@@ -1,26 +1,47 @@
 package org.tacholab.app;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.view.Window;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import org.json.JSONTokener;
 
-/** Thin shell: all logic lives in assets/bundle.html. No JS bridge, no network. */
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+
+/** Offline DDD shell. Only two exact native commands: one-shot GPS and SAF CSV export.
+ * No general-purpose JavascriptInterface, Bluetooth, network or broad storage permissions. */
 public class MainActivity extends Activity {
-    static final int PICK = 100;
-    ValueCallback<Uri[]> pending;
-    WebView web;
-    boolean pageReady;
+    private static final String BUNDLE = "file:///android_asset/bundle.html";
+    private static final int PICK = 100, EXPORT = 101, GPS_PERMISSION = 102;
+    private static final int MAX_CSV_BYTES = 16 * 1024 * 1024;
+    private static final long GPS_TIMEOUT_MS = 25000;
+    private WebView web;
+    private ValueCallback<Uri[]> pending;
+    private byte[] exportBytes;
+    private boolean exportBusy, locationBusy;
+    private LocationManager manager;
+    private LocationListener listener;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable timeout = () -> finishLocation("gpsFailed", null);
 
-    @Override
-    protected void onCreate(Bundle state) {
+    @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         web = new WebView(this);
@@ -31,105 +52,175 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowFileAccessFromFileURLs(false);
         s.setAllowUniversalAccessFromFileURLs(false);
-        s.setGeolocationEnabled(false);
+        s.setGeolocationEnabled(false); // native GPS only, with an explicit user action
         s.setSaveFormData(false);
-        web.setWebChromeClient(new PickerChrome(this));
-        web.setWebViewClient(new NavClient(this));
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                cancelPending();
+                if (!trustedPage()) return false;
+                pending = cb;
+                try { startActivityForResult(params.createIntent(), PICK); return true; }
+                catch (ActivityNotFoundException e) { pending = null; return false; }
+            }
+        });
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                if (trustedPage()) {
+                    if ("tachotrace://fuel-location".equals(url)) requestLocation();
+                    else if ("tachotrace://fuel-export".equals(url)) requestExport();
+                }
+                return true; // never navigate to any external content
+            }
+        });
         setContentView(web);
-        web.loadUrl("file:///android_asset/bundle.html");
+        web.loadUrl(BUNDLE);
     }
 
-    /** Always resolve the previous callback, otherwise the WebView file input stays blocked. */
-    void cancelPending() {
-        if (pending != null) {
-            pending.onReceiveValue(null);
-            pending = null;
+    private boolean trustedPage() {
+        if (web == null) return false;
+        String u = web.getUrl();
+        return BUNDLE.equals(u) || (u != null && u.startsWith(BUNDLE + "#"));
+    }
+
+    private void eval(String js) {
+        if (trustedPage()) web.evaluateJavascript(js, null);
+    }
+
+    private void cancelPending() {
+        if (pending != null) { pending.onReceiveValue(null); pending = null; }
+    }
+
+    private void requestExport() {
+        if (exportBusy) return;
+        exportBusy = true;
+        web.evaluateJavascript("window.FleetFuel && window.FleetFuel.exportLength()", value -> {
+            try {
+                int length = Integer.parseInt(value);
+                if (length <= 0 || length > MAX_CSV_BYTES) throw new IllegalArgumentException();
+                readExportChunk(new StringBuilder(length), length);
+            } catch (Exception e) { finishExport("exportFailed"); }
+        });
+    }
+
+    // Chromium/Android IPC has size limits: fetch the fixed snapshot in small chunks.
+    private void readExportChunk(StringBuilder buffer, int length) {
+        if (!exportBusy || !trustedPage()) { finishExport("exportFailed"); return; }
+        if (buffer.length() == length) {
+            try {
+                byte[] bytes = buffer.toString().getBytes(StandardCharsets.UTF_8);
+                if (bytes.length == 0 || bytes.length > MAX_CSV_BYTES) throw new IllegalArgumentException();
+                exportBytes = bytes;
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("text/csv");
+                i.putExtra(Intent.EXTRA_TITLE, "tachotrace-fuel.csv");
+                startActivityForResult(i, EXPORT);
+            } catch (Exception e) { finishExport("exportFailed"); }
+            return;
         }
+        final int start = buffer.length(), end = Math.min(start + 16384, length);
+        web.evaluateJavascript("window.FleetFuel&&window.FleetFuel.exportChunk(" + start + "," + end + ")", value -> {
+            if (!exportBusy) return;
+            try {
+                Object decoded = new JSONTokener(value).nextValue();
+                if (!(decoded instanceof String) || ((String) decoded).length() != end-start) throw new IllegalArgumentException();
+                buffer.append((String) decoded);
+                readExportChunk(buffer, length);
+            } catch (Exception e) { finishExport("exportFailed"); }
+        });
     }
 
-    boolean openChooser(ValueCallback<Uri[]> cb, WebChromeClient.FileChooserParams params) {
-        cancelPending();
-        pending = cb;
+    private void finishExport(String status) {
+        exportBusy = false; exportBytes = null;
+        eval("window.FleetFuel&&window.FleetFuel.exportResult('" + status + "')");
+    }
+
+    private void requestLocation() {
+        if (locationBusy) return;
+        locationBusy = true;
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            // Android 12+ requests both permissions together; approximate-only is not used as a precise GPS fix.
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, GPS_PERMISSION);
+        } else startLocation();
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (code != GPS_PERMISSION || !locationBusy) return;
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) startLocation();
+        else finishLocation("gpsDenied", null);
+    }
+
+    private void startLocation() {
         try {
-            startActivityForResult(params.createIntent(), PICK);
-            return true;
-        } catch (ActivityNotFoundException e) {
-            pending = null;
-            return false; // WebView resolves the callback itself when we return false
-        }
+            manager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+            if (manager == null || !manager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                finishLocation("gpsDisabled", null); return;
+            }
+            final long started = SystemClock.elapsedRealtimeNanos();
+            listener = new LocationListener() {
+                @Override public void onLocationChanged(Location location) {
+                    if (!locationBusy || location == null || !location.hasAccuracy()) return;
+                    // Do not accept cached coordinates from before the button press.
+                    if (location.getElapsedRealtimeNanos() < started || location.getAccuracy() < 0 ||
+                            (Double.isNaN(location.getLatitude()) || Double.isInfinite(location.getLatitude())) || (Double.isNaN(location.getLongitude()) || Double.isInfinite(location.getLongitude())) ||
+                            (Float.isNaN(location.getAccuracy()) || Float.isInfinite(location.getAccuracy())) || location.getTime() <= 0) return;
+                    finishLocation("gpsSaved", location);
+                }
+                @Override public void onProviderDisabled(String provider) { finishLocation("gpsDisabled", null); }
+                @Override public void onProviderEnabled(String provider) {}
+                @Override public void onStatusChanged(String provider, int status, Bundle extras) {}
+            };
+            handler.postDelayed(timeout, GPS_TIMEOUT_MS);
+            manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0L, 0f, listener, Looper.getMainLooper());
+        } catch (SecurityException e) { finishLocation("gpsDenied", null); }
+          catch (RuntimeException e) { finishLocation("gpsFailed", null); }
     }
 
-    @Override
-    protected void onActivityResult(int request, int result, Intent data) {
+    private void finishLocation(String status, Location l) {
+        handler.removeCallbacks(timeout);
+        if (listener != null && manager != null) {
+            try { manager.removeUpdates(listener); } catch (RuntimeException ignored) {}
+        }
+        listener = null; manager = null; locationBusy = false;
+        if (l == null) eval("window.FleetFuel&&window.FleetFuel.locationResult('" + status + "')");
+        else eval("window.FleetFuel&&window.FleetFuel.locationResult('gpsSaved'," + l.getLatitude() + "," +
+                l.getLongitude() + "," + l.getAccuracy() + "," + l.getTime() + ")");
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         if (request == PICK && pending != null) {
             pending.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
             pending = null;
+        } else if (request == EXPORT && exportBusy) {
+            if (result != RESULT_OK || data == null || data.getData() == null) { finishExport("exportCancelled"); return; }
+            Uri uri = data.getData();
+            final byte[] bytes = exportBytes;
+            if (bytes == null || !"content".equals(uri.getScheme())) { finishExport("exportFailed"); return; }
+            // Content providers can be slow; never write on the UI thread.
+            new Thread(() -> {
+                boolean ok = false;
+                try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
+                    if (out != null) { out.write(bytes); out.flush(); ok = true; }
+                } catch (Exception ignored) { ok = false; }
+                final boolean saved = ok;
+                runOnUiThread(() -> finishExport(saved ? "exportSaved" : "exportFailed"));
+            }, "fuel-csv-export").start();
         }
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        importPending();
+    @Override protected void onStop() {
+        // Permission dialog may stop the activity; do not cancel permission prompts, only active GPS listening.
+        if (listener != null) finishLocation("gpsCancelled", null);
+        super.onStop();
     }
 
-    /**
-     * Hands a card downloaded over Bluetooth to the page. Only a sanitized file name and base64
-     * (alphabet [A-Za-z0-9+/=]) are put into the script, so nothing can break out of the string literal.
-     */
-    void importPending() {
-        if (!pageReady || web == null) return;
-        android.content.SharedPreferences p = getSharedPreferences(DownloadActivity.PREFS, MODE_PRIVATE);
-        String path = p.getString(DownloadActivity.PENDING_IMPORT, null);
-        if (path == null) return;
-        p.edit().remove(DownloadActivity.PENDING_IMPORT).apply();
-        java.io.File f = new java.io.File(path);
-        if (!f.isFile() || f.length() == 0 || f.length() > 1048576) return;
-        byte[] b = new byte[(int) f.length()];
-        try {
-            java.io.DataInputStream in = new java.io.DataInputStream(new java.io.FileInputStream(f));
-            try { in.readFully(b); } finally { in.close(); }
-        } catch (java.io.IOException e) { return; }
-        String name = f.getName().replaceAll("[^A-Za-z0-9_.-]", "_");
-        String b64 = android.util.Base64.encodeToString(b, android.util.Base64.NO_WRAP);
-        // third argument: download moment (ms) = when DownloadActivity wrote the file; a plain number, safe to inline
-        web.evaluateJavascript("window.tacholabImport&&window.tacholabImport('" + name + "','" + b64 + "'," + f.lastModified() + ")", null);
-    }
-
-    @Override
-    protected void onDestroy() {
+    @Override protected void onDestroy() {
         cancelPending();
+        if (locationBusy) finishLocation("gpsCancelled", null);
+        exportBusy = false; exportBytes = null;
+        if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
-    }
-}
-
-class PickerChrome extends WebChromeClient {
-    private final MainActivity activity;
-    PickerChrome(MainActivity a) { activity = a; }
-
-    @Override
-    public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams params) {
-        return activity.openChooser(cb, params);
-    }
-}
-
-/** Blocks every navigation; only the internal Bluetooth route opens a native screen. */
-class NavClient extends WebViewClient {
-    private final MainActivity activity;
-    NavClient(MainActivity a) { activity = a; }
-
-    @Override
-    public boolean shouldOverrideUrlLoading(WebView view, String url) {
-        if ("tacholab://bluetooth".equals(url)) {
-            activity.startActivity(new Intent(activity, BleActivity.class));
-        }
-        return true;
-    }
-
-    @Override
-    public void onPageFinished(WebView view, String url) {
-        activity.pageReady = true;
-        activity.importPending();
     }
 }

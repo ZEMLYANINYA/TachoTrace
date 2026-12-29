@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-u0OJU8mXIdAMWMNSu/Bbkv7BjlReB8V27zgCuWnikkA=' 'sha256-s683cg8e6L+YJd7lR2XbpiCKUJhYxbRiWQ+O3mPRKiw=' 'sha256-oUIjZCo6S2KDAGW64YvzLjFrcV/WTnp0bP/TQSMiVJc=' 'sha256-0QTayDENgDpGs1GkzBoPxTuxz56txpFvYi8HRpsoAt4=' 'sha256-gEouo4iBw2qdLkYKFnRRUzTPXvK1Bgfu3s3fTK6pK84=' 'sha256-hEhkhF7E1zrZDn/vEbHs7hb3OngLC/BnaR6MkAa9KNc=' 'sha256-4AcDovivirSjvpHHwNVG1cjifAWVGIhyrTUMMzvz/Ds=' 'sha256-19KdYaXxPF48+zWsb3aiTmx457DVQfAG+zBXlKF5Z54=' 'sha256-5o+doXuVNFRKYcKh77g3JfMfAg9+E2OAU95mDN8wg1Y=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-A/QQ654djz2mGqVALDE6rAX6oShTUutbzuENZtiIOEw=' 'sha256-RGAAKS+b00Xp9OzoL1eRzXg38175A4vK8FvtAv3plUs=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-tIw+x2c1S9S2VXOfbRKl21LN9ztwMBZfVMBAS+WnN1E='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace</title><script>'use strict';
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-u0OJU8mXIdAMWMNSu/Bbkv7BjlReB8V27zgCuWnikkA=' 'sha256-R9z8kAIGsSKVBQrIwmYRgCyrAty1QroXYb1FUg5WM+8=' 'sha256-XSRrnlQ+f/bcXRsMrCK3Jq4lvEsy5XHYaJ57LGu1SW0=' 'sha256-EJljjeSWW3HMZ2p9NzCt5enEUljr2Mfs6U3o2RQ1CyY=' 'sha256-gEouo4iBw2qdLkYKFnRRUzTPXvK1Bgfu3s3fTK6pK84=' 'sha256-hEhkhF7E1zrZDn/vEbHs7hb3OngLC/BnaR6MkAa9KNc=' 'sha256-4AcDovivirSjvpHHwNVG1cjifAWVGIhyrTUMMzvz/Ds=' 'sha256-19KdYaXxPF48+zWsb3aiTmx457DVQfAG+zBXlKF5Z54=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-ZwgnneKqbr4XJlixOE8/Og0eRMyDf9aCrL9fwtcQy7Q=' 'sha256-SNtMLTlas5UfJkCI2rQuvy0y2bVXqRBNILk3kkQy55s=' 'sha256-UDG2vJjf7+pWdnf15gBz5d3tSVnuPKsQxjBpV9n8kW8=' 'sha256-qW/e/DzSmkp5A0E1E8MkQV7zbTnMgtqFyTNkeAiti04=' 'sha256-cnC3VBM6nSKJEFtZxAvyK4P3GRPphkVFKbqNWmSP/lk=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-tIw+x2c1S9S2VXOfbRKl21LN9ztwMBZfVMBAS+WnN1E='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace Fleet</title><script>'use strict';
 /* Runs from <head>, before the first paint (bundled as a hashed inline script, so the CSP stays strict).
    Resolves the theme preference (system | light | dark) into <html data-theme>, so a dark phone never flashes a light page.
    The preference lives in the UI-state key 'tacholab-ui-v1' (separate from the data keys, never mixed with stored cards). */
@@ -376,12 +376,44 @@ h3 { font-size: var(--fs-12); letter-spacing: .9px; text-transform: uppercase; c
 .panel h3 { font-size: var(--fs-16); margin: 0 0 6px; }
 .seg button { min-width: 0; overflow-wrap: anywhere; padding-left: 4px; padding-right: 4px; }
 </style></head><body>
-<header><div><div class="brand">TACHO<span>TRACE</span></div><small data-i18n="hdr.small1"></small></div><div class="pill">OFFLINE</div></header>
+<header><div><div class="brand">TACHO<span>TRACE</span> Fleet</div><small data-i18n="hdr.small1"></small></div><div class="pill">OFFLINE</div></header>
 <main><section id="overview" class="screen"><div class="eyebrow" data-i18n="overview.eyebrow1"></div><h1 data-i18n="overview.title1"></h1><div id="empty" class="panel hero"><h2 data-i18n="overview.h1"></h2><p data-i18n="overview.p1"></p><button data-go="files" class="primary" data-i18n="overview.btn1"></button><button id="demo" class="secondary" data-i18n="overview.btn2"></button></div><div id="cardview" hidden><div class="seg"><button data-view="shifts" data-i18n="overview.btn3"></button><button data-view="days" data-i18n="overview.btn4"></button><button data-view="weeks" data-golden-skip data-i18n="overview.btn6"></button><button data-view="places" data-golden-skip data-i18n="overview.btn7"></button></div><p id="tzinfo" class="muted"></p><div id="shiftview"><small id="shiftinfo"></small><div id="nowcard" class="panel"></div><div id="issuecard" class="panel"></div><div id="shiftlist"></div><button id="moreshifts" class="secondary" hidden data-i18n="overview.btn5"></button></div><div id="weekview" hidden data-golden-skip><small id="weekinfo"></small><div id="weeklist"></div><button id="moreweeks" class="secondary" hidden data-i18n="overview.btn5"></button></div><div id="placeview" hidden data-golden-skip><small id="placeinfo"></small><div id="vehlist"></div><div id="placelist"></div><button id="moreplaces" class="secondary" hidden data-i18n="overview.btn5"></button></div><div id="dayview" hidden><div class="daytop"><button id="prev" data-i18n-attrs="aria-label:overview.a1">‹</button><div><div id="daydate" class="daydate"></div><small id="dayinfo"></small><input id="datejump" type="date" data-i18n-attrs="aria-label:overview.a2"></div><button id="next" data-i18n-attrs="aria-label:overview.a3">›</button></div><div id="summary" class="metrics"></div><div class="panel"><h2><span data-i18n="overview.h2"></span> <small data-i18n="overview.small1"></small></h2><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div id="timeline" class="timeline"></div><p id="coverage" class="muted"></p></div><div class="panel"><h2 data-i18n="overview.h3"></h2><div id="events"></div></div></div></div></section>
-<section id="calc" class="screen cols" hidden><div class="eyebrow" data-i18n="calc.eyebrow1"></div><h1 data-i18n="calc.title1"></h1><div class="panel"><div class="muted" data-i18n="calc.txt1"></div><div id="remaining" class="big">4:30</div><progress id="driveprogress" max="270" value="0"></progress><p id="calcstatus"></p><p class="note" data-i18n="calc.note1"></p></div><div class="panel"><h2 data-i18n="calc.h1"></h2><label><span data-i18n="calc.lbl1"></span><select id="activity"><option value="drive" data-i18n="calc.opt1"></option><option value="work" data-i18n="calc.opt2"></option><option value="availability" data-i18n="calc.opt3"></option><option value="rest" data-i18n="calc.opt4"></option><option value="unknown" data-i18n="calc.opt5"></option></select></label><label><span data-i18n="calc.lbl2"></span><input id="minutes" type="number" min="1" max="10080" value="45" inputmode="numeric"></label><div class="quick"><button data-min="15">15</button><button data-min="30">30</button><button data-min="45">45</button><button data-min="60">60</button><button data-min="270">270</button></div><button id="add" class="primary" data-i18n="calc.btn1"></button><p id="calcerror" class="error" role="status"></p></div><div class="panel"><div class="sectionhead"><h2 data-i18n="calc.h2"></h2><button id="clearcalc" class="small" data-i18n="calc.btn2"></button></div><div id="calclist"></div></div></section>
-<section id="files" class="screen cols" hidden><div class="eyebrow" data-i18n="files.eyebrow1"></div><h1 data-i18n="files.title1"></h1><div class="panel"><h2>Bluetooth</h2><p data-i18n="files.p1"></p><button id="ble" class="primary" data-i18n="files.btn1"></button></div><div class="panel"><h2 data-i18n="files.h1"></h2><p data-i18n="files.p2"></p><label class="pick"><span data-i18n="files.lbl1"></span><input id="picker" type="file" accept="*/*"></label><p id="importstatus" role="status"></p></div><div class="panel"><h2 data-i18n="files.h2"></h2><div id="filelist"></div></div></section>
-<section id="journal" class="screen cols" hidden><div class="eyebrow" data-i18n="journal.eyebrow1"></div><h1 data-i18n="journal.title1"></h1><div class="panel"><h2 data-i18n="journal.h1"></h2><div class="fields"><label><span data-i18n="journal.lbl1"></span><input id="jstart" type="datetime-local" value=""></label><label><span data-i18n="journal.lbl2"></span><input id="jend" type="datetime-local" value=""></label></div><div class="fields"><label><span data-i18n="journal.lbl3"></span><input id="jdrive" type="number" min="0" step="1" value=""></label><label><span data-i18n="journal.lbl4"></span><input id="jwork" type="number" min="0" step="1" value=""></label><label><span data-i18n="journal.lbl5"></span><input id="jother" type="number" min="0" step="1" value=""></label></div><p class="note" data-i18n="journal.note1"></p><button id="jadd" class="primary" data-i18n="journal.btn1"></button><div id="jmsg" class="result" role="status"></div></div><div class="panel"><h2 data-i18n="journal.h2"></h2><div class="fields"><label><span data-i18n="journal.lbl6"></span><input id="jfrom" type="date" value=""></label><label><span data-i18n="journal.lbl7"></span><input id="jto" type="date" value=""></label></div><button id="jrefresh" class="secondary" data-i18n="journal.btn2"></button><div id="jtot" class="result" role="status"></div><div id="jlist"></div></div><div class="panel"><h2 data-i18n="journal.h3"></h2><p data-i18n="journal.p1"></p><div class="fields"><label><span data-i18n="journal.lbl8"></span><input id="dfrom" type="date" value=""></label><label><span data-i18n="journal.lbl9"></span><input id="dto" type="date" value=""></label></div><button id="dcalc" class="primary" data-i18n="journal.btn3"></button><div id="dout" class="result" role="status"></div><p class="note" data-i18n="journal.note2"></p></div><div class="panel"><h2 data-i18n="journal.h4"></h2><div class="fields"><label><span data-i18n="journal.lbl10"></span><input id="rend" type="datetime-local" value=""></label><label><span data-i18n="journal.lbl11"></span><input id="rstart" type="datetime-local" value=""></label><label><span data-i18n="journal.lbl12"></span><input id="rminutes" type="number" min="0" step="1" value="2700"></label></div><button id="rcalc" class="primary" data-i18n="journal.btn4"></button><div id="rout" class="result" role="status"></div><p class="note" data-i18n="journal.note3"></p></div></section><section id="plan" class="screen cols" hidden><div class="eyebrow" data-i18n="plan.eyebrow1"></div><h1 data-i18n="plan.title1"></h1><div class="panel"><h2 data-i18n="plan.h1"></h2><div class="fields"><label><span data-i18n="plan.lbl1"></span><input id="pstart" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl2"></span><input id="pnow" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl3"></span><input id="pdrive" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl4"></span><input id="psince" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl5"></span><input id="pweek" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl6"></span><input id="pprev" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl7"></span><input id="pextensions" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl8"></span><input id="preductions" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl9"></span><input id="pdoneWork" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl10"></span><input id="pworkWeek" type="number" min="0" step="1" value=""></label></div><label class="check"><input id="pnight" type="checkbox"><span data-i18n="plan.lbl11"></span></label><label class="check"><input id="pextended" type="checkbox"><span data-i18n="plan.lbl12"></span></label><label class="check"><input id="preduced" type="checkbox"><span data-i18n="plan.lbl13"></span></label><label><span data-i18n="plan.lbl14"></span><input id="pweeklyDeadline" type="datetime-local" value=""></label></div><div class="panel"><h2 data-i18n="plan.h2"></h2><div class="fields"><label><span data-i18n="plan.lbl15"></span><input id="pslot" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl16"></span><input id="pclose" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl17"></span><input id="proute" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl18"></span><input id="pservice" type="number" min="0" step="1" value=""></label><label><span data-i18n="plan.lbl19"></span><input id="pparking" type="number" min="0" step="1" value="45"></label><label><span data-i18n="plan.lbl20"></span><input id="pextra" type="number" min="0" step="1" value="30"></label></div><button id="pcalc" class="primary" data-i18n="plan.btn1"></button><div id="pout" class="result" role="status"></div><p class="note" data-i18n="plan.note1"></p></div><div class="panel"><h2 data-i18n="plan.h3"></h2><div class="fields"><label><span data-i18n="plan.lbl21"></span><input id="cloading" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl22"></span><input id="cdelivery" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl23"></span><input id="cdoc" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl24"></span><input id="capp" type="datetime-local" value=""></label><label><span data-i18n="plan.lbl25"></span><input id="crefA" type="text" value=""></label><label><span data-i18n="plan.lbl26"></span><input id="crefB" type="text" value=""></label></div><button id="ccalc" class="primary" data-i18n="plan.btn2"></button><div id="cout" class="result" role="status"></div><p class="note" data-i18n="plan.note2"></p></div></section><section id="finance" class="screen cols" hidden><div class="eyebrow" data-i18n="finance.eyebrow1"></div><h1 data-i18n="finance.title1"></h1><div class="panel"><h2 data-i18n="finance.h1"></h2><div class="fields"><label><span data-i18n="finance.lbl1"></span><input id="fdays" type="number" min="0" step="1" value=""></label><label><span data-i18n="finance.lbl2"></span><input id="frate" type="number" min="0" step="0.01" value="420"></label><label><span data-i18n="finance.lbl3"></span><input id="fhours" type="number" min="0" step="0.01" value=""></label><label><span data-i18n="finance.lbl4"></span><input id="fpaid" type="number" min="0" step="0.01" value=""></label></div><label class="check"><input id="fcomparable" type="checkbox"><span data-i18n="finance.lbl5"></span></label><button id="fjournal" class="secondary" data-i18n="finance.btn1"></button><p class="note" data-i18n="finance.note1"></p></div><div class="panel"><h2 data-i18n="finance.h2"></h2><div class="fields"><label><span data-i18n="finance.lbl6"></span><input id="fbase" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl7"></span><input id="fnominal" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl8"></span><input id="fotBase" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl9"></span><input id="fot50" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl10"></span><input id="fot100" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl11"></span><input id="fnight" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl12"></span><input id="fotCredit" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl13"></span><input id="fnightCredit" type="number" min="0" step="0.01" value="0"></label></div><label class="check"><input id="fmincheck" type="checkbox"><span data-i18n="finance.lbl14"></span></label><label><span data-i18n="finance.lbl15"></span><input id="fmineligible" type="number" min="0" step="0.01" value="0"></label><button id="fcalc" class="primary" data-i18n="finance.btn2"></button><div id="fout" class="result" role="status"></div><p class="note" data-i18n="finance.note2"></p></div><div class="panel"><h2 data-i18n="finance.h3"></h2><div class="fields"><label><span data-i18n="finance.lbl16"></span><input id="tfull" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl17"></span><input id="thalf" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl18"></span><input id="tthird" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl19"></span><input id="tgross" type="number" min="0" step="0.01" value="0"></label><label><span data-i18n="finance.lbl20"></span><input id="tfx" type="number" min="0" step="0.0001" value=""></label></div><button id="tcalc" class="primary" data-i18n="finance.btn3"></button><div id="tout" class="result" role="status"></div><p class="note" data-i18n="finance.note3"></p></div><div class="panel"><h2 data-i18n="finance.h4"></h2><div class="fields"><label><span data-i18n="finance.lbl21"></span><input id="gfull" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl22"></span><input id="gshort" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl23"></span><input id="gcabEligible" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl24"></span><input id="gcab" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl25"></span><input id="gbreakfast" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl26"></span><input id="glunch" type="number" min="0" step="1" value="0"></label><label><span data-i18n="finance.lbl27"></span><input id="gdinner" type="number" min="0" step="1" value="0"></label></div><button id="gcalc" class="primary" data-i18n="finance.btn4"></button><div id="gout" class="result" role="status"></div><p class="note" data-i18n="finance.note4"></p></div><div class="panel"><h2 data-i18n="finance.h5"></h2><label><span data-i18n="finance.lbl28"></span><select id="pkind"><option value="unknown" data-i18n="finance.opt1"></option><option value="cross" data-i18n="finance.opt5"></option><option value="cabotage" data-i18n="finance.opt2"></option><option value="bilateral" data-i18n="finance.opt3"></option><option value="transit" data-i18n="finance.opt4"></option></select></label><label><span data-i18n="finance.lbl29"></span><input id="pcountry" type="text" value=""></label><div class="fields"><label><span data-i18n="finance.lbl30"></span><input id="phours" type="number" min="0" step="0.01" value=""></label><label><span data-i18n="finance.lbl31"></span><input id="prate" type="number" min="0" step="0.01" value=""></label><label><span data-i18n="finance.lbl32"></span><input id="pcredit" type="number" min="0" step="0.01" value=""></label></div><button id="postcalc" class="primary" data-i18n="finance.btn5"></button><div id="postout" class="result" role="status"></div><p class="note" data-i18n="finance.note5"></p></div><div class="panel"><h2 data-i18n="finance.h6"></h2><p data-i18n="finance.p1"></p><div id="sources"></div></div></section><section id="settings" class="screen cols" hidden><div class="eyebrow" data-i18n="settings.eyebrow1"></div><h1 data-i18n="settings.title1"></h1><div class="panel" data-golden-skip><h2 data-i18n="settings.themeH"></h2><p data-i18n="settings.themeP"></p><div class="seg wrap" role="group" data-theme><button type="button" data-theme-val="system" aria-pressed="false" data-i18n="settings.theme.system"></button><button type="button" data-theme-val="light" aria-pressed="false" data-i18n="settings.theme.light"></button><button type="button" data-theme-val="dark" aria-pressed="false" data-i18n="settings.theme.dark"></button></div></div><div class="panel" data-golden-skip><h2 data-i18n="settings.langH"></h2><p data-i18n="settings.langP"></p><div class="seg wrap" role="group" data-lang><button type="button" data-lang-val="auto" aria-pressed="false" data-i18n="settings.lang.auto"></button><button type="button" data-lang-val="ru" aria-pressed="false" data-i18n="settings.lang.ru"></button><button type="button" data-lang-val="en" aria-pressed="false" data-i18n="settings.lang.en"></button><button type="button" data-lang-val="pl" aria-pressed="false" data-i18n="settings.lang.pl"></button></div><p class="note" data-i18n="settings.i18nNote"></p></div><div class="panel"><h2 data-i18n="settings.h1"></h2><p data-i18n="settings.p1"></p><p class="note" data-i18n="settings.note1"></p><p data-i18n="settings.p2"></p><p data-i18n="settings.p3"></p><button id="clearall" class="danger" data-i18n="settings.btn1"></button><p id="settingstatus" role="status"></p></div></section></main>
-<nav data-i18n-attrs="aria-label:nav.aria"><button data-go="overview" class="active"><span class="nav-icon" aria-hidden="true">◫</span><span class="nav-label" data-i18n="nav.overview"></span></button><button data-go="calc"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label" data-i18n="nav.calc"></span></button><button data-go="journal"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label" data-i18n="nav.journal"></span></button><button data-go="plan"><span class="nav-icon" aria-hidden="true">◈</span><span class="nav-label" data-i18n="nav.plan"></span></button><button data-go="finance"><span class="nav-icon" aria-hidden="true">zł</span><span class="nav-label" data-i18n="nav.finance"></span></button><button data-go="files"><span class="nav-icon" aria-hidden="true">⇩</span><span class="nav-label" data-i18n="nav.files"></span></button><button data-go="settings"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label" data-i18n="nav.settings"></span></button></nav><script>'use strict';
+
+<section id="files" class="screen cols" hidden><div class="eyebrow" data-i18n="files.eyebrow1"></div><h1 data-i18n="files.title1"></h1><div class="panel"><h2 data-i18n="files.h1"></h2><p data-i18n="files.p2"></p><label class="pick"><span data-i18n="files.lbl1"></span><input id="picker" type="file" accept="*/*"></label><p id="importstatus" role="status"></p></div><div class="panel"><h2 data-i18n="files.h2"></h2><div id="filelist"></div></div><div class="panel"><h2 data-i18n="journal.h3"></h2><p data-i18n="journal.p1"></p><div class="fields"><label><span data-i18n="journal.lbl8"></span><input id="dfrom" type="date"></label><label><span data-i18n="journal.lbl9"></span><input id="dto" type="date"></label></div><button id="dcalc" class="primary" data-i18n="journal.btn3"></button><div id="dout" class="result" role="status"></div><p class="note" data-i18n="journal.note2"></p></div></section>
+<section id="fuel" class="screen cols" hidden data-golden-skip>
+<h1 data-i18n="fuel.title"></h1>
+<div class="panel">
+<h2 id="fuelFormTitle" data-i18n="fuel.add"></h2>
+<div class="fields">
+<label><span data-i18n="fuel.plate"></span><input id="fuelPlate" type="text" maxlength="24" autocomplete="off"></label>
+<label><span data-i18n="fuel.date"></span><input id="fuelDate" type="datetime-local"></label>
+<label><span data-i18n="fuel.type"></span><select id="fuelType"><option value="diesel" data-i18n="fuel.diesel"></option><option value="adblue">AdBlue</option></select></label>
+<label><span data-i18n="fuel.liters"></span><input id="fuelLiters" type="text" inputmode="decimal" maxlength="12"></label>
+<label><span data-i18n="fuel.provider"></span><select id="fuelProvider"><option value="DKV">DKV</option><option value="AS24">AS24</option><option value="Shell">Shell</option><option value="OMV">OMV</option><option value="other" data-i18n="fuel.other"></option></select></label>
+<label><span data-i18n="fuel.odometer"></span><input id="fuelOdo" type="text" inputmode="numeric" maxlength="10"></label>
+<label><span data-i18n="fuel.station"></span><input id="fuelStation" type="text" maxlength="120"></label>
+<label><span data-i18n="fuel.address"></span><input id="fuelAddress" type="text" maxlength="240"></label>
+<label><span data-i18n="fuel.country"></span><input id="fuelCountry" type="text" maxlength="2" placeholder="FR"></label>
+<label><span data-i18n="fuel.total"></span><input id="fuelTotal" type="text" inputmode="decimal" maxlength="12"></label>
+<label><span data-i18n="fuel.currency"></span><input id="fuelCurrency" type="text" maxlength="3" placeholder="EUR"></label>
+</div>
+<label class="check"><input id="fuelFull" type="checkbox"><span data-i18n="fuel.full"></span></label>
+<div class="fields"><label><span data-i18n="fuel.lat"></span><input id="fuelLat" type="text" inputmode="decimal" maxlength="16"></label><label><span data-i18n="fuel.lon"></span><input id="fuelLon" type="text" inputmode="decimal" maxlength="16"></label></div>
+<button id="fuelGPS" class="secondary" data-i18n="fuel.gps"></button>
+<p id="fuelGPSStatus" class="muted" role="status"></p><p class="note" data-i18n="fuel.gpsNote"></p>
+<label><span data-i18n="fuel.note"></span><input id="fuelNote" type="text" maxlength="500"></label>
+<div class="filebuttons"><button id="fuelSave" class="primary" data-i18n="fuel.save"></button><button id="fuelCancel" class="secondary" hidden data-i18n="ui.cancel"></button></div>
+<p id="fuelStatus" role="status"></p>
+</div>
+<div class="panel">
+<h2 data-i18n="fuel.history"></h2>
+<div class="fields"><label><span data-i18n="fuel.plate"></span><select id="fuelFilterPlate"></select></label><label><span data-i18n="fuel.from"></span><input id="fuelFrom" type="date"></label><label><span data-i18n="fuel.to"></span><input id="fuelTo" type="date"></label></div>
+<div id="fuelSummary" class="result" role="status"></div>
+<button id="fuelExport" class="primary" data-i18n="fuel.export"></button><p id="fuelExportStatus" role="status"></p>
+<p class="note" data-i18n="fuel.exportNote"></p><p class="note" data-i18n="fuel.consumptionNote"></p>
+<div id="fuelList"></div><button id="fuelMore" class="secondary" hidden data-i18n="overview.btn5"></button>
+</div></section><section id="settings" class="screen cols" hidden><div class="eyebrow" data-i18n="settings.eyebrow1"></div><h1 data-i18n="settings.title1"></h1><div class="panel" data-golden-skip><h2 data-i18n="settings.themeH"></h2><p data-i18n="settings.themeP"></p><div class="seg wrap" role="group" data-theme><button type="button" data-theme-val="system" aria-pressed="false" data-i18n="settings.theme.system"></button><button type="button" data-theme-val="light" aria-pressed="false" data-i18n="settings.theme.light"></button><button type="button" data-theme-val="dark" aria-pressed="false" data-i18n="settings.theme.dark"></button></div></div><div class="panel" data-golden-skip><h2 data-i18n="settings.langH"></h2><p data-i18n="settings.langP"></p><div class="seg wrap" role="group" data-lang><button type="button" data-lang-val="auto" aria-pressed="false" data-i18n="settings.lang.auto"></button><button type="button" data-lang-val="ru" aria-pressed="false" data-i18n="settings.lang.ru"></button><button type="button" data-lang-val="en" aria-pressed="false" data-i18n="settings.lang.en"></button><button type="button" data-lang-val="pl" aria-pressed="false" data-i18n="settings.lang.pl"></button></div><p class="note" data-i18n="settings.i18nNote"></p></div><div class="panel"><h2 data-i18n="settings.h1"></h2><p data-i18n="settings.p1"></p><p class="note" data-i18n="settings.note1"></p><p data-i18n="settings.p2"></p><p data-i18n="settings.p3"></p><button id="clearall" class="danger" data-i18n="settings.btn1"></button><p id="settingstatus" role="status"></p></div></section></main>
+<nav data-i18n-attrs="aria-label:nav.aria"><button data-go="overview" class="active"><span class="nav-icon" aria-hidden="true">◫</span><span class="nav-label" data-i18n="nav.overview"></span></button><button data-go="files"><span class="nav-icon" aria-hidden="true">⇩</span><span class="nav-label" data-i18n="nav.files"></span></button><button data-go="fuel"><span class="nav-icon" aria-hidden="true">▰</span><span class="nav-label" data-i18n="nav.fuel"></span></button><button data-go="settings"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label" data-i18n="nav.settings"></span></button></nav><script>'use strict';
 /* TachoTrace i18n (UI-003). Locales: ru-RU, en-GB, pl-PL. English is the fallback language.
    Rules this module enforces and tests/ui_contract.js verifies:
    - no user-facing text in code: every string is a dictionary key (lang_*.js), HTML uses data-i18n / data-i18n-attrs;
@@ -496,7 +528,69 @@ const T = I18n.t;
    EN/PL are working translations: legal and tax wording needs a native-speaker review. */
 I18n.register("ru", {
   strings: {
-    "hdr.small1": "Личный тахографический журнал",
+    "nav.fuel": "Топливо",
+    "fuel.title": "Заправки",
+    "fuel.add": "Новая заправка",
+    "fuel.edit": "Редактирование заправки",
+    "fuel.plate": "Номер тягача",
+    "fuel.date": "Дата и время на чеке (местные)",
+    "fuel.type": "Тип топлива",
+    "fuel.diesel": "Дизель",
+    "fuel.liters": "Литры",
+    "fuel.provider": "Топливная карта (оператор)",
+    "fuel.other": "Другая / неизвестно",
+    "fuel.odometer": "Одометр, км (необязательно)",
+    "fuel.station": "Название АЗС",
+    "fuel.address": "Место / адрес",
+    "fuel.country": "Страна (код ISO, например FR)",
+    "fuel.total": "Сумма по чеку (необязательно)",
+    "fuel.currency": "Валюта (например EUR)",
+    "fuel.full": "Заправка до полного бака дизеля",
+    "fuel.lat": "Широта",
+    "fuel.lon": "Долгота",
+    "fuel.gps": "Получить координаты GPS",
+    "fuel.gpsNote": "Получай GPS на АЗС. Координаты относятся к текущему месту телефона, а не адресу на старом чеке.",
+    "fuel.note": "Примечание (необязательно)",
+    "fuel.save": "Сохранить заправку",
+    "fuel.history": "История",
+    "fuel.from": "С даты",
+    "fuel.to": "По дату",
+    "fuel.allPlates": "Все машины",
+    "fuel.export": "Экспорт выбранных записей в CSV",
+    "fuel.exportNote": "Без фильтров экспортируется вся история. CSV содержит координаты и данные машины; сохраняй его в доверенное место.",
+    "fuel.consumptionNote": "Расход — оценка между полными баками одной машины; учитывает все записанные промежуточные заправки дизеля. Пропущенные заправки сделают оценку неверной.",
+    "fuel.estimate": "Расход (оценка)",
+    "fuel.count": "Записей: {n}",
+    "fuel.empty": "Заправок пока нет.",
+    "fuel.saved": "Заправка сохранена.",
+    "fuel.deleted": "Заправка удалена.",
+    "fuel.deleteConfirm": "Удалить эту заправку?",
+    "fuel.duplicate": "Такая заправка уже записана.",
+    "fuel.invalidPlate": "Укажи корректный номер машины.",
+    "fuel.invalidDate": "Проверь дату и время.",
+    "fuel.invalidType": "Проверь тип топлива и оператора карты.",
+    "fuel.invalidLiters": "Укажи от 0,001 до 2000 литров, максимум три знака после запятой.",
+    "fuel.invalidOdo": "Проверь целое значение пробега.",
+    "fuel.invalidCountry": "Укажи двухбуквенный код страны.",
+    "fuel.invalidTotal": "Проверь сумму (до двух знаков после запятой).",
+    "fuel.invalidCurrency": "Укажи сумму и трёхбуквенный код валюты вместе или оставь оба поля пустыми.",
+    "fuel.invalidGPS": "Проверь обе координаты (широта ±90, долгота ±180; до 6 знаков после запятой).",
+    "fuel.invalidPlace": "Укажи станцию, адрес или координаты.",
+    "fuel.invalidText": "Проверь длину и символы текстовых полей.",
+    "fuel.invalidPeriod": "Начальная дата позже конечной.",
+    "fuel.storage": "Не удалось прочитать или сохранить журнал. Данные не перезаписаны; проверь свободное место.",
+    "fuel.limit": "Лимит 5000 заправок. Экспортируй данные перед удалением ненужных записей.",
+    "fuel.gpsWaiting": "Ожидаю свежую позицию GPS…",
+    "fuel.gpsSaved": "Координаты GPS получены.",
+    "fuel.gpsDenied": "Нужен доступ к точной геопозиции. Можно ввести координаты вручную.",
+    "fuel.gpsDisabled": "GPS отключён. Включи геопозицию или введи координаты вручную.",
+    "fuel.gpsFailed": "Не удалось получить свежую позицию GPS. Попробуй на открытом месте или введи координаты вручную.",
+    "fuel.gpsCancelled": "Получение GPS отменено.",
+    "fuel.exportWaiting": "Выбери место сохранения CSV.",
+    "fuel.exportSaved": "CSV сохранён.",
+    "fuel.exportCancelled": "Экспорт отменён.",
+    "fuel.exportFailed": "Не удалось сохранить CSV.",
+    "hdr.small1": "DDD и журнал заправок",
     "overview.eyebrow1": "КАРТА ВОДИТЕЛЯ · МЕСТНОЕ ВРЕМЯ",
     "overview.title1": "Обзор активности",
     "overview.h1": "Твоя история под рукой",
@@ -550,7 +644,7 @@ I18n.register("ru", {
     "journal.lbl7": "По дату начала смены",
     "journal.btn2": "Показать период",
     "journal.h3": "Сводка DDD за период (UTC)",
-    "journal.p1": "Выбери файл во вкладке «DDD». Не суммируются перекрывающиеся выгрузки; анализируется один выбранный файл.",
+    "journal.p1": "Выбери DDD во вкладке «DDD». Перекрывающиеся выгрузки одной карты объединяются без двойного подсчёта.",
     "journal.lbl8": "С даты",
     "journal.lbl9": "По дату",
     "journal.btn3": "Рассчитать по DDD",
@@ -653,11 +747,11 @@ I18n.register("ru", {
     "finance.p1": "Снимок правил: 02.12.2026. Ставки не обновляются автоматически. Нормы и ссылки доступны офлайн как текст.",
     "settings.eyebrow1": "ПРИВАТНОСТЬ И ВЕРСИЯ",
     "settings.title1": "Настройки",
-    "settings.p1": "Нет аккаунта, рекламы, аналитики и сетевого разрешения Android. Bluetooth запрашивает только разрешение подключения. Проба только читает; выкачка карты SE5000 отправляет лишь команды чтения карты по Appendix 7 (без PIN, без изменения настроек тахографа). Данные хранятся в изолированном хранилище WebView. Резервное копирование отключено.",
-    "settings.note1": "Подписи тахографических данных не проверяются. Последняя запись карты продлевается до момента выкачки, только если он точно известен (Bluetooth или имя файла {app}); иначе она показывается как неизвестная. Оценки не заменяют показания тахографа.",
-    "settings.p2": "Ручной расчёт: ЕС 561/2006, ст. 7, одиночный экипаж, грузоперевозки. Вид «Смены» автоматически проверяет DDD: вождение 9/10 ч и 56/90 ч, паузу 4:30, суточный отдых в окне 24 ч (обычный, 3 + 9, сокращённый, не более трёх), недельный отдых и 6×24 ч. Экипаж из двух водителей, паромы/поезда и исключения не проверяются.",
+    "settings.p1": "Нет аккаунта, рекламы, аналитики и сетевого разрешения. GPS запрашивается только по кнопке. Данные хранятся локально; резервное копирование отключено.",
+    "settings.note1": "Подписи DDD не проверяются. Последняя запись продлевается до момента выкачки только если время известно из имени файла TachoTrace; иначе покрытие неизвестно. Оценки не заменяют показания тахографа.",
+    "settings.p2": "Анализ DDD: вождение 9/10 ч и 56/90 ч, пауза 4:30, суточный и недельный отдых. Не учитываются все особые режимы и исключения.",
     "settings.p3": "Время показывается по часовому поясу телефона (с летним временем). Расчёты идут в UTC, как в тахографе. Несколько выкачек одной карты склеиваются: для каждой даты берётся самая новая. Учебный пример не относится к твоей карте.",
-    "settings.btn1": "Удалить все локальные данные",
+    "settings.btn1": "Удалить все DDD",
     "finance.opt5": "Cross-trade",
     "app.title": "{app}",
     "nav.overview": "Обзор",
@@ -668,7 +762,7 @@ I18n.register("ru", {
     "nav.files": "DDD",
     "nav.settings": "Опции",
     "nav.aria": "Основная навигация",
-    "settings.h1": "{app} 0.5 Driver Audit (review)",
+    "settings.h1": "TachoTrace Fleet 0.1",
     "settings.themeH": "Оформление",
     "settings.themeP": "Тема переключается сразу и запоминается. «Как в системе» следует за ночным режимом Android.",
     "settings.theme.system": "Как в системе",
@@ -873,8 +967,8 @@ I18n.register("ru", {
     "calc.removeRecord": "Удалить запись",
     "calc.limit": "Лимит 2000 записей",
     "calc.confirmReset": "Сбросить историю ручного расчёта?",
-    "settings.confirmAll": "Удалить все файлы, журнал, финансовые данные и ручные записи?",
-    "settings.deleted": "Локальные данные удалены.",
+    "settings.confirmAll": "Удалить все импортированные DDD? Заправки сохранятся.",
+    "settings.deleted": "DDD удалены. Заправки сохранены.",
     "audit.readFail": "Не удалось прочитать журнал: {msg}",
     "audit.saveFail": "Не удалось сохранить журнал: {msg}",
     "audit.resetFail": "Не удалось удалить данные журнала: {msg}",
@@ -995,7 +1089,69 @@ I18n.register("ru", {
    EN/PL are working translations: legal and tax wording needs a native-speaker review. */
 I18n.register("en", {
   strings: {
-    "hdr.small1": "Personal tachograph log",
+    "nav.fuel": "Fuel",
+    "fuel.title": "Fuel log",
+    "fuel.add": "New refuelling",
+    "fuel.edit": "Edit refuelling",
+    "fuel.plate": "Vehicle plate",
+    "fuel.date": "Receipt date and time (local)",
+    "fuel.type": "Fuel type",
+    "fuel.diesel": "Diesel",
+    "fuel.liters": "Litres",
+    "fuel.provider": "Fuel card provider",
+    "fuel.other": "Other / unknown",
+    "fuel.odometer": "Odometer, km (optional)",
+    "fuel.station": "Station name",
+    "fuel.address": "Place / address",
+    "fuel.country": "Country (ISO code, e.g. FR)",
+    "fuel.total": "Receipt total (optional)",
+    "fuel.currency": "Currency (e.g. EUR)",
+    "fuel.full": "Diesel tank filled up",
+    "fuel.lat": "Latitude",
+    "fuel.lon": "Longitude",
+    "fuel.gps": "Get GPS coordinates",
+    "fuel.gpsNote": "Get GPS at the station. The coordinates refer to the current phone location, not the address on an old receipt.",
+    "fuel.note": "Note (optional)",
+    "fuel.save": "Save refuelling",
+    "fuel.history": "History",
+    "fuel.from": "From date",
+    "fuel.to": "To date",
+    "fuel.allPlates": "All vehicles",
+    "fuel.export": "Export selected records to CSV",
+    "fuel.exportNote": "With no filters, the whole history is exported. CSV contains coordinates and vehicle data; save it in a trusted location.",
+    "fuel.consumptionNote": "Consumption is an estimate between full tanks of the same vehicle, including all recorded diesel fills in between. Missing fills make the estimate inaccurate.",
+    "fuel.estimate": "Consumption (estimate)",
+    "fuel.count": "Records: {n}",
+    "fuel.empty": "No refuellings yet.",
+    "fuel.saved": "Refuelling saved.",
+    "fuel.deleted": "Refuelling deleted.",
+    "fuel.deleteConfirm": "Delete this refuelling?",
+    "fuel.duplicate": "This refuelling is already recorded.",
+    "fuel.invalidPlate": "Enter a valid vehicle plate.",
+    "fuel.invalidDate": "Check the date and time.",
+    "fuel.invalidType": "Check the fuel type and card provider.",
+    "fuel.invalidLiters": "Enter 0.001–2000 litres, up to three decimals.",
+    "fuel.invalidOdo": "Check the whole-number odometer reading.",
+    "fuel.invalidCountry": "Enter a two-letter country code.",
+    "fuel.invalidTotal": "Check the amount (up to two decimals).",
+    "fuel.invalidCurrency": "Enter both the amount and three-letter currency code, or leave both blank.",
+    "fuel.invalidGPS": "Check both coordinates (latitude ±90, longitude ±180; up to 6 decimals).",
+    "fuel.invalidPlace": "Enter a station, address or coordinates.",
+    "fuel.invalidText": "Check text field length and characters.",
+    "fuel.invalidPeriod": "Start date is after end date.",
+    "fuel.storage": "Could not read or save the ledger. Data was not overwritten; check storage space.",
+    "fuel.limit": "Limit of 5,000 refuellings. Export before deleting unwanted entries.",
+    "fuel.gpsWaiting": "Waiting for a fresh GPS fix…",
+    "fuel.gpsSaved": "GPS coordinates captured.",
+    "fuel.gpsDenied": "Precise location permission is needed. You can enter coordinates manually.",
+    "fuel.gpsDisabled": "GPS is off. Enable location or enter coordinates manually.",
+    "fuel.gpsFailed": "No fresh GPS fix. Try outdoors or enter coordinates manually.",
+    "fuel.gpsCancelled": "GPS request cancelled.",
+    "fuel.exportWaiting": "Choose where to save the CSV.",
+    "fuel.exportSaved": "CSV saved.",
+    "fuel.exportCancelled": "Export cancelled.",
+    "fuel.exportFailed": "Could not save CSV.",
+    "hdr.small1": "DDD & fuel log",
     "overview.eyebrow1": "DRIVER CARD · LOCAL TIME",
     "overview.title1": "Activity overview",
     "overview.h1": "Your history at hand",
@@ -1049,7 +1205,7 @@ I18n.register("en", {
     "journal.lbl7": "To shift start date",
     "journal.btn2": "Show the period",
     "journal.h3": "DDD summary for a period (UTC)",
-    "journal.p1": "Pick a file on the “DDD” tab. Overlapping downloads are not added together; only the one selected file is analysed.",
+    "journal.p1": "Select a DDD in the DDD tab. Overlapping downloads of the same card are merged without double counting.",
     "journal.lbl8": "From date",
     "journal.lbl9": "To date",
     "journal.btn3": "Calculate from the DDD",
@@ -1152,11 +1308,11 @@ I18n.register("en", {
     "finance.p1": "Rules snapshot: 02.12.2026. Rates are not updated automatically. Rules and references are available offline as text.",
     "settings.eyebrow1": "PRIVACY AND VERSION",
     "settings.title1": "Settings",
-    "settings.p1": "No account, ads, analytics or Android network permission. Bluetooth asks only for the connection permission. The probe only reads; downloading an SE5000 card sends only the card read commands per Appendix 7 (no PIN, no change of tachograph settings). Data is kept in the isolated WebView storage. Backup is disabled.",
-    "settings.note1": "Signatures of tachograph data are not verified. The last card record is extended to the download moment only if it is known exactly (Bluetooth or a {app} file name); otherwise it is shown as unknown. Estimates do not replace the tachograph readings.",
-    "settings.p2": "Manual calculation: EU 561/2006, art. 7, single crew, goods transport. The “Shifts” view checks the DDD automatically: driving 9/10 h and 56/90 h, the 4:30 break, daily rest within the 24 h window (regular, 3 + 9, reduced, at most three), weekly rest and 6×24 h. Two-driver crews, ferries/trains and exceptions are not checked.",
+    "settings.p1": "No account, ads, analytics or network permission. GPS is requested only on demand. Data is local; backup is disabled.",
+    "settings.note1": "DDD signatures are not verified. The last activity is extended to download time only when known from a TachoTrace filename; otherwise coverage is unknown. Estimates do not replace tachograph data.",
+    "settings.p2": "DDD analysis: 9/10 h and 56/90 h driving, 4:30 break, daily and weekly rest. Not all special modes and exceptions are supported.",
     "settings.p3": "Time is shown in the phone’s time zone (with daylight saving). Calculations run in UTC, like in the tachograph. Several downloads of one card are merged: the newest one wins for each date. The teaching example does not belong to your card.",
-    "settings.btn1": "Delete all local data",
+    "settings.btn1": "Delete all DDD files",
     "finance.opt5": "Cross-trade",
     "app.title": "{app}",
     "nav.overview": "Home",
@@ -1167,7 +1323,7 @@ I18n.register("en", {
     "nav.files": "DDD",
     "nav.settings": "Options",
     "nav.aria": "Main navigation",
-    "settings.h1": "{app} 0.5 Driver Audit (review)",
+    "settings.h1": "TachoTrace Fleet 0.1",
     "settings.themeH": "Appearance",
     "settings.themeP": "The theme switches at once and is remembered. “System” follows the Android night mode.",
     "settings.theme.system": "System",
@@ -1372,8 +1528,8 @@ I18n.register("en", {
     "calc.removeRecord": "Delete the record",
     "calc.limit": "Limit 2000 records",
     "calc.confirmReset": "Reset the manual calculation history?",
-    "settings.confirmAll": "Delete all files, the log, financial data and manual records?",
-    "settings.deleted": "Local data deleted.",
+    "settings.confirmAll": "Delete all imported DDD files? Fuel records will be retained.",
+    "settings.deleted": "DDD files deleted. Fuel records retained.",
     "audit.readFail": "Could not read the log: {msg}",
     "audit.saveFail": "Could not save the log: {msg}",
     "audit.resetFail": "Could not delete the log data: {msg}",
@@ -1578,7 +1734,69 @@ I18n.register("en", {
    EN/PL are working translations: legal and tax wording needs a native-speaker review. */
 I18n.register("pl", {
   strings: {
-    "hdr.small1": "Osobisty dziennik tachografu",
+    "nav.fuel": "Paliwo",
+    "fuel.title": "Tankowania",
+    "fuel.add": "Nowe tankowanie",
+    "fuel.edit": "Edytuj tankowanie",
+    "fuel.plate": "Nr rejestracyjny",
+    "fuel.date": "Data i czas z paragonu (lokalne)",
+    "fuel.type": "Rodzaj paliwa",
+    "fuel.diesel": "Olej napędowy",
+    "fuel.liters": "Litry",
+    "fuel.provider": "Operator karty paliwowej",
+    "fuel.other": "Inna / nieznana",
+    "fuel.odometer": "Przebieg, km (opcjonalnie)",
+    "fuel.station": "Nazwa stacji",
+    "fuel.address": "Miejsce / adres",
+    "fuel.country": "Kraj (kod ISO, np. FR)",
+    "fuel.total": "Kwota z paragonu (opcjonalnie)",
+    "fuel.currency": "Waluta (np. EUR)",
+    "fuel.full": "Tankowanie diesla do pełna",
+    "fuel.lat": "Szerokość geograficzna",
+    "fuel.lon": "Długość geograficzna",
+    "fuel.gps": "Pobierz współrzędne GPS",
+    "fuel.gpsNote": "Pobierz GPS na stacji. Współrzędne dotyczą bieżącej pozycji telefonu, nie adresu ze starego paragonu.",
+    "fuel.note": "Uwagi (opcjonalnie)",
+    "fuel.save": "Zapisz tankowanie",
+    "fuel.history": "Historia",
+    "fuel.from": "Od daty",
+    "fuel.to": "Do daty",
+    "fuel.allPlates": "Wszystkie pojazdy",
+    "fuel.export": "Eksportuj wybrane wpisy do CSV",
+    "fuel.exportNote": "Bez filtrów eksportowana jest cała historia. CSV zawiera współrzędne i dane pojazdu; zapisz go w zaufanej lokalizacji.",
+    "fuel.consumptionNote": "Spalanie to szacunek między pełnymi tankowaniami tego samego pojazdu z uwzględnieniem zapisanych tankowań diesla pomiędzy nimi. Brakujące wpisy zniekształcają wynik.",
+    "fuel.estimate": "Spalanie (szacunek)",
+    "fuel.count": "Wpisy: {n}",
+    "fuel.empty": "Brak tankowań.",
+    "fuel.saved": "Tankowanie zapisane.",
+    "fuel.deleted": "Tankowanie usunięte.",
+    "fuel.deleteConfirm": "Usunąć to tankowanie?",
+    "fuel.duplicate": "Takie tankowanie już istnieje.",
+    "fuel.invalidPlate": "Podaj poprawny numer rejestracyjny.",
+    "fuel.invalidDate": "Sprawdź datę i czas.",
+    "fuel.invalidType": "Sprawdź rodzaj paliwa i operatora karty.",
+    "fuel.invalidLiters": "Podaj 0,001–2000 litrów, maksymalnie trzy miejsca po przecinku.",
+    "fuel.invalidOdo": "Sprawdź całkowity odczyt przebiegu.",
+    "fuel.invalidCountry": "Podaj dwuliterowy kod kraju.",
+    "fuel.invalidTotal": "Sprawdź kwotę (do dwóch miejsc po przecinku).",
+    "fuel.invalidCurrency": "Podaj kwotę i trzyliterowy kod waluty albo pozostaw oba pola puste.",
+    "fuel.invalidGPS": "Sprawdź obie współrzędne (szerokość ±90, długość ±180; do 6 miejsc po przecinku).",
+    "fuel.invalidPlace": "Podaj stację, adres lub współrzędne.",
+    "fuel.invalidText": "Sprawdź długość i znaki pól tekstowych.",
+    "fuel.invalidPeriod": "Data początkowa jest późniejsza niż końcowa.",
+    "fuel.storage": "Nie można odczytać ani zapisać rejestru. Dane nie zostały nadpisane; sprawdź wolne miejsce.",
+    "fuel.limit": "Limit 5000 tankowań. Eksportuj dane przed usunięciem zbędnych wpisów.",
+    "fuel.gpsWaiting": "Oczekiwanie na aktualną pozycję GPS…",
+    "fuel.gpsSaved": "Pobrano współrzędne GPS.",
+    "fuel.gpsDenied": "Potrzebna jest zgoda na dokładną lokalizację. Możesz wpisać współrzędne ręcznie.",
+    "fuel.gpsDisabled": "GPS jest wyłączony. Włącz lokalizację lub wpisz współrzędne ręcznie.",
+    "fuel.gpsFailed": "Brak aktualnej pozycji GPS. Spróbuj na zewnątrz lub wpisz współrzędne ręcznie.",
+    "fuel.gpsCancelled": "Anulowano pobieranie GPS.",
+    "fuel.exportWaiting": "Wybierz miejsce zapisu CSV.",
+    "fuel.exportSaved": "Zapisano CSV.",
+    "fuel.exportCancelled": "Anulowano eksport.",
+    "fuel.exportFailed": "Nie udało się zapisać CSV.",
+    "hdr.small1": "DDD i rejestr tankowań",
     "overview.eyebrow1": "KARTA KIEROWCY · CZAS LOKALNY",
     "overview.title1": "Przegląd aktywności",
     "overview.h1": "Twoja historia pod ręką",
@@ -1632,7 +1850,7 @@ I18n.register("pl", {
     "journal.lbl7": "Do daty początku zmiany",
     "journal.btn2": "Pokaż okres",
     "journal.h3": "Podsumowanie DDD za okres (UTC)",
-    "journal.p1": "Wybierz plik na karcie „DDD”. Nakładające się pobrania nie są sumowane; analizowany jest jeden wybrany plik.",
+    "journal.p1": "Wybierz DDD w zakładce DDD. Nakładające się pliki tej samej karty są łączone bez podwójnego liczenia.",
     "journal.lbl8": "Od daty",
     "journal.lbl9": "Do daty",
     "journal.btn3": "Oblicz z DDD",
@@ -1735,11 +1953,11 @@ I18n.register("pl", {
     "finance.p1": "Stan przepisów: 02.12.2026. Stawki nie aktualizują się automatycznie. Przepisy i odnośniki są dostępne offline jako tekst.",
     "settings.eyebrow1": "PRYWATNOŚĆ I WERSJA",
     "settings.title1": "Ustawienia",
-    "settings.p1": "Brak konta, reklam, analityki i uprawnienia sieciowego Androida. Bluetooth prosi tylko o uprawnienie połączenia. Próba tylko odczytuje; pobranie karty z SE5000 wysyła wyłącznie polecenia odczytu karty wg Appendix 7 (bez PIN, bez zmiany ustawień tachografu). Dane są przechowywane w izolowanej pamięci WebView. Kopia zapasowa jest wyłączona.",
-    "settings.note1": "Podpisy danych tachografu nie są weryfikowane. Ostatni zapis karty jest przedłużany do chwili pobrania tylko wtedy, gdy jest ona dokładnie znana (Bluetooth lub nazwa pliku {app}); w przeciwnym razie jest pokazywany jako nieznany. Szacunki nie zastępują wskazań tachografu.",
-    "settings.p2": "Obliczenie ręczne: UE 561/2006, art. 7, pojedyncza załoga, przewóz towarów. Widok „Zmiany” automatycznie sprawdza DDD: jazda 9/10 h i 56/90 h, przerwa 4:30, odpoczynek dobowy w oknie 24 h (normalny, 3 + 9, skrócony, najwyżej trzy), odpoczynek tygodniowy i 6×24 h. Załogi dwóch kierowców, promy/pociągi i wyjątki nie są sprawdzane.",
+    "settings.p1": "Bez konta, reklam, analityki i uprawnień sieciowych. GPS jest pobierany tylko na żądanie. Dane są lokalne; kopia zapasowa jest wyłączona.",
+    "settings.note1": "Podpisy DDD nie są weryfikowane. Ostatnia aktywność jest przedłużana do czasu pobrania tylko gdy wynika on z nazwy pliku TachoTrace; inaczej pokrycie jest nieznane. Szacunki nie zastępują danych tachografu.",
+    "settings.p2": "Analiza DDD: jazda 9/10 h i 56/90 h, przerwa 4:30, odpoczynek dzienny i tygodniowy. Nie wszystkie tryby i wyjątki są uwzględniane.",
     "settings.p3": "Czas jest pokazywany w strefie czasowej telefonu (z czasem letnim). Obliczenia idą w UTC, jak w tachografie. Kilka pobrań jednej karty jest scalanych: dla każdej daty wybierane jest najnowsze. Przykład szkoleniowy nie należy do Twojej karty.",
-    "settings.btn1": "Usuń wszystkie dane lokalne",
+    "settings.btn1": "Usuń wszystkie DDD",
     "finance.opt5": "Cross-trade",
     "app.title": "{app}",
     "nav.overview": "Widok",
@@ -1750,7 +1968,7 @@ I18n.register("pl", {
     "nav.files": "DDD",
     "nav.settings": "Opcje",
     "nav.aria": "Nawigacja główna",
-    "settings.h1": "{app} 0.5 Driver Audit (review)",
+    "settings.h1": "TachoTrace Fleet 0.1",
     "settings.themeH": "Wygląd",
     "settings.themeP": "Motyw przełącza się od razu i jest zapamiętywany. „Systemowy” podąża za trybem nocnym Androida.",
     "settings.theme.system": "Systemowy",
@@ -1955,8 +2173,8 @@ I18n.register("pl", {
     "calc.removeRecord": "Usuń zapis",
     "calc.limit": "Limit 2000 zapisów",
     "calc.confirmReset": "Wyzerować historię obliczenia ręcznego?",
-    "settings.confirmAll": "Usunąć wszystkie pliki, dziennik, dane finansowe i zapisy ręczne?",
-    "settings.deleted": "Dane lokalne usunięte.",
+    "settings.confirmAll": "Usunąć wszystkie zaimportowane DDD? Tankowania zostaną zachowane.",
+    "settings.deleted": "DDD usunięte. Tankowania zachowane.",
     "audit.readFail": "Nie udało się odczytać dziennika: {msg}",
     "audit.saveFail": "Nie udało się zapisać dziennika: {msg}",
     "audit.resetFail": "Nie udało się usunąć danych dziennika: {msg}",
@@ -2754,27 +2972,6 @@ root.Tacho={parseDDD,totals,breakCounter,withDownload,TYPES,sha256Hex};if(typeof
   root.Records = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
-</script><script>/* TachoLab 0.3: independent, deliberately bounded rules, no network. */
-(function(root){'use strict';
-const rules=Object.freeze({version:'2026.12.02',year:2026,driveDay:540,driveExtended:600,driveWeek:3360,driveFortnight:5400,breakDrive:270,restRegular:660,restReduced:540,workWeekMax:3600,workWeekAverage:2880,workNightMax:600,plMinimum:4806,plZusFloor:9420,plPitEUR:20,plZusEUR:60,deMealShort:14,deMealFull:28,deCab:9});
-const sources=[['ЕС 561/2006, ст. 6–8, 10, 12','https://eur-lex.europa.eu/eli/reg/2006/561/2024-12-31/eng/'],['PL: Dz.U. 2026 poz. 477, ст. 6, 11–15, 21, 26f–h, 27','https://eli.gov.pl/eli/DU/2026/477/ogl'],['PL: Kodeks pracy, ст. 151¹, 151⁸','https://eli.gov.pl/eli/DU/2025/277/ogl'],['PL: PIT, ст. 21(1)(23d)','https://eli.gov.pl/eli/DU/2024/226/ogl'],['PL: минимум 2026, Dz.U. 2025 poz. 1242','https://eli.gov.pl/eli/DU/2025/1242/ogl'],['PL: ZUS 2026, прогноз 9420 PLN','https://www.zus.pl/documents/10182/13364587/Sk%C5%82adki%2Bprzedsi%C4%99biorc%C3%B3w%2Bw%2B2026%2Broku_DFF.pdf'],['DE: EStG §9 (1)(5b), (4a)','https://www.gesetze-im-internet.de/estg/__9.html'],['ЕС 2020/1057, ст. 1','https://eur-lex.europa.eu/eli/dir/2020/1057/oj'],['Еврокомиссия: делегирование','https://transport.ec.europa.eu/transport-modes/road/mobility-package-i/posting-rules_en']];
-function num(x,name,max=1e9){if(x===null||x===undefined||x===''||!Number.isFinite(Number(x))||Number(x)<0||Number(x)>max)throw Error('Проверь поле: '+name);return Number(x)}
-function integer(x,name,max=1e9){let n=num(x,name,max);if(!Number.isInteger(n))throw Error('Нужно целое число: '+name);return n}
-function date(s){if(typeof s!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s))throw Error('Укажи дату и время');let d=new Date(s);if(!Number.isFinite(+d))throw Error('Неверная дата');let f=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');if(f!==s)throw Error('Несуществующее локальное время');return +d/60000}
-function shift(x){let start=date(x.start),end=date(x.end),span=end-start;if(span<=0||span>1440)throw Error('Смена должна быть от 1 минуты до 24 часов');let drive=x.drive===''||x.drive==null?null:integer(x.drive,'вождение',1440),work=x.work===''||x.work==null?null:integer(x.work,'молотки',1440),other=x.other===''||x.other==null?null:integer(x.other,'прочее оплачиваемое рабочее время',1440);let known=[drive,work,other].filter(v=>v!==null).reduce((a,b)=>a+b,0);if(known>span)throw Error('Сумма активностей больше смены');return {...x,startMin:start,endMin:end,span,drive,work,other,paid:drive===null||work===null||other===null?null:known};}
-function journal(rows){let sorted=rows.map(shift).sort((a,b)=>a.startMin-b.startMin);for(let i=1;i<sorted.length;i++)if(sorted[i].startMin<sorted[i-1].endMin)throw Error('Смены пересекаются');return sorted.map((x,i)=>({...x,restBefore:i?x.startMin-sorted[i-1].endMin:null}));}
-function sumDDD(days,from,to,T){if(!/^\d{4}-\d\d-\d\d$/.test(from)||!/^\d{4}-\d\d-\d\d$/.test(to)||from>to)throw Error('Укажи период');let a=Date.parse(from+'T00:00:00Z'),b=Date.parse(to+'T00:00:00Z');if(!Number.isFinite(a)||!Number.isFinite(b)||b-a>366*86400000)throw Error('Период не более 367 дней');let map=new Map(days.map(d=>[d.date,d])),out={drive:0,work:0,availability:0,rest:0,unknown:0,missing:0,days:0};for(let t=a;t<=b;t+=86400000){let d=map.get(new Date(t).toISOString().slice(0,10));if(!d){out.missing++;continue}let s=T.totals(d.intervals);for(let k of ['drive','work','availability','rest','unknown'])out[k]+=s[k];out.days++;if(Object.values(s).reduce((a,b)=>a+b,0)!==1440)throw Error('Неполное покрытие суток');}return out;}
-function planner(x){let start=date(x.start),now=date(x.now),slot=date(x.slot),close=x.close?date(x.close):null;if(now<start||now-start>=1440||close!==null&&close<slot)throw Error('Проверь хронологию');let get=(k,max=1440)=>integer(x[k],k,max),drive=get('drive'),week=get('week',10080),prev=get('prev',10080),extensions=get('extensions',2),reductions=get('reductions',3),since=get('since',270),route=get('route'),parking=get('parking'),service=get('service'),extra=get('extra'),doneWork=get('doneWork'),workWeek=get('workWeek',10080);if(week<drive||doneWork<drive||workWeek<doneWork||since>drive)throw Error('Накопленные часы противоречат друг другу');if(doneWork>now-start||week>10080)throw Error('Работа превышает прошедшее время');let reduced=!!x.reduced,extended=!!x.extended,limit=extended?600:540,deadline=start+1440-(reduced?540:660);let driving=route+parking,used=since,breaks=0;function travel(need){let b=0;while(need>0){if(used===270){b+=45;used=0;}let n=Math.min(need,270-used);used+=n;need-=n;}breaks+=b;return b;}let routeBreaks=travel(route),parkBreaks=travel(parking); // no rest credited during service or waiting
-let arrival=now+route+routeBreaks+extra,finish=Math.max(arrival,slot)+service+parking+parkBreaks,remaining=Math.max(0,Math.min(limit-drive,3360-week,5400-week-prev));let projectedWork=doneWork+driving+service;let warnings=[];if(reduced&&reductions>=3)warnings.push('Сокращения отдыха исчерпаны');if(extended&&extensions>=2)warnings.push('Увеличения до 10 ч исчерпаны (укажи число до текущей смены)');if(drive+driving>limit)warnings.push('Суточное вождение');if(week+driving>3360)warnings.push('56 ч за неделю');if(week+prev+driving>5400)warnings.push('90 ч за две недели');if(workWeek+driving+service>3600)warnings.push('60 ч работы за неделю');if(x.night&&projectedWork>600)warnings.push('10 ч работы при работе в установленную ночную полосу');if(finish>deadline)warnings.push('Не хватает времени до начала отдыха');if(close!==null&&arrival>close)warnings.push('Прибытие после закрытия окна');if(close===null&&arrival>slot)warnings.push('Прибытие после строгого термина');if(x.weeklyDeadline){let w=date(x.weeklyDeadline);if(finish>w)warnings.push('Превышен введённый крайний срок еженедельного отдыха');}return {arrival,finish,deadline,remaining,breaks,reserve:deadline-finish,warnings,projectedWork};}
-function minimum(x){if(!x.enabled)return null;let eligible=num(x.eligible,"учитываемая зарплата");return {eligible,minimum:rules.plMinimum,gap:Math.max(0,rules.plMinimum-eligible)};}
-function payroll(x){let n=(k,max=1e9)=>num(x[k],k,max),days=n('days',366),rate=n('rate'),hours=n('hours',2000),paid=n('paid'),same=x.comparable===true,expected=days*rate,base=n('base'),nominal=n('nominal',744),otBase=n('otBase'),ot50=n('ot50',744),ot100=n('ot100',744),night=n('night',744),otCredit=n('otCredit'),nightCredit=n('nightCredit');if(ot50+ot100>hours||night>hours)throw Error('Сверхурочные/ночные превышают рабочие часы');if((base||night)&&!nominal)throw Error('Укажи месячную норму часов');let hourly=otBase|| (nominal?base/nominal:0);if(ot50+ot100&&!hourly)throw Error('Укажи часовую базу сверхурочных');let overtime=(ot50*1.5+ot100*2)*hourly,nightPay=night*(nominal?rules.plMinimum/nominal:0)*.2;return {expected,hourlyEffective:hours?expected/hours:null,diff:same?paid-expected:null,overtime,nightPay,otGap:Math.max(0,overtime-otCredit),nightGap:Math.max(0,nightPay-nightCredit),hourly};}
-function polishTax(x){let n=(k,max=1e9)=>num(x[k],k,max),full=integer(x.full,'полные дни',31),half=integer(x.half,'половинные дни',31),third=integer(x.third,'треть дня',31),gross=n('gross'),fx=n('fx',100);if(!fx||full+half+third>31)throw Error('Проверь число дней и курс');let units=full+half/2+third/3,pit=units*20*fx,zus=units*60*fx,base=gross>rules.plZusFloor?Math.max(rules.plZusFloor,gross-zus):gross;return {units,pitPotential:pit,pitExcluded:Math.min(gross,pit),zusPotential:zus,base,zusReduction:gross-base};}
-function german(x){let n=(k,max=1e9)=>integer(x[k],k,max),full=n('full',366),short=n('short',366),cab=n('cab',366),breakfast=n('breakfast',366),lunch=n('lunch',366),dinner=n('dinner',366),cabEligible=n('cabEligible',366);if(full+short>366||cab>cabEligible||cabEligible>full+short||Math.max(breakfast,lunch,dinner)>full+short)throw Error('Проверь количество дней');let meals=28*full+14*short;let deduction=5.6*breakfast+11.2*(lunch+dinner);return {meals,mealAfterLower:Math.max(0,meals-deduction),deduction,cab:9*cab};}
-function posting(x){let hours=num(x.hours,'часы',744),rate=num(x.rate,'ставка'),credit=num(x.credit,'зачтённая оплата'),required=hours*rate;return {required,gap:Math.max(0,required-credit),status:['cross','cabotage'].includes(x.kind)?'В общем случае делегирование; проверь исключения.':x.kind==='unknown'?'Нужно определить операцию.':'Обычно вне делегирования; проверь дополнительные операции.'};}
-function docs(x){let a=date(x.loading),b=date(x.delivery),c=x.doc?date(x.doc):null,issues=[];if(b<a)issues.push('Доставка раньше фактической загрузки');if(c!==null&&b<c)issues.push('Термин раньше даты/времени оформления');if(x.app&&date(x.app)!==b)issues.push('Термин в задании отличается от документа (проверь, не окно ли это)');if(x.refA&&x.refB&&x.refA.trim()!==x.refB.trim())issues.push('Reference не совпадает');return issues;}
-function weeklyRest(x){let end=date(x.end),start=date(x.start);if(start<end)throw Error('Отдых раньше предыдущего отдыха');let minutes=integer(x.minutes,'длительность отдыха',10080);return {deadline:end+8640,late:start>end+8640,comp:minutes>=1440&&minutes<2700?2700-minutes:null,kind:minutes>=2700?'регулярный':minutes>=1440?'сокращённый':'менее 24 ч — не еженедельный отдых'};}
-root.Legal={rules,sources,date,shift,journal,sumDDD,planner,minimum,payroll,polishTax,german,posting,docs,weeklyRest};if(typeof module!=='undefined')module.exports=root.Legal;
-})(typeof globalThis!=='undefined'?globalThis:this);
 </script><script>'use strict';
 /* UI shell services (Layout Integrity Contract, UI-016…030). Loaded before app.js. No business logic here.
    - UI.state:    small persisted UI state ('tacholab-ui-v1': theme, language, last tab, shift/day mode). Never mixed with data keys.
@@ -2853,8 +3050,8 @@ I18n.init(UI.get('lang', 'auto'));
    Activity is shown per SHIFT (between daily/weekly rests) and per LOCAL calendar day. All rules work in UTC. */
 const $ = id => document.getElementById(id);
 const act = t => T('act.' + t); // activity names come from the dictionary, never from code
-const key = 'tacholab-v1';
-let state = { files: [], calc: [] }, active = null, day = 0, storageError = '', view = null, viewMode = 'shifts', shown = 14, shownWeeks = 8, shownPlaces = 40, nowTab = null;
+const key = 'tachotrace-fleet-ddd-v1';
+let state = { files: [] }, active = null, day = 0, storageError = '', view = null, viewMode = 'shifts', shown = 14, shownWeeks = 8, shownPlaces = 40, nowTab = null;
 const parsedCache = new Map();
 
 function el(tag, txt, cls) { const x = document.createElement(tag); if (txt !== undefined) x.textContent = txt; if (cls) x.className = cls; return x; }
@@ -2884,7 +3081,7 @@ try {
   const s = localStorage.getItem(key);
   if (s) {
     const v = JSON.parse(s);
-    if (Array.isArray(v.files) && Array.isArray(v.calc)) {
+    if (Array.isArray(v.files)) {
       state = v;
       if (state.files.some(f => f.days && f.raw)) { // 0.4.x stored parsed days too (~2x size): drop them once
         state = { ...state, files: state.files.map(f => f.raw ? slim(f) : f) };
@@ -2938,7 +3135,7 @@ function buildView(f) {
 }
 
 // ---------- navigation ----------
-const SCREENS = ['overview', 'calc', 'journal', 'plan', 'finance', 'files', 'settings'];
+const SCREENS = ['overview', 'files', 'fuel', 'settings'];
 let currentTab = 'overview';
 function show(id) {
   if (!SCREENS.includes(id)) id = 'overview';
@@ -2948,8 +3145,8 @@ function show(id) {
   window.scrollTo(0, 0);
   UI.set('tab', id);
   if (id === 'files') renderFiles();
-  if (id === 'calc') renderCalc();
-  if (id === 'journal' && typeof renderJournal === 'function') renderJournal();
+  if (id === 'fuel' && typeof renderFuel === 'function') renderFuel();
+  if (id === 'files' && typeof clearDDDSummary === 'function') clearDDDSummary();
 }
 // every tab change is a history entry, so Android Back walks back through tabs instead of closing the app (UI-022)
 function go(id) { show(id); try { if (location.hash !== '#' + id) history.pushState(null, '', '#' + id); } catch (e) { /* file:// quirks: navigation still works */ } }
@@ -2965,7 +3162,7 @@ function row(t, title, sub, value) {
 function showFile(f) {
   const full = f.demo ? f : withDays(f);
   if (!full) { UI.alert(T('file.unparsable')); return; }
-  active = full; view = null; shown = 14; shownWeeks = 8; nowTab = null;
+  active = full; view = null; if (typeof clearDDDSummary === 'function') clearDDDSummary(); shown = 14; shownWeeks = 8; nowTab = null;
   viewMode = f.demo ? 'days' : 'shifts';
   const v = currentView(); day = v ? v.local.length - 1 : 0;
   renderOverview(); go('overview');
@@ -3289,7 +3486,7 @@ function timeFromName(name) {
   const t = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime();
   return Number.isFinite(t) ? t + 59999 : null; // the file is written within that minute
 }
-async function importBytes(bytes, name, downloadedAt) {
+async function importBytes(bytes, name) {
   UI.say('importstatus', () => T('imp.reading'));
   try {
     if (bytes.length > 1048576 || bytes.length === 0) throw new Error(T('imp.limit'));
@@ -3297,8 +3494,7 @@ async function importBytes(bytes, name, downloadedAt) {
     const old = state.files.find(x => x.hash === hash);
     if (old) { UI.say('importstatus', () => T('imp.exists')); showFile(old); return; }
     const p = Tacho.parseDDD(bytes);
-    let dl = Number.isFinite(downloadedAt) && downloadedAt > 0 ? downloadedAt : null, src = dl ? 'ble' : null;
-    if (!dl) { dl = timeFromName(name); src = dl ? 'name' : null; }
+    const dl = timeFromName(name), src = dl ? 'name' : null;
     const f = { hash, name, size: bytes.length, raw: b64(bytes), generation: p.generation, card: p.card || null, downloadedAt: dl, dlSource: src, importedAt: Date.now(),
       first: p.days[0].date, last: p.days[p.days.length - 1].date, dayCount: p.days.length };
     parsedCache.set(hash, p);
@@ -3310,17 +3506,8 @@ async function importBytes(bytes, name, downloadedAt) {
 $('picker').onchange = async function () {
   const file = this.files && this.files[0]; if (!file) return; this.value = '';
   if (file.size > 1048576 || file.size === 0) { UI.say('importstatus', () => T('common.error', { msg: T('imp.limit') })); return; }
-  await importBytes(new Uint8Array(await file.arrayBuffer()), file.name, null);
+  try { await importBytes(new Uint8Array(await file.arrayBuffer()), file.name); } catch (e) { UI.say('importstatus', () => T('common.error', { msg: I18n.core(e.message) })); }
 };
-// Bridge for cards downloaded over Bluetooth by the native layer (name and base64 are sanitized there; at = ms).
-window.tacholabImport = function (name, data, at) {
-  try {
-    const u = unb64(String(data));
-    const g = document.querySelector('[data-go="files"]'); if (g) g.click();
-    return importBytes(u, String(name).replace(/[^\w.\-]/g, '_'), Number(at));
-  } catch (e) { UI.say('importstatus', () => T('common.error', { msg: I18n.core(e.message) })); }
-};
-
 // ---------- files ----------
 function cardLabel(card) { return card ? T('file.card', { last4: card.split(':')[1].slice(-4) }) : T('file.cardNone'); }
 function covered(f) { // every date of f is also in a newer download of the same card
@@ -3342,7 +3529,7 @@ function renderFiles() {
     open.onclick = () => showFile(f);
     del.onclick = async () => {
       if ((await UI.confirm(T('file.confirmDelete'), T('common.delete'))) && save({ ...state, files: state.files.filter(x => x.hash !== f.hash) })) {
-        parsedCache.delete(f.hash);
+        parsedCache.delete(f.hash); recCache.delete(f.hash); if (typeof clearDDDSummary === 'function') clearDDDSummary();
         if (active && active.hash === f.hash) { active = null; const last = state.files[state.files.length - 1]; if (last) { active = withDays(last); } renderOverview(); }
         renderFiles();
       }
@@ -3353,32 +3540,10 @@ function renderFiles() {
   list.append(el('small', T('file.used', { k: Math.round(used / 1024) })));
 }
 
-// ---------- manual break calculator ----------
-function renderCalc() {
-  const c = Tacho.breakCounter(state.calc);
-  $('remaining').textContent = c.remaining === null ? '?' : fmt(c.remaining);
-  $('driveprogress').value = Math.min(270, c.drive);
-  $('calcstatus').textContent = (c.exceeded ? T('calc.excess') : '') + (c.unknown ? T('calc.incomplete') : c.first ? T('calc.firstTaken') : T('calc.accum', { t: fmt(c.drive) }));
-  $('calclist').replaceChildren();
-  if (!state.calc.length) $('calclist').append(el('p', T('calc.none'), 'muted'));
-  state.calc.forEach((x, i) => {
-    const r = row(x.t, act(x.t), T('calc.recordN', { n: i + 1 }), fmt(x.m)), b = el('button', '×');
-    b.setAttribute('aria-label', T('calc.removeRecord'));
-    b.onclick = () => { if (save({ ...state, calc: state.calc.filter((_, j) => i !== j) })) renderCalc(); };
-    r.append(b); $('calclist').append(r);
-  });
-}
-document.querySelectorAll('[data-min]').forEach(x => x.onclick = () => { $('minutes').value = x.dataset.min; });
-$('add').onclick = () => {
-  const m = Number($('minutes').value), t = $('activity').value; UI.say('calcerror', null);
-  try { const calc = [...state.calc, { t, m }]; if (calc.length > 2000) throw new Error(T('calc.limit')); Tacho.breakCounter(calc); if (save({ ...state, calc })) renderCalc(); }
-  catch (e) { UI.say('calcerror', () => I18n.core(e.message)); }
-};
-$('clearcalc').onclick = async () => { if ((await UI.confirm(T('calc.confirmReset'), T('calc.btn2'))) && save({ ...state, calc: [] })) renderCalc(); };
 $('clearall').onclick = async () => {
-  if ((await UI.confirm(T('settings.confirmAll'), T('settings.btn1'))) && save({ files: [], calc: [] })) {
-    active = null; parsedCache.clear(); renderOverview(); renderFiles(); renderCalc();
-    if (typeof resetAudit === 'function') resetAudit();
+  if ((await UI.confirm(T('settings.confirmAll'), T('settings.btn1'))) && save({ files: [] })) {
+    active = null; parsedCache.clear(); recCache.clear(); renderOverview(); renderFiles();
+    if (typeof clearDDDSummary === 'function') clearDDDSummary();
     UI.say('settingstatus', () => T('settings.deleted'));
   }
 };
@@ -3397,192 +3562,309 @@ $('clearall').onclick = async () => {
   if (changed) { state = { ...state, files }; try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) { /* retried on next save */ } }
 })();
 if (state.files.length) { const last = state.files[state.files.length - 1]; active = withDays(last); if (active) { day = (currentView() || { local: [1] }).local.length - 1; if (UI.get('view') === 'days' || UI.get('view') === 'weeks') viewMode = UI.get('view'); } }
-renderOverview(); renderCalc(); renderFiles();
+renderOverview(); renderFiles();
 // re-render everything that holds generated text (language switch keeps state, UI-003)
-function rerenderAll() { UI.resay(); renderOverview(); renderCalc(); renderFiles(); if (typeof renderJournal === 'function') renderJournal(); if (typeof rerunResults === 'function') rerunResults(); }
-$('ble').onclick = () => { location.href = 'tacholab://bluetooth'; };
+function rerenderAll() { UI.resay(); renderOverview(); renderFiles(); if (typeof renderFuel === 'function') renderFuel(); if (typeof clearDDDSummary === 'function') clearDDDSummary(); }
+
 </script><script>'use strict';
-/* Journal, planner, finance and legal checks (UI layer over legal.js). Strings come from the dictionaries;
-   messages thrown by the calculation core are translated with I18n.core(). Results can be re-rendered when the language
-   changes: see rerunResults() (a result is re-run only if the inputs that produced it are unchanged, otherwise it is cleared). */
-const auditKey = 'tacholab-audit-v3';
-let audit = { rows: [], fields: {} }, editing = null;
-try {
-  const x = JSON.parse(localStorage.getItem(auditKey) || 'null');
-  if (x && Array.isArray(x.rows) && x.fields && typeof x.fields === 'object') audit = x;
-} catch (e) { UI.say('jmsg', () => T('audit.readFail', { msg: e.message })); }
-
-const dt = t => I18n.dateTime(t);
-const money = (n, c = 'PLN') => I18n.money(n, c);
-const duration = n => (n === null || n === undefined ? T('common.unknown') : fmt(n));
-const val = id => $(id).value;
-const read = (prefix, keys) => Object.fromEntries(keys.split(' ').map(k => [k, $(prefix + k).type === 'checkbox' ? $(prefix + k).checked : val(prefix + k)]));
-function storeAudit(next) {
-  try { localStorage.setItem(auditKey, JSON.stringify(next)); audit = next; return true; }
-  catch (e) { UI.alert(T('audit.saveFail', { msg: e.message })); return false; }
-}
-// result blocks: [label, value] rows or plain text lines
-function put(id, items) {
-  const root = $(id); root.replaceChildren();
-  for (const item of items) {
-    if (typeof item === 'string') { root.append(el('p', item)); continue; }
-    const r = el('div', undefined, 'event'); r.append(el('div', item[0]), el('strong', item[1])); root.append(r);
+// Pure fuel ledger. Volumes are integer millilitres, amounts integer cents; no card numbers.
+(function (root) {
+  const TYPES = ['diesel', 'adblue'], PROVIDERS = ['DKV', 'AS24', 'Shell', 'OMV', 'other'];
+  const KEY = 'tachotrace-fleet-fuel-v1', MAX = 5000;
+  const fail = k => { throw new Error(k); };
+  function text(v, max) {
+    const s = String(v == null ? '' : v).trim();
+    if (s.length > max || /[\u0000-\u001f\u007f]/.test(s)) fail('invalidText');
+    return s;
   }
-}
-const lastRuns = {};
-const fields = [...document.querySelectorAll('#journal input,#plan input,#finance input,#finance select')];
-// a result is tied to the inputs of its own screen: signature = those input values + the open card
-const signature = id => {
-  const scr = $(id).closest('.screen').id;
-  return fields.filter(f => f.closest('.screen').id === scr).map(f => (f.type === 'checkbox' ? f.checked : f.value)).join('|') + '#' + (typeof active !== 'undefined' && active ? active.hash : '');
-};
-function show_(id, fn) {
-  try { fn(); }
-  catch (e) { put(id, [T('common.error', { msg: I18n.core(e.message) })]); $(id).firstChild.className = 'error'; }
-}
-// pure calculation: can be re-rendered in another language
-function run(id, fn) { lastRuns[id] = { fn, sig: signature(id) }; show_(id, fn); }
-// action with side effects (save, transfer): never re-executed, its message is dropped on a language change
-function runOnce(id, fn) { delete lastRuns[id]; show_(id, fn); }
-function rerunResults() {
-  renderSources();
-  for (const id of Object.keys(lastRuns)) {
-    const r = lastRuns[id];
-    if (r.sig === signature(id)) show_(id, r.fn);
-    else { $(id).replaceChildren(); delete lastRuns[id]; } // inputs changed after the run: the old result must not be recalculated silently
+  function decimal(v, digits, min, max, key, optional = false) {
+    const s = String(v == null ? '' : v).trim().replace(',', '.');
+    if (!s && optional) return null;
+    if (!new RegExp('^-?\\d+(?:\\.\\d{1,' + digits + '})?$').test(s)) fail(key);
+    const n = Math.round(Number(s) * 10 ** digits);
+    if (!Number.isSafeInteger(n) || n < min || n > max) fail(key);
+    return n;
   }
-  for (const id of ['jmsg', 'fout']) if (!lastRuns[id]) $(id).replaceChildren();
-  $('jadd').textContent = editing ? T('journal.saveChanges') : T('journal.btn1');
-  if (editing) $('jmsg').textContent = T('journal.editing');
-}
-const pad = n => String(n).padStart(2, '0');
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
-const localNow = () => { const d = new Date(); return today() + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
-
-for (const f of fields) {
-  if (Object.prototype.hasOwnProperty.call(audit.fields, f.id)) { if (f.type === 'checkbox') f.checked = audit.fields[f.id] === true; else f.value = audit.fields[f.id]; }
-  f.addEventListener('change', () => storeAudit({ ...audit, fields: { ...audit.fields, [f.id]: f.type === 'checkbox' ? f.checked : f.value } }));
-}
-function defaults() {
-  for (const id of ['jfrom', 'dfrom']) if (!val(id)) $(id).value = today().slice(0, 7) + '-01';
-  for (const id of ['jto', 'dto']) if (!val(id)) $(id).value = today();
-  if (!val('jstart')) $('jstart').value = today() + 'T06:00';
-  if (!val('jend')) $('jend').value = localNow();
-  if (!val('pstart')) $('pstart').value = today() + 'T06:00';
-  if (!val('pnow')) $('pnow').value = localNow();
-}
-defaults();
-
-function periodRows() {
-  const a = val('jfrom'), b = val('jto');
-  if (!a || !b || a > b) throw Error(T('journal.needPeriod'));
-  return Legal.journal(audit.rows).filter(x => x.start.slice(0, 10) >= a && x.start.slice(0, 10) <= b);
-}
-function journalSummary() {
-  const rows = periodRows(), known = rows.filter(r => r.paid !== null), mins = known.reduce((a, r) => a + r.paid, 0);
-  return { rows, known, mins };
-}
-function renderJournal() {
-  run('jtot', () => {
-    const { rows, known, mins } = journalSummary(), s = k => rows.reduce((a, r) => a + (r[k] ?? 0), 0), unknown = k => rows.filter(r => r[k] === null).length;
-    put('jtot', [
-      [T('journal.shifts'), String(rows.length)],
-      [T('journal.totalSpan'), duration(s('span'))],
-      [T('journal.driveKnown'), T('journal.withGaps', { dur: duration(s('drive')), n: unknown('drive') })],
-      [T('journal.workKnown'), T('journal.withGaps', { dur: duration(s('work')), n: unknown('work') })],
-      [T('journal.fullWork'), duration(mins)],
-      T('journal.coverage', { known: known.length, rows: rows.length })]);
-    const list = $('jlist'); list.replaceChildren();
-    for (const r of rows.slice().reverse()) {
-      const node = el('div', undefined, 'journal-entry');
-      node.append(el('strong', r.start.replace('T', ' ') + ' → ' + r.end.replace('T', ' ')),
-        el('p', T('journal.entry1', { span: duration(r.span), paid: duration(r.paid) })),
-        el('p', T('journal.entry2', { drive: duration(r.drive), work: duration(r.work) })),
-        el('p', T('journal.entry3', { x: duration(r.restBefore) })));
-      const edit = el('button', T('common.edit')), del = el('button', T('common.delete'));
-      edit.onclick = () => {
-        editing = r.id;
-        for (const k of ['start', 'end', 'drive', 'work', 'other']) $('j' + k).value = r[k] ?? '';
-        $('jadd').textContent = T('journal.saveChanges'); $('jmsg').textContent = T('journal.editing'); window.scrollTo(0, 0);
-      };
-      del.onclick = async () => {
-        if ((await UI.confirm(T('journal.confirmDelete'), T('common.delete'))) && storeAudit({ ...audit, rows: audit.rows.filter(x => x.id !== r.id) })) {
-          if (editing === r.id) { editing = null; $('jadd').textContent = T('journal.btn1'); }
-          renderJournal();
-        }
-      };
-      node.append(edit, del); list.append(node);
+  function date(v) {
+    const s = text(v, 16);
+    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s) || s < '2000-01-01T00:00' || s > '2099-12-31T23:59') fail('invalidDate');
+    const d = new Date(s + ':00Z');
+    if (!Number.isFinite(d.getTime()) || d.toISOString().slice(0, 16) !== s) fail('invalidDate');
+    return s;
+  }
+  function normalize(x, id) {
+    const plate = text(x.plate, 24).toUpperCase();
+    if (!plate || !/^[\p{L}\p{N}][\p{L}\p{N} -]*$/u.test(plate)) fail('invalidPlate');
+    const localDate = date(x.localDate);
+    if (!TYPES.includes(x.type) || !PROVIDERS.includes(x.provider)) fail('invalidType');
+    const ml = decimal(x.liters, 3, 1, 2000000, 'invalidLiters');
+    const odoStr = String(x.odometer == null ? '' : x.odometer).trim();
+    if (odoStr && (!/^\d{1,8}$/.test(odoStr) || Number(odoStr) > 99999999)) fail('invalidOdo');
+    const odometer = odoStr ? Number(odoStr) : null;
+    const station = text(x.station, 120), address = text(x.address, 240), country = text(x.country, 2).toUpperCase();
+    if (country && !/^[A-Z]{2}$/.test(country)) fail('invalidCountry');
+    const cents = decimal(x.total, 2, 0, 99999999, 'invalidTotal', true), currency = text(x.currency, 3).toUpperCase();
+    if ((cents !== null && !/^[A-Z]{3}$/.test(currency)) || (cents === null && currency)) fail('invalidCurrency');
+    const latE6 = decimal(x.lat, 6, -90000000, 90000000, 'invalidGPS', true),
+      lonE6 = decimal(x.lon, 6, -180000000, 180000000, 'invalidGPS', true);
+    if ((latE6 === null) !== (lonE6 === null)) fail('invalidGPS');
+    if (!station && !address && latE6 === null) fail('invalidPlace');
+    let gpsAt = null, accuracyM = null;
+    if (latE6 !== null && x.gps && Number.isFinite(x.gps.at) && Number.isFinite(x.gps.accuracy) && x.gps.accuracy >= 0 &&
+        x.gps.latE6 === latE6 && x.gps.lonE6 === lonE6 && x.gps.at > 0 && x.gps.at <= 8640000000000000) {
+      gpsAt = new Date(x.gps.at).toISOString(); accuracyM = Math.round(x.gps.accuracy);
     }
-  });
-}
-$('jadd').onclick = () => runOnce('jmsg', () => {
-  const x = { ...read('j', 'start end drive work other'), id: editing || Date.now().toString(36) + Math.random().toString(36).slice(2, 8) };
-  const list = audit.rows.filter(y => y.id !== x.id);
-  if (list.length >= 1000) throw Error(T('journal.limit'));
-  list.push(x); Legal.journal(list);
-  if (storeAudit({ ...audit, rows: list })) { editing = null; $('jadd').textContent = T('journal.btn1'); put('jmsg', [T('journal.saved')]); renderJournal(); }
-});
-$('jrefresh').onclick = renderJournal;
-$('dcalc').onclick = () => run('dout', () => {
-  if (!active || active.demo) throw Error(T('ddd.needFile'));
-  const t = Legal.sumDDD(active.days, val('dfrom'), val('dto'), Tacho);
-  put('dout', [active.name, [T('ddd.days'), String(t.days)], [T('ddd.missing'), String(t.missing)], [T('ddd.unknown'), duration(t.unknown)], [T('act.drive'), duration(t.drive)], [T('act.otherWork'), duration(t.work)], [T('act.availability'), duration(t.availability)], [T('act.rest'), duration(t.rest)], [T('ddd.driveWork'), duration(t.drive + t.work)], T('ddd.note')]);
-});
-$('rcalc').onclick = () => run('rout', () => {
-  const r = Legal.weeklyRest(read('r', 'end start minutes'));
-  put('rout', [[T('wr.deadline'), dt(r.deadline)], [T('wr.kind'), I18n.core(r.kind)], [T('wr.comp'), r.comp === null ? T('wr.compNone') : duration(r.comp)], r.late ? T('wr.late') : T('wr.inTime'), T('wr.note')]);
-});
-$('pcalc').onclick = () => run('pout', () => {
-  const r = Legal.planner(read('p', 'start now slot close drive since week prev extensions reductions doneWork workWeek night extended reduced weeklyDeadline route service parking extra'));
-  put('pout', [[T('pl.arrival'), dt(r.arrival)], [T('pl.finish'), dt(r.finish)], [T('pl.deadline'), dt(r.deadline)], [T('pl.reserve'), duration(r.reserve)], [T('pl.remaining'), duration(r.remaining)], [T('pl.breaks'), duration(r.breaks)], [T('pl.projWork'), duration(r.projectedWork)],
-    r.warnings.length ? T('pl.risks', { list: r.warnings.map(w => I18n.core(w)).join('; ') }) : T('pl.noConflict')]);
-});
-$('ccalc').onclick = () => run('cout', () => {
-  const r = Legal.docs(read('c', 'loading delivery doc app refA refB'));
-  put('cout', r.length ? r.map(m => I18n.core(m)) : [T('doc.none')]);
-});
-$('fjournal').onclick = () => runOnce('fout', () => {
-  const s = journalSummary();
-  if (!s.rows.length || s.known.length !== s.rows.length) throw Error(T('fin.needFull'));
-  $('fhours').value = (s.mins / 60).toFixed(2);
-  storeAudit({ ...audit, fields: { ...audit.fields, fhours: val('fhours') } });
-  put('fout', [T('fin.moved', { dur: duration(s.mins), n: s.rows.length })]);
-});
-$('fcalc').onclick = () => run('fout', () => {
-  const r = Legal.payroll(read('f', 'days rate hours paid comparable base nominal otBase ot50 ot100 night otCredit nightCredit'));
-  const min = Legal.minimum({ enabled: $('fmincheck').checked, eligible: val('fmineligible') });
-  put('fout', [[T('fin.expected'), money(r.expected)], [T('fin.hourly'), r.hourlyEffective === null ? T('fin.noHours') : money(r.hourlyEffective)], [T('fin.diff'), r.diff === null ? T('fin.baseUnconfirmed') : money(r.diff)],
-    [T('fin.overtime'), money(r.overtime)], [T('fin.night'), money(r.nightPay)], [T('fin.otGap'), money(r.otGap)], [T('fin.nightGap'), money(r.nightGap)],
-    ...(min ? [[T('fin.min'), money(min.minimum)], [T('fin.minGap'), money(min.gap)]] : []), T('fin.note')]);
-});
-$('tcalc').onclick = () => run('tout', () => {
-  const r = Legal.polishTax(read('t', 'full half third gross fx'));
-  put('tout', [[T('tax.units'), I18n.num(r.units, { minimumFractionDigits: 3, maximumFractionDigits: 3 })], [T('tax.pitPot'), money(r.pitPotential)], [T('tax.pitEx'), money(r.pitExcluded)], [T('tax.zusPot'), money(r.zusPotential)], [T('tax.zusBase'), money(r.base)], [T('tax.zusRed'), money(r.zusReduction)], T('tax.note')]);
-});
-$('gcalc').onclick = () => run('gout', () => {
-  const r = Legal.german(read('g', 'full short cabEligible cab breakfast lunch dinner'));
-  put('gout', [[T('de.meals'), money(r.meals, 'EUR')], [T('de.ded'), money(r.deduction, 'EUR')], [T('de.mealLow'), money(r.mealAfterLower, 'EUR')], [T('de.cab'), money(r.cab, 'EUR')], T('de.note')]);
-});
-$('postcalc').onclick = () => run('postout', () => {
-  const x = read('p', 'kind country hours rate credit'), r = Legal.posting(x);
-  put('postout', [I18n.core(r.status), x.country || T('post.noCountry'),
-    ...(['cross', 'cabotage'].includes(x.kind) ? [[T('post.required'), money(r.required, 'EUR')], [T('post.gap'), money(r.gap, 'EUR')]] : [T('post.noRegime')]), T('post.note')]);
-});
-function renderSources() {
-  const root = $('sources'); root.replaceChildren();
-  for (const [name, url] of Legal.sources) { const d = el('div', I18n.core(name), 'source'); d.append(el('small', url)); root.append(d); }
-}
-renderSources();
-function resetAudit() {
-  try {
-    localStorage.removeItem(auditKey); audit = { rows: [], fields: {} }; editing = null;
-    for (const k of Object.keys(lastRuns)) delete lastRuns[k];
-    for (const f of fields) { if (f.type === 'checkbox') f.checked = false; else if (f.tagName === 'SELECT') f.selectedIndex = 0; else f.value = f.defaultValue; }
-    for (const r of document.querySelectorAll('.result')) r.replaceChildren();
-    $('jadd').textContent = T('journal.btn1'); defaults(); renderJournal();
-  } catch (e) { UI.alert(T('audit.resetFail', { msg: e.message })); }
-}
-renderJournal();
+    return { id, plate, localDate, type: x.type, ml, provider: x.provider, odometer, station, address, country,
+      cents, currency, full: x.type === 'diesel' && x.full === true, latE6, lonE6, gpsAt, accuracyM, note: text(x.note, 500) };
+  }
+  function input(r) {
+    return { plate: r.plate, localDate: r.localDate, type: r.type, liters: String(r.ml / 1000), provider: r.provider,
+      odometer: r.odometer, station: r.station, address: r.address, country: r.country, total: r.cents === null ? '' : (r.cents / 100).toFixed(2), currency: r.currency,
+      full: r.full, lat: r.latE6 === null ? '' : String(r.latE6 / 1e6), lon: r.lonE6 === null ? '' : String(r.lonE6 / 1e6),
+      gps: r.gpsAt ? {at: Date.parse(r.gpsAt), accuracy: r.accuracyM, latE6: r.latE6, lonE6: r.lonE6} : null, note: r.note };
+  }
+  function load(storage) {
+    const raw = storage.getItem(KEY);
+    if (raw === null) return [];
+    const data = JSON.parse(raw);
+    if (!data || data.version !== 1 || !Array.isArray(data.rows) || data.rows.length > MAX) fail('storage');
+    const ids = new Set();
+    return data.rows.map(r => {
+      if (!r || typeof r.id !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(r.id) || ids.has(r.id)) fail('storage');
+      ids.add(r.id);
+      // Round-trip validates numeric ranges, enums and all required fields. Reject malformed stored data rather than overwrite it.
+      const clean = normalize(input(r), r.id);
+      for (const k of Object.keys(clean)) if (clean[k] !== r[k]) fail('storage');
+      return clean;
+    });
+  }
+  function persist(storage, rows) {
+    if (rows.length > MAX) fail('limit');
+    storage.setItem(KEY, JSON.stringify({version: 1, rows}));
+  }
+  function duplicate(rows, r) {
+    const fields = ['plate','localDate','type','ml','provider','odometer','station','address','country','cents','currency','full','latE6','lonE6','note'];
+    return rows.some(x => x.id !== r.id && fields.every(k => x[k] === r[k]));
+  }
+  function sorted(rows) { return rows.slice().sort((a,b) => a.localDate.localeCompare(b.localDate) || a.id.localeCompare(b.id)); }
+  function filter(rows, plate, from, to) {
+    if (from && to && from > to) fail('invalidPeriod');
+    return sorted(rows.filter(r => (!plate || r.plate === plate) && (!from || r.localDate.slice(0,10) >= from) && (!to || r.localDate.slice(0,10) <= to))).reverse();
+  }
+  function totals(rows) {
+    const out = {diesel: 0, adblue: 0, costs: Object.create(null)};
+    for (const r of rows) { out[r.type] += r.ml; if (r.cents !== null) out.costs[r.currency] = (out.costs[r.currency] || 0) + r.cents; }
+    return out;
+  }
+  // Full-to-full estimate per diesel vehicle. Reject ambiguous timestamps, missing odometers on full fills, non-increasing/reversed odometers.
+  function consumption(rows) {
+    const result = new Map(), groups = new Map();
+    for (const r of sorted(rows.filter(x => x.type === 'diesel'))) {
+      if (!groups.has(r.plate)) groups.set(r.plate, []);
+      groups.get(r.plate).push(r);
+    }
+    for (const group of groups.values()) {
+      let start = null, sum = 0, bad = false, prev = null, lastOdo = null;
+      for (let i=0; i<group.length; i++) {
+        const r = group[i];
+        const tie = (prev && prev.localDate === r.localDate) || (i+1<group.length && group[i+1].localDate === r.localDate);
+        if (start) {
+          sum += r.ml;
+          if (tie || (r.odometer !== null && lastOdo !== null && r.odometer < lastOdo)) bad = true;
+        }
+        if (r.full) {
+          if (start && !bad && !tie && r.odometer !== null && r.odometer > start.odometer)
+            result.set(r.id, {km: r.odometer - start.odometer, l100: (sum / 1000) * 100 / (r.odometer - start.odometer)});
+          start = !tie && r.odometer !== null ? r : null;
+          lastOdo = start ? r.odometer : null; sum = 0; bad = false;
+        } else if (r.odometer !== null) lastOdo = r.odometer;
+        prev = r;
+      }
+    }
+    return result;
+  }
+  // CSV text fields are quoted and neutralized against spreadsheet formula injection.
+  function cell(v) {
+    let s = v == null ? '' : String(v);
+    if (/^\s*[=+\-@]/.test(s) || /^[\t\r\n]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function csv(rows) {
+    const header = ['id','vehicle_plate','receipt_local_datetime','fuel_type','liters','card_provider','odometer_km','station','address','country','total','currency','full_tank','latitude','longitude','gps_fix_utc','gps_accuracy_m','note'];
+    const lines = rows.map(r => [cell(r.id),cell(r.plate),cell(r.localDate),cell(r.type),(r.ml/1000).toFixed(3),cell(r.provider),r.odometer ?? '',cell(r.station),cell(r.address),cell(r.country),r.cents === null ? '' : (r.cents/100).toFixed(2),cell(r.currency),r.full ? '1' : '0',r.latE6 === null ? '' : (r.latE6/1e6).toFixed(6),r.lonE6 === null ? '' : (r.lonE6/1e6).toFixed(6),cell(r.gpsAt),r.accuracyM ?? '',cell(r.note)].join(','));
+    return '\uFEFF' + [header.join(','), ...lines].join('\r\n') + '\r\n';
+  }
+  root.Fuel = {KEY, MAX, normalize, input, load, persist, duplicate, filter, totals, consumption, csv};
+  if (typeof module !== 'undefined') module.exports = root.Fuel;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script><script>'use strict';
+let renderFuel;
+(function () {
+  const ids = {plate:'Plate',localDate:'Date',type:'Type',liters:'Liters',provider:'Provider',odometer:'Odo',station:'Station',address:'Address',country:'Country',total:'Total',currency:'Currency',lat:'Lat',lon:'Lon',note:'Note'};
+  const f = name => $('fuel' + name);
+  let rows = [], unavailable = false, editing = null, gps = null, gpsPending = false, exportPending = false, exportCsv = null, shownFuel = 40;
+  const say = (id, key) => UI.say('fuel' + id, key ? () => T('fuel.' + key) : null);
+  const knownError = e => I18n.has('fuel.' + e.message) ? e.message : 'storage';
+  try { rows = Fuel.load(localStorage); } catch (e) { unavailable = true; say('Status', 'storage'); }
+  function localNow() {
+    const d = new Date();
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+  }
+  function latest() { return Fuel.filter(rows, '', '', '')[0]; }
+  function reset() {
+    const last = latest();
+    editing = null; gps = null; gpsPending = false; say('GPSStatus', null);
+    for (const [k, elId] of Object.entries(ids)) f(elId).value = k === 'plate' ? (last?.plate || '') : k === 'localDate' ? localNow() : k === 'type' ? 'diesel' : k === 'provider' ? (last?.provider || 'other') : '';
+    f('Full').checked = false; f('Cancel').hidden = true; f('FormTitle').setAttribute('data-i18n','fuel.add'); f('FormTitle').textContent = T('fuel.add');
+    f('GPS').disabled = unavailable;
+    f('Full').disabled = false;
+  }
+  function edit(r) {
+    if (gpsPending || unavailable) return;
+    editing = r.id; const x = Fuel.input(r); gps = x.gps;
+    for (const [k, id] of Object.entries(ids)) f(id).value = x[k] ?? '';
+    f('Full').checked = x.full; f('Full').disabled = x.type !== 'diesel';
+    f('Cancel').hidden = false; f('FormTitle').setAttribute('data-i18n','fuel.edit'); f('FormTitle').textContent = T('fuel.edit');
+    say('Status', null); say('GPSStatus', gps ? 'gpsSaved' : null);
+    f('FormTitle').scrollIntoView({block:'start'}); f('Plate').focus();
+  }
+  function persist(next) {
+    if (unavailable) return false;
+    try { Fuel.persist(localStorage, next); rows = next; return true; }
+    catch (e) { say('Status', knownError(e)); return false; }
+  }
+  function selected() { return Fuel.filter(rows, f('FilterPlate').value, f('From').value, f('To').value); }
+  function rebuildPlates() {
+    const sel = f('FilterPlate'), old = sel.value;
+    sel.replaceChildren();
+    const opt = el('option', T('fuel.allPlates')); opt.value = ''; sel.append(opt);
+    for (const p of [...new Set(rows.map(r => r.plate))].sort()) { const op = el('option', p); op.value = p; sel.append(op); }
+    sel.value = [...sel.options].some(o => o.value === old) ? old : '';
+  }
+  const vol = ml => I18n.num(ml/1000, { maximumFractionDigits: 3 }) + ' L';
+  renderFuel = function () {
+    rebuildPlates(); const list = f('List'), sum = f('Summary'); list.replaceChildren(); sum.replaceChildren();
+    let data;
+    try { data = selected(); } catch (e) { sum.append(el('p',T('fuel.' + knownError(e)),'error')); f('Export').disabled = true; f('More').hidden = true; return; }
+    const totals = Fuel.totals(data), estimates = Fuel.consumption(rows);
+    sum.append(el('p', T('fuel.count', {n:data.length})), kv(T('fuel.diesel'), vol(totals.diesel)), kv('AdBlue', vol(totals.adblue)));
+    for (const cur of Object.keys(totals.costs).sort()) sum.append(kv(cur, I18n.num(totals.costs[cur]/100,{minimumFractionDigits:2,maximumFractionDigits:2})));
+    f('Save').disabled = unavailable || gpsPending; f('Export').disabled = unavailable || !data.length || exportPending;
+    if (unavailable) sum.append(el('p', T('fuel.storage'), 'error'));
+    if (!data.length) list.append(el('p',T('fuel.empty'),'muted'));
+    for (const r of data.slice(0, shownFuel)) {
+      const node = el('div', undefined, 'journal-entry');
+      node.append(el('h2', r.plate + ' · ' + vol(r.ml)), el('p', r.localDate.replace('T',' ') + ' · ' + (r.type === 'diesel' ? T('fuel.diesel') : 'AdBlue') + ' · ' + (r.provider === 'other' ? T('fuel.other') : r.provider)));
+      if (r.station || r.address || r.country) node.append(el('p',[r.station,r.address,r.country].filter(Boolean).join(' · ')));
+      if (r.odometer !== null) node.append(kv(T('fuel.odometer'),I18n.num(r.odometer)+' km'));
+      if (r.cents !== null) node.append(kv(T('fuel.total'),I18n.num(r.cents/100,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+r.currency));
+      if (r.full) node.append(el('p',T('fuel.full'),'muted'));
+      if (r.latE6 !== null) node.append(el('p',(r.latE6/1e6).toFixed(6)+', '+(r.lonE6/1e6).toFixed(6)+(r.gpsAt ? ' · '+r.gpsAt+' ±'+r.accuracyM+' m' : ''),'muted'));
+      const c = estimates.get(r.id); if (c) node.append(kv(T('fuel.estimate'),I18n.num(c.l100,{maximumFractionDigits:2})+' L/100 km · '+I18n.num(c.km)+' km'));
+      if (r.note) node.append(el('p',r.note));
+      const buttons = el('div',undefined,'filebuttons'), e = el('button',T('common.edit')), d = el('button',T('common.delete'));
+      e.disabled = d.disabled = unavailable || gpsPending; e.onclick = () => edit(r);
+      d.onclick = async () => { if (await UI.confirm(T('fuel.deleteConfirm'),T('common.delete'))) { if (persist(rows.filter(x => x.id !== r.id))) { if (editing === r.id) reset(); say('Status','deleted'); renderFuel(); } } };
+      buttons.append(e,d); node.append(buttons); list.append(node);
+    }
+    f('More').hidden = data.length <= shownFuel;
+  };
+  f('Type').onchange = () => { f('Full').disabled = f('Type').value !== 'diesel'; if (f('Full').disabled) f('Full').checked = false; };
+  f('Lat').oninput = f('Lon').oninput = () => { gps = null; say('GPSStatus', null); };
+  f('Cancel').onclick = () => { if (gpsPending) return; reset(); say('Status',null); renderFuel(); };
+  f('Save').onclick = () => {
+    if (unavailable || gpsPending) return;
+    try {
+      const x = Object.fromEntries(Object.entries(ids).map(([k,id]) => [k,f(id).value]));
+      x.full = f('Full').checked; x.gps = gps;
+      const id = editing || (Date.now().toString(36) + '-' + Array.from(crypto.getRandomValues(new Uint32Array(2)), n => n.toString(36)).join('-'));
+      const r = Fuel.normalize(x,id);
+      if (Fuel.duplicate(rows,r)) throw Error('duplicate');
+      if (persist([...rows.filter(x => x.id !== id),r])) { reset(); say('Status','saved'); renderFuel(); }
+    } catch (e) { say('Status',knownError(e)); }
+  };
+  for (const id of ['FilterPlate','From','To']) f(id).onchange = () => { shownFuel = 40; renderFuel(); };
+  f('More').onclick = () => { shownFuel += 40; renderFuel(); };
+  f('GPS').onclick = () => {
+    if (unavailable || gpsPending) return;
+    gpsPending = true; f('GPS').disabled = true; say('GPSStatus','gpsWaiting'); renderFuel();
+    // Exact, navigation-only native commands; no general-purpose JS interface.
+    location.href = 'tachotrace://fuel-location';
+  };
+  f('Export').onclick = () => {
+    if (unavailable || exportPending) return;
+    try {
+      exportCsv = Fuel.csv(selected()); exportPending = true; say('ExportStatus','exportWaiting'); renderFuel();
+      location.href = 'tachotrace://fuel-export';
+    } catch (e) { exportCsv = null; exportPending = false; say('ExportStatus',knownError(e)); renderFuel(); }
+  };
+  // Called by native evaluation, only from the fixed local bundle.
+  window.FleetFuel = {
+    exportData: () => exportPending ? exportCsv : null,
+    exportLength: () => exportPending ? exportCsv.length : -1,
+    exportChunk: (start, end) => exportPending && Number.isSafeInteger(start) && Number.isSafeInteger(end) && start >= 0 && end <= exportCsv.length && end - start <= 16384 ? exportCsv.slice(start, end) : null,
+    exportResult: status => {
+      if (!exportPending) return;
+      exportPending = false; exportCsv = null;
+      say('ExportStatus', ['exportSaved','exportCancelled','exportFailed'].includes(status) ? status : 'exportFailed'); renderFuel();
+    },
+    locationResult: (status, lat, lon, accuracy, at) => {
+      if (!gpsPending) return;
+      gpsPending = false; f('GPS').disabled = unavailable;
+      if (status === 'gpsSaved' && [lat,lon,accuracy,at].every(Number.isFinite) && Math.abs(lat)<=90 && Math.abs(lon)<=180 && accuracy>=0) {
+        gps = {latE6: Math.round(lat*1e6), lonE6: Math.round(lon*1e6), accuracy, at};
+        f('Lat').value = (gps.latE6/1e6).toFixed(6); f('Lon').value = (gps.lonE6/1e6).toFixed(6);
+      } else if (status === 'gpsSaved') status = 'gpsFailed';
+      say('GPSStatus',['gpsSaved','gpsDenied','gpsDisabled','gpsFailed','gpsCancelled'].includes(status) ? status : 'gpsFailed'); renderFuel();
+    }
+  };
+  reset(); renderFuel();
+})();
+</script><script>'use strict';
+// UTC day-range totals from the normalized, merged timeline. Missing days remain separate;
+// unknown/uncovered minutes on represented days never become work, driving, or rest.
+(function(root) {
+  function sum(view, from, to) {
+    const valid = s => /^\d{4}-\d\d-\d\d$/.test(s) && Number.isFinite(Date.parse(s+'T00:00:00Z')) && new Date(s+'T00:00:00Z').toISOString().slice(0,10) === s;
+    if (!valid(from) || !valid(to) || from > to) throw Error('Укажи период');
+    const start = Date.parse(from+'T00:00:00Z') / 60000, end = Date.parse(to+'T00:00:00Z') / 60000;
+    if (end-start > 366*1440) throw Error('Период не более 367 дней');
+    const set = new Set(view.days.map(d=>d.date)), out = {days:0,missing:0,drive:0,work:0,availability:0,rest:0,unknown:0};
+    for (let a=start;a<=end;a+=1440) {
+      if (!set.has(new Date(a*60000).toISOString().slice(0,10))) { out.missing++; continue; }
+      out.days++; let known=0;
+      for (const s of view.tl.segs) {
+        if (s.t !== 'drive' && s.t !== 'work' && s.t !== 'availability' && s.t !== 'rest') continue;
+        const n = Math.max(0,Math.min(a+1440,s.b)-Math.max(a,s.a));
+        out[s.t]+=n; known+=n;
+      }
+      out.unknown+=1440-known;
+    }
+    return out;
+  }
+  root.DDDRange={sum};
+  if (typeof module !== 'undefined') module.exports=root.DDDRange;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script><script>'use strict';
+// UTC range summary for the merged files of the currently selected driver card.
+function clearDDDSummary() { $('dout').replaceChildren(); }
+(function () {
+  const d = new Date();
+  const date = d.toISOString().slice(0, 10);
+  $('dfrom').value = date.slice(0, 7) + '-01'; $('dto').value = date;
+  $('dfrom').onchange = $('dto').onchange = clearDDDSummary;
+  $('dcalc').onclick = () => {
+    const root = $('dout'); clearDDDSummary();
+    try {
+      const v = currentView();
+      if (!v || v.demo) throw Error(T('ddd.needFile'));
+      const r = DDDRange.sum(v, $('dfrom').value, $('dto').value);
+      root.append(el('p', v.file.name));
+      for (const [k, n] of [['ddd.days', r.days], ['ddd.missing', r.missing], ['ddd.unknown', fmt(r.unknown)], ['act.drive', fmt(r.drive)], ['act.otherWork', fmt(r.work)], ['act.availability', fmt(r.availability)], ['act.rest', fmt(r.rest)], ['ddd.driveWork', fmt(r.drive + r.work)]]) root.append(kv(T(k), String(n)));
+      root.append(el('p', T('ddd.note'), 'note'));
+    } catch (e) { root.append(el('p', I18n.core(e.message), 'error')); }
+  };
+})();
 </script><script>'use strict';
 /* Last script: wires the shell (theme + language switches, nav height, restored tab) after every module exists. */
 (function () {

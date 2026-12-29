@@ -3,8 +3,8 @@
    Activity is shown per SHIFT (between daily/weekly rests) and per LOCAL calendar day. All rules work in UTC. */
 const $ = id => document.getElementById(id);
 const act = t => T('act.' + t); // activity names come from the dictionary, never from code
-const key = 'tacholab-v1';
-let state = { files: [], calc: [] }, active = null, day = 0, storageError = '', view = null, viewMode = 'shifts', shown = 14, shownWeeks = 8, shownPlaces = 40, nowTab = null;
+const key = 'tachotrace-fleet-ddd-v1';
+let state = { files: [] }, active = null, day = 0, storageError = '', view = null, viewMode = 'shifts', shown = 14, shownWeeks = 8, shownPlaces = 40, nowTab = null;
 const parsedCache = new Map();
 
 function el(tag, txt, cls) { const x = document.createElement(tag); if (txt !== undefined) x.textContent = txt; if (cls) x.className = cls; return x; }
@@ -34,7 +34,7 @@ try {
   const s = localStorage.getItem(key);
   if (s) {
     const v = JSON.parse(s);
-    if (Array.isArray(v.files) && Array.isArray(v.calc)) {
+    if (Array.isArray(v.files)) {
       state = v;
       if (state.files.some(f => f.days && f.raw)) { // 0.4.x stored parsed days too (~2x size): drop them once
         state = { ...state, files: state.files.map(f => f.raw ? slim(f) : f) };
@@ -88,7 +88,7 @@ function buildView(f) {
 }
 
 // ---------- navigation ----------
-const SCREENS = ['overview', 'calc', 'journal', 'plan', 'finance', 'files', 'settings'];
+const SCREENS = ['overview', 'files', 'fuel', 'settings'];
 let currentTab = 'overview';
 function show(id) {
   if (!SCREENS.includes(id)) id = 'overview';
@@ -98,8 +98,8 @@ function show(id) {
   window.scrollTo(0, 0);
   UI.set('tab', id);
   if (id === 'files') renderFiles();
-  if (id === 'calc') renderCalc();
-  if (id === 'journal' && typeof renderJournal === 'function') renderJournal();
+  if (id === 'fuel' && typeof renderFuel === 'function') renderFuel();
+  if (id === 'files' && typeof clearDDDSummary === 'function') clearDDDSummary();
 }
 // every tab change is a history entry, so Android Back walks back through tabs instead of closing the app (UI-022)
 function go(id) { show(id); try { if (location.hash !== '#' + id) history.pushState(null, '', '#' + id); } catch (e) { /* file:// quirks: navigation still works */ } }
@@ -115,7 +115,7 @@ function row(t, title, sub, value) {
 function showFile(f) {
   const full = f.demo ? f : withDays(f);
   if (!full) { UI.alert(T('file.unparsable')); return; }
-  active = full; view = null; shown = 14; shownWeeks = 8; nowTab = null;
+  active = full; view = null; if (typeof clearDDDSummary === 'function') clearDDDSummary(); shown = 14; shownWeeks = 8; nowTab = null;
   viewMode = f.demo ? 'days' : 'shifts';
   const v = currentView(); day = v ? v.local.length - 1 : 0;
   renderOverview(); go('overview');
@@ -439,7 +439,7 @@ function timeFromName(name) {
   const t = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime();
   return Number.isFinite(t) ? t + 59999 : null; // the file is written within that minute
 }
-async function importBytes(bytes, name, downloadedAt) {
+async function importBytes(bytes, name) {
   UI.say('importstatus', () => T('imp.reading'));
   try {
     if (bytes.length > 1048576 || bytes.length === 0) throw new Error(T('imp.limit'));
@@ -447,8 +447,7 @@ async function importBytes(bytes, name, downloadedAt) {
     const old = state.files.find(x => x.hash === hash);
     if (old) { UI.say('importstatus', () => T('imp.exists')); showFile(old); return; }
     const p = Tacho.parseDDD(bytes);
-    let dl = Number.isFinite(downloadedAt) && downloadedAt > 0 ? downloadedAt : null, src = dl ? 'ble' : null;
-    if (!dl) { dl = timeFromName(name); src = dl ? 'name' : null; }
+    const dl = timeFromName(name), src = dl ? 'name' : null;
     const f = { hash, name, size: bytes.length, raw: b64(bytes), generation: p.generation, card: p.card || null, downloadedAt: dl, dlSource: src, importedAt: Date.now(),
       first: p.days[0].date, last: p.days[p.days.length - 1].date, dayCount: p.days.length };
     parsedCache.set(hash, p);
@@ -460,17 +459,8 @@ async function importBytes(bytes, name, downloadedAt) {
 $('picker').onchange = async function () {
   const file = this.files && this.files[0]; if (!file) return; this.value = '';
   if (file.size > 1048576 || file.size === 0) { UI.say('importstatus', () => T('common.error', { msg: T('imp.limit') })); return; }
-  await importBytes(new Uint8Array(await file.arrayBuffer()), file.name, null);
+  try { await importBytes(new Uint8Array(await file.arrayBuffer()), file.name); } catch (e) { UI.say('importstatus', () => T('common.error', { msg: I18n.core(e.message) })); }
 };
-// Bridge for cards downloaded over Bluetooth by the native layer (name and base64 are sanitized there; at = ms).
-window.tacholabImport = function (name, data, at) {
-  try {
-    const u = unb64(String(data));
-    const g = document.querySelector('[data-go="files"]'); if (g) g.click();
-    return importBytes(u, String(name).replace(/[^\w.\-]/g, '_'), Number(at));
-  } catch (e) { UI.say('importstatus', () => T('common.error', { msg: I18n.core(e.message) })); }
-};
-
 // ---------- files ----------
 function cardLabel(card) { return card ? T('file.card', { last4: card.split(':')[1].slice(-4) }) : T('file.cardNone'); }
 function covered(f) { // every date of f is also in a newer download of the same card
@@ -492,7 +482,7 @@ function renderFiles() {
     open.onclick = () => showFile(f);
     del.onclick = async () => {
       if ((await UI.confirm(T('file.confirmDelete'), T('common.delete'))) && save({ ...state, files: state.files.filter(x => x.hash !== f.hash) })) {
-        parsedCache.delete(f.hash);
+        parsedCache.delete(f.hash); recCache.delete(f.hash); if (typeof clearDDDSummary === 'function') clearDDDSummary();
         if (active && active.hash === f.hash) { active = null; const last = state.files[state.files.length - 1]; if (last) { active = withDays(last); } renderOverview(); }
         renderFiles();
       }
@@ -503,32 +493,10 @@ function renderFiles() {
   list.append(el('small', T('file.used', { k: Math.round(used / 1024) })));
 }
 
-// ---------- manual break calculator ----------
-function renderCalc() {
-  const c = Tacho.breakCounter(state.calc);
-  $('remaining').textContent = c.remaining === null ? '?' : fmt(c.remaining);
-  $('driveprogress').value = Math.min(270, c.drive);
-  $('calcstatus').textContent = (c.exceeded ? T('calc.excess') : '') + (c.unknown ? T('calc.incomplete') : c.first ? T('calc.firstTaken') : T('calc.accum', { t: fmt(c.drive) }));
-  $('calclist').replaceChildren();
-  if (!state.calc.length) $('calclist').append(el('p', T('calc.none'), 'muted'));
-  state.calc.forEach((x, i) => {
-    const r = row(x.t, act(x.t), T('calc.recordN', { n: i + 1 }), fmt(x.m)), b = el('button', '×');
-    b.setAttribute('aria-label', T('calc.removeRecord'));
-    b.onclick = () => { if (save({ ...state, calc: state.calc.filter((_, j) => i !== j) })) renderCalc(); };
-    r.append(b); $('calclist').append(r);
-  });
-}
-document.querySelectorAll('[data-min]').forEach(x => x.onclick = () => { $('minutes').value = x.dataset.min; });
-$('add').onclick = () => {
-  const m = Number($('minutes').value), t = $('activity').value; UI.say('calcerror', null);
-  try { const calc = [...state.calc, { t, m }]; if (calc.length > 2000) throw new Error(T('calc.limit')); Tacho.breakCounter(calc); if (save({ ...state, calc })) renderCalc(); }
-  catch (e) { UI.say('calcerror', () => I18n.core(e.message)); }
-};
-$('clearcalc').onclick = async () => { if ((await UI.confirm(T('calc.confirmReset'), T('calc.btn2'))) && save({ ...state, calc: [] })) renderCalc(); };
 $('clearall').onclick = async () => {
-  if ((await UI.confirm(T('settings.confirmAll'), T('settings.btn1'))) && save({ files: [], calc: [] })) {
-    active = null; parsedCache.clear(); renderOverview(); renderFiles(); renderCalc();
-    if (typeof resetAudit === 'function') resetAudit();
+  if ((await UI.confirm(T('settings.confirmAll'), T('settings.btn1'))) && save({ files: [] })) {
+    active = null; parsedCache.clear(); recCache.clear(); renderOverview(); renderFiles();
+    if (typeof clearDDDSummary === 'function') clearDDDSummary();
     UI.say('settingstatus', () => T('settings.deleted'));
   }
 };
@@ -547,7 +515,7 @@ $('clearall').onclick = async () => {
   if (changed) { state = { ...state, files }; try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) { /* retried on next save */ } }
 })();
 if (state.files.length) { const last = state.files[state.files.length - 1]; active = withDays(last); if (active) { day = (currentView() || { local: [1] }).local.length - 1; if (UI.get('view') === 'days' || UI.get('view') === 'weeks') viewMode = UI.get('view'); } }
-renderOverview(); renderCalc(); renderFiles();
+renderOverview(); renderFiles();
 // re-render everything that holds generated text (language switch keeps state, UI-003)
-function rerenderAll() { UI.resay(); renderOverview(); renderCalc(); renderFiles(); if (typeof renderJournal === 'function') renderJournal(); if (typeof rerunResults === 'function') rerunResults(); }
-$('ble').onclick = () => { location.href = 'tacholab://bluetooth'; };
+function rerenderAll() { UI.resay(); renderOverview(); renderFiles(); if (typeof renderFuel === 'function') renderFuel(); if (typeof clearDDDSummary === 'function') clearDDDSummary(); }
+
