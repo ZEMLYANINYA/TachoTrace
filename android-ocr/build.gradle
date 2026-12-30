@@ -25,6 +25,8 @@ android {
     }
 }
 dependencies {
+    // Align transitive Kotlin stdlib artifacts from AndroidX and ML Kit.
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
     // Bundled Latin recognition model; no Play Services model download.
     implementation 'com.google.mlkit:text-recognition:16.0.1'
     implementation 'androidx.core:core:1.13.1'
