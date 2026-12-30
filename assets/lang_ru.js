@@ -3,6 +3,14 @@
    EN/PL are working translations: legal and tax wording needs a native-speaker review. */
 I18n.register("ru", {
   strings: {
+    "ble.savePending": "Сохранить исходный DDD",
+    "ble.exported": "DDD сохранён. Теперь его можно импортировать вручную.",
+    "ble.open": "Скачать карту по Bluetooth",
+    "ble.note": "Сначала сопряги тахограф в настройках Bluetooth. Выбери его в списке. Поддержка выкачки проверялась на Stoneridge SE5000; другие модели экспериментальны.",
+    "ble.retry": "Повторить импорт скачанного DDD",
+    "ble.importFailed": "Не удалось импортировать скачанный DDD. Файл сохранён во внутренней памяти; можно повторить импорт.",
+    "ble.busy": "Импорт DDD…",
+
     "receipt.typeConflict": "Разные варианты OCR дают разные виды топлива. Выбери вручную.",
     "receipt.diagnostic": "Что прочитал OCR",
     "receipt.diagnosticNote": "Текст локальный и не сохраняется. Варианты разделены линиями. Перед отправкой показывай только строки о топливе и литрах: проверь, нет ли личных данных и номеров карт.",

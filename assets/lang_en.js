@@ -3,6 +3,14 @@
    EN/PL are working translations: legal and tax wording needs a native-speaker review. */
 I18n.register("en", {
   strings: {
+    "ble.savePending": "Save original DDD",
+    "ble.exported": "DDD saved. You can now import it manually.",
+    "ble.open": "Download driver card via Bluetooth",
+    "ble.note": "Pair the tachograph in Android Bluetooth settings, then select it. Download was tested with Stoneridge SE5000; other models are experimental. The native BLE screen is currently in Russian.",
+    "ble.retry": "Retry downloaded DDD import",
+    "ble.importFailed": "Could not import downloaded DDD. The file remains in private storage; retry is available.",
+    "ble.busy": "Importing DDD…",
+
     "receipt.typeConflict": "OCR variants disagree on fuel type. Select it manually.",
     "receipt.diagnostic": "OCR diagnostic text",
     "receipt.diagnosticNote": "Local text, not saved. Variants are separated by lines. Share only lines about fuel and litres; check for personal data and card identifiers.",

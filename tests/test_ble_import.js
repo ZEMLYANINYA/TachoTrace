@@ -1,0 +1,30 @@
+"use strict";
+const assert=require("node:assert/strict");
+const {receiver,MAX}=require("../assets/ble_import");
+const now=Date.now(), name="card_20261230_1900_test.ddd";
+const wait=()=>new Promise(resolve=>setImmediate(resolve));
+(async()=>{
+ const b=Buffer.alloc(MAX);for(let i=0;i<b.length;i++)b[i]=i%251;
+ let delivered=0;
+ const r=receiver(async(bytes,n,at)=>{
+  assert.deepEqual(Buffer.from(bytes),b);assert.equal(n,name);assert.equal(at,now);
+  delivered++;return true;
+ });
+ assert(!r.begin("../escape.ddd",3,now));
+ assert(!r.begin(name,MAX+1,now));
+ assert(!r.begin(name,1,now+600000));
+ assert(r.begin(name,b.length,now));
+ for(let offset=0;offset<b.length;offset+=12288)assert(r.append(offset,b.subarray(offset,offset+12288).toString("base64")));
+ assert(r.finish());assert.equal(r.state(),"reading");await wait();assert.equal(r.state(),"ok");assert.equal(delivered,1);
+ assert(r.begin(name,4,now));assert(!r.append(1,"AAAA"));assert.equal(r.state(),"failed");
+ assert(r.begin(name,4,now));assert(!r.append(0,"AA=="));assert.equal(r.state(),"failed");
+ assert(r.begin(name,4,now));assert(r.append(0,"AAAA"));assert(!r.finish());assert.equal(r.state(),"failed");
+ assert(r.begin(name,1,now));assert(!r.append(0,"AAAA"));assert.equal(r.state(),"failed");
+ assert(r.begin(name,1,now));assert(!r.append(0,";alert(1)"));assert.equal(r.state(),"failed");
+ const rejected=receiver(async()=>false);
+ assert(rejected.begin(name,1,now));assert(rejected.append(0,"AA=="));assert(rejected.finish());await wait();assert.equal(rejected.state(),"failed");
+ const broken=receiver(async()=>{throw new Error("storage");});
+ assert(broken.begin(name,1,now));assert(broken.append(0,"AA=="));assert(broken.finish());await wait();assert.equal(broken.state(),"failed");
+ assert(r.begin(name,1,now));r.abort();assert.equal(r.state(),"idle");assert(!r.finish());
+ console.log("BLE import tests: passed (1 MiB, ordered chunks, invalid size/path, failure and ACK)");
+})().catch(e=>{console.error(e);process.exit(1);});

@@ -439,22 +439,23 @@ function timeFromName(name) {
   const t = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime();
   return Number.isFinite(t) ? t + 59999 : null; // the file is written within that minute
 }
-async function importBytes(bytes, name) {
+async function importBytes(bytes, name, nativeDownloadAt = null) {
   UI.say('importstatus', () => T('imp.reading'));
   try {
     if (bytes.length > 1048576 || bytes.length === 0) throw new Error(T('imp.limit'));
     const hash = await sha256(bytes);
     const old = state.files.find(x => x.hash === hash);
-    if (old) { UI.say('importstatus', () => T('imp.exists')); showFile(old); return; }
+    if (old) { UI.say('importstatus', () => T('imp.exists')); showFile(old); return true; }
     const p = Tacho.parseDDD(bytes);
-    const dl = timeFromName(name), src = dl ? 'name' : null;
+    const fromBle = Number.isSafeInteger(nativeDownloadAt) && nativeDownloadAt >= Date.UTC(2000,0,1) && nativeDownloadAt <= Date.now()+300000;
+    const dl = fromBle ? nativeDownloadAt : timeFromName(name), src = fromBle ? 'ble' : dl ? 'name' : null;
     const f = { hash, name, size: bytes.length, raw: b64(bytes), generation: p.generation, card: p.card || null, downloadedAt: dl, dlSource: src, importedAt: Date.now(),
       first: p.days[0].date, last: p.days[p.days.length - 1].date, dayCount: p.days.length };
     parsedCache.set(hash, p);
     if (!save({ ...state, files: [...state.files, f] })) throw new Error(T('imp.notSaved'));
     UI.say('importstatus', () => T('imp.done', { days: T('imp.days', { n: p.days.length }), gen: p.generation }));
-    renderFiles(); showFile(f);
-  } catch (e) { UI.say('importstatus', () => T('common.error', { msg: I18n.core(e.message) })); }
+    renderFiles(); showFile(f); return true;
+  } catch (e) { UI.say('importstatus', () => T('common.error', { msg: I18n.core(e.message) })); return false; }
 }
 $('picker').onchange = async function () {
   const file = this.files && this.files[0]; if (!file) return; this.value = '';

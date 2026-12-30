@@ -625,7 +625,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
         try {
             File dir = new File(getFilesDir(), "downloads");
             if (!dir.isDirectory() && !dir.mkdirs()) throw new java.io.IOException("нет папки");
-            saved = new File(dir, "card_" + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.ROOT).format(new Date()) + ".ddd");
+            saved = File.createTempFile("card_" + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.ROOT).format(new Date()) + "_", ".ddd", dir);
             FileOutputStream o = new FileOutputStream(saved);
             try { o.write(ddd); } finally { o.close(); }
         } catch (Exception e) {
@@ -641,7 +641,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
                 + " closeConfirmed=" + cd.closeConfirmed() + " status[" + cd.status().summary() + "] policy=" + policy.describe());
         setStatus("Карта скачана: " + (ddd.length / 1024) + " КБ.\nКонец передачи получен, структура файла проверена. Полнота набора данных не доказана, подписи не проверены."
                 + (cd.closeConfirmed() ? "" : "\nВУ не подтвердил закрытие сеанса.")
-                + "\nОткрой в TachoLab для анализа или сохрани файл DDD.");
+                + "\nОткрой в TachoTrace Fleet для анализа или сохрани файл DDD.");
         startBtn.setText("Скачать ещё раз");
         startBtn.setEnabled(true); cancelBtn.setEnabled(false);
         openBtn.setEnabled(saved != null); saveBtn.setEnabled(true);
@@ -698,8 +698,18 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
 
     void openInApp() {
         if (saved == null) return;
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(PENDING_IMPORT, saved.getAbsolutePath()).apply();
-        Intent i = new Intent(this, MainActivity.class);
+        android.content.SharedPreferences prefs=getSharedPreferences(PREFS,MODE_PRIVATE);
+        String previous=prefs.getString(PENDING_IMPORT,null);
+        if(previous!=null&&!previous.equals(saved.getAbsolutePath())){
+            add("Предыдущий DDD ещё ожидает импорта. Сохрани этот файл вручную, затем восстанови предыдущий.");
+            return;
+        }
+        if(!prefs.edit().putString(PENDING_IMPORT,saved.getAbsolutePath()).commit()){
+            add("Не удалось поставить DDD в очередь импорта. Сохрани файл вручную.");return;
+        }
+        // Fleet launches OcrActivity, not the original bare MainActivity.
+        Intent i = getPackageManager().getLaunchIntentForPackage(getPackageName());
+        if (i == null) { add("Не удалось открыть приложение; сохрани DDD вручную"); return; }
         i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         startActivity(i);
         finish();

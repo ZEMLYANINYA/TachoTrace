@@ -3,6 +3,14 @@
    EN/PL are working translations: legal and tax wording needs a native-speaker review. */
 I18n.register("pl", {
   strings: {
+    "ble.savePending": "Zapisz oryginalny DDD",
+    "ble.exported": "Zapisano DDD. Możesz teraz zaimportować go ręcznie.",
+    "ble.open": "Pobierz kartę przez Bluetooth",
+    "ble.note": "Najpierw sparuj tachograf w ustawieniach Bluetooth, następnie wybierz go z listy. Pobieranie testowano na Stoneridge SE5000; inne modele są eksperymentalne. Ekran BLE jest obecnie po rosyjsku.",
+    "ble.retry": "Ponów import pobranego DDD",
+    "ble.importFailed": "Nie udało się zaimportować DDD. Plik pozostał w pamięci prywatnej; można ponowić import.",
+    "ble.busy": "Importowanie DDD…",
+
     "receipt.typeConflict": "Warianty OCR wskazują różne paliwa. Wybierz ręcznie.",
     "receipt.diagnostic": "Tekst diagnostyczny OCR",
     "receipt.diagnosticNote": "Tekst lokalny, bez zapisu. Warianty są rozdzielone liniami. Udostępniaj tylko wiersze z paliwem i litrami; sprawdź, czy nie zawierają danych osobowych lub numerów kart.",

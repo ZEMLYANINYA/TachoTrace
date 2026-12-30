@@ -25,8 +25,8 @@ import org.json.JSONTokener;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
-/** Offline DDD shell. Only two exact native commands: one-shot GPS and SAF CSV export.
- * No general-purpose JavascriptInterface, Bluetooth, network or broad storage permissions. */
+/** Offline DDD shell. Exact native commands for GPS, CSV, optional OCR and BLE.
+ * No general-purpose JavascriptInterface, network or broad storage permissions. */
 public class MainActivity extends Activity {
     private static final String BUNDLE = "file:///android_asset/bundle.html";
     private static final int PICK = 100, EXPORT = 101, GPS_PERMISSION = 102;
@@ -70,6 +70,9 @@ public class MainActivity extends Activity {
                     else if ("tachotrace://fuel-export".equals(url)) requestExport();
                     else if ("tachotrace://receipt-camera".equals(url)) onReceiptCommand(true);
                     else if ("tachotrace://receipt-gallery".equals(url)) onReceiptCommand(false);
+                    else if ("tachotrace://ddd-bluetooth".equals(url)) onBluetoothCommand(false);
+                    else if ("tachotrace://ddd-ble-retry".equals(url)) onBluetoothCommand(true);
+                    else if ("tachotrace://ddd-ble-save".equals(url)) onBluetoothSavePending();
                 }
                 return true; // never navigate to any external content
             }
@@ -91,6 +94,14 @@ public class MainActivity extends Activity {
         if (trustedPage()) web.evaluateJavascript(js, null);
     }
 
+    protected final boolean evalWithResult(String js, ValueCallback<String> result) {
+        if (!trustedPage()) return false;
+        web.evaluateJavascript(js,result);
+        return true;
+    }
+
+    protected void onBluetoothCommand(boolean retry) {}
+    protected void onBluetoothSavePending() {}
     // Optional bundled OCR build overrides these narrow hooks; manual APK has no photo buttons.
     protected void onReceiptPageReady() {}
     protected void onReceiptCommand(boolean camera) {}

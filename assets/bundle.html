@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-u0OJU8mXIdAMWMNSu/Bbkv7BjlReB8V27zgCuWnikkA=' 'sha256-5+yPIQDnto1p9VYHovzPY8eUxhJec52xUQXmOU+yaaQ=' 'sha256-FluerCpTEzzs1pb1wAIxoJXz2V+LQEPPmGTMOYoFG+M=' 'sha256-tPPxHAv+r7DWt+OPAhc9iKY/Lus6u801JdnQfJ9I+rI=' 'sha256-gEouo4iBw2qdLkYKFnRRUzTPXvK1Bgfu3s3fTK6pK84=' 'sha256-hEhkhF7E1zrZDn/vEbHs7hb3OngLC/BnaR6MkAa9KNc=' 'sha256-4AcDovivirSjvpHHwNVG1cjifAWVGIhyrTUMMzvz/Ds=' 'sha256-19KdYaXxPF48+zWsb3aiTmx457DVQfAG+zBXlKF5Z54=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-ZwgnneKqbr4XJlixOE8/Og0eRMyDf9aCrL9fwtcQy7Q=' 'sha256-4+bvMaUfOJoapWwVQuIAnOimYPqzJ+POESnt2RiwD+s=' 'sha256-wutxVGYY56N/STs/W3h0J2z9wkJJMN6eyoK8TDhn4fE=' 'sha256-zv/nbBoAiEu6hM7aWcvVNcumNQbmM2U+2n41JnAor1Q=' 'sha256-OdwY4Jvx5a0MNwIjTLT61JN5nQvszVjovNjN22Vmqxc=' 'sha256-qW/e/DzSmkp5A0E1E8MkQV7zbTnMgtqFyTNkeAiti04=' 'sha256-cnC3VBM6nSKJEFtZxAvyK4P3GRPphkVFKbqNWmSP/lk=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-ij3yGljMviFAIA0hNNLBgjkyBEOdkNYxnCGvI93w1/8='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace Fleet</title><script>'use strict';
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-u0OJU8mXIdAMWMNSu/Bbkv7BjlReB8V27zgCuWnikkA=' 'sha256-5Xkg7Kv6YeC3CUPI8xisC3Y/WFrFk4YbRPNb2zcFw4M=' 'sha256-6YCraxYnRoPXauMt/x/lPO38sTaP4MxsUwxwR6ovStc=' 'sha256-aNqO9Oa1GzCKFdH75rZDrjpjqmJBZEvA2lPvwFUQI8o=' 'sha256-gEouo4iBw2qdLkYKFnRRUzTPXvK1Bgfu3s3fTK6pK84=' 'sha256-hEhkhF7E1zrZDn/vEbHs7hb3OngLC/BnaR6MkAa9KNc=' 'sha256-4AcDovivirSjvpHHwNVG1cjifAWVGIhyrTUMMzvz/Ds=' 'sha256-19KdYaXxPF48+zWsb3aiTmx457DVQfAG+zBXlKF5Z54=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-R8tvUhLkwamhlWjBd8dzMFQn7EGzlXdOmLwmd06EXEc=' 'sha256-4+bvMaUfOJoapWwVQuIAnOimYPqzJ+POESnt2RiwD+s=' 'sha256-wutxVGYY56N/STs/W3h0J2z9wkJJMN6eyoK8TDhn4fE=' 'sha256-zv/nbBoAiEu6hM7aWcvVNcumNQbmM2U+2n41JnAor1Q=' 'sha256-OdwY4Jvx5a0MNwIjTLT61JN5nQvszVjovNjN22Vmqxc=' 'sha256-uugBTaK/8hg3pW0PuyoVR3PfjA4Fioa/kK/U4bV735w=' 'sha256-qW/e/DzSmkp5A0E1E8MkQV7zbTnMgtqFyTNkeAiti04=' 'sha256-cnC3VBM6nSKJEFtZxAvyK4P3GRPphkVFKbqNWmSP/lk=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-ij3yGljMviFAIA0hNNLBgjkyBEOdkNYxnCGvI93w1/8='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace Fleet</title><script>'use strict';
 /* Runs from <head>, before the first paint (bundled as a hashed inline script, so the CSP stays strict).
    Resolves the theme preference (system | light | dark) into <html data-theme>, so a dark phone never flashes a light page.
    The preference lives in the UI-state key 'tacholab-ui-v1' (separate from the data keys, never mixed with stored cards). */
@@ -384,7 +384,7 @@ h3 { font-size: var(--fs-12); letter-spacing: .9px; text-transform: uppercase; c
 <header><div><div class="brand">TACHO<span>TRACE</span> Fleet</div><small data-i18n="hdr.small1"></small></div><div class="pill">OFFLINE</div></header>
 <main><section id="overview" class="screen"><div class="eyebrow" data-i18n="overview.eyebrow1"></div><h1 data-i18n="overview.title1"></h1><div id="empty" class="panel hero"><h2 data-i18n="overview.h1"></h2><p data-i18n="overview.p1"></p><button data-go="files" class="primary" data-i18n="overview.btn1"></button><button id="demo" class="secondary" data-i18n="overview.btn2"></button></div><div id="cardview" hidden><div class="seg"><button data-view="shifts" data-i18n="overview.btn3"></button><button data-view="days" data-i18n="overview.btn4"></button><button data-view="weeks" data-golden-skip data-i18n="overview.btn6"></button><button data-view="places" data-golden-skip data-i18n="overview.btn7"></button></div><p id="tzinfo" class="muted"></p><div id="shiftview"><small id="shiftinfo"></small><div id="nowcard" class="panel"></div><div id="issuecard" class="panel"></div><div id="shiftlist"></div><button id="moreshifts" class="secondary" hidden data-i18n="overview.btn5"></button></div><div id="weekview" hidden data-golden-skip><small id="weekinfo"></small><div id="weeklist"></div><button id="moreweeks" class="secondary" hidden data-i18n="overview.btn5"></button></div><div id="placeview" hidden data-golden-skip><small id="placeinfo"></small><div id="vehlist"></div><div id="placelist"></div><button id="moreplaces" class="secondary" hidden data-i18n="overview.btn5"></button></div><div id="dayview" hidden><div class="daytop"><button id="prev" data-i18n-attrs="aria-label:overview.a1">‹</button><div><div id="daydate" class="daydate"></div><small id="dayinfo"></small><input id="datejump" type="date" data-i18n-attrs="aria-label:overview.a2"></div><button id="next" data-i18n-attrs="aria-label:overview.a3">›</button></div><div id="summary" class="metrics"></div><div class="panel"><h2><span data-i18n="overview.h2"></span> <small data-i18n="overview.small1"></small></h2><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div id="timeline" class="timeline"></div><p id="coverage" class="muted"></p></div><div class="panel"><h2 data-i18n="overview.h3"></h2><div id="events"></div></div></div></div></section>
 
-<section id="files" class="screen cols" hidden><div class="eyebrow" data-i18n="files.eyebrow1"></div><h1 data-i18n="files.title1"></h1><div class="panel"><h2 data-i18n="files.h1"></h2><p data-i18n="files.p2"></p><label class="pick"><span data-i18n="files.lbl1"></span><input id="picker" type="file" accept="*/*"></label><p id="importstatus" role="status"></p></div><div class="panel"><h2 data-i18n="files.h2"></h2><div id="filelist"></div></div><div class="panel"><h2 data-i18n="journal.h3"></h2><p data-i18n="journal.p1"></p><div class="fields"><label><span data-i18n="journal.lbl8"></span><input id="dfrom" type="date"></label><label><span data-i18n="journal.lbl9"></span><input id="dto" type="date"></label></div><button id="dcalc" class="primary" data-i18n="journal.btn3"></button><div id="dout" class="result" role="status"></div><p class="note" data-i18n="journal.note2"></p></div></section>
+<section id="files" class="screen cols" hidden><div class="eyebrow" data-i18n="files.eyebrow1"></div><h1 data-i18n="files.title1"></h1><div class="panel"><h2 data-i18n="files.h1"></h2><p data-i18n="files.p2"></p><div id="bleNative" hidden><button id="bleOpen" class="primary" data-i18n="ble.open"></button><p class="note" data-i18n="ble.note"></p><button id="bleRetry" hidden class="secondary" data-i18n="ble.retry"></button><button id="bleSavePending" hidden class="secondary" data-i18n="ble.savePending"></button></div><label class="pick"><span data-i18n="files.lbl1"></span><input id="picker" type="file" accept="*/*"></label><p id="importstatus" role="status"></p></div><div class="panel"><h2 data-i18n="files.h2"></h2><div id="filelist"></div></div><div class="panel"><h2 data-i18n="journal.h3"></h2><p data-i18n="journal.p1"></p><div class="fields"><label><span data-i18n="journal.lbl8"></span><input id="dfrom" type="date"></label><label><span data-i18n="journal.lbl9"></span><input id="dto" type="date"></label></div><button id="dcalc" class="primary" data-i18n="journal.btn3"></button><div id="dout" class="result" role="status"></div><p class="note" data-i18n="journal.note2"></p></div></section>
 <section id="fuel" class="screen cols" hidden data-golden-skip>
 <h1 data-i18n="fuel.title"></h1>
 <div class="panel">
@@ -540,6 +540,14 @@ const T = I18n.t;
    EN/PL are working translations: legal and tax wording needs a native-speaker review. */
 I18n.register("ru", {
   strings: {
+    "ble.savePending": "Сохранить исходный DDD",
+    "ble.exported": "DDD сохранён. Теперь его можно импортировать вручную.",
+    "ble.open": "Скачать карту по Bluetooth",
+    "ble.note": "Сначала сопряги тахограф в настройках Bluetooth. Выбери его в списке. Поддержка выкачки проверялась на Stoneridge SE5000; другие модели экспериментальны.",
+    "ble.retry": "Повторить импорт скачанного DDD",
+    "ble.importFailed": "Не удалось импортировать скачанный DDD. Файл сохранён во внутренней памяти; можно повторить импорт.",
+    "ble.busy": "Импорт DDD…",
+
     "receipt.typeConflict": "Разные варианты OCR дают разные виды топлива. Выбери вручную.",
     "receipt.diagnostic": "Что прочитал OCR",
     "receipt.diagnosticNote": "Текст локальный и не сохраняется. Варианты разделены линиями. Перед отправкой показывай только строки о топливе и литрах: проверь, нет ли личных данных и номеров карт.",
@@ -1135,6 +1143,14 @@ I18n.register("ru", {
    EN/PL are working translations: legal and tax wording needs a native-speaker review. */
 I18n.register("en", {
   strings: {
+    "ble.savePending": "Save original DDD",
+    "ble.exported": "DDD saved. You can now import it manually.",
+    "ble.open": "Download driver card via Bluetooth",
+    "ble.note": "Pair the tachograph in Android Bluetooth settings, then select it. Download was tested with Stoneridge SE5000; other models are experimental. The native BLE screen is currently in Russian.",
+    "ble.retry": "Retry downloaded DDD import",
+    "ble.importFailed": "Could not import downloaded DDD. The file remains in private storage; retry is available.",
+    "ble.busy": "Importing DDD…",
+
     "receipt.typeConflict": "OCR variants disagree on fuel type. Select it manually.",
     "receipt.diagnostic": "OCR diagnostic text",
     "receipt.diagnosticNote": "Local text, not saved. Variants are separated by lines. Share only lines about fuel and litres; check for personal data and card identifiers.",
@@ -1814,6 +1830,14 @@ I18n.register("en", {
    EN/PL are working translations: legal and tax wording needs a native-speaker review. */
 I18n.register("pl", {
   strings: {
+    "ble.savePending": "Zapisz oryginalny DDD",
+    "ble.exported": "Zapisano DDD. Możesz teraz zaimportować go ręcznie.",
+    "ble.open": "Pobierz kartę przez Bluetooth",
+    "ble.note": "Najpierw sparuj tachograf w ustawieniach Bluetooth, następnie wybierz go z listy. Pobieranie testowano na Stoneridge SE5000; inne modele są eksperymentalne. Ekran BLE jest obecnie po rosyjsku.",
+    "ble.retry": "Ponów import pobranego DDD",
+    "ble.importFailed": "Nie udało się zaimportować DDD. Plik pozostał w pamięci prywatnej; można ponowić import.",
+    "ble.busy": "Importowanie DDD…",
+
     "receipt.typeConflict": "Warianty OCR wskazują różne paliwa. Wybierz ręcznie.",
     "receipt.diagnostic": "Tekst diagnostyczny OCR",
     "receipt.diagnosticNote": "Tekst lokalny, bez zapisu. Warianty są rozdzielone liniami. Udostępniaj tylko wiersze z paliwem i litrami; sprawdź, czy nie zawierają danych osobowych lub numerów kart.",
@@ -3600,22 +3624,23 @@ function timeFromName(name) {
   const t = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime();
   return Number.isFinite(t) ? t + 59999 : null; // the file is written within that minute
 }
-async function importBytes(bytes, name) {
+async function importBytes(bytes, name, nativeDownloadAt = null) {
   UI.say('importstatus', () => T('imp.reading'));
   try {
     if (bytes.length > 1048576 || bytes.length === 0) throw new Error(T('imp.limit'));
     const hash = await sha256(bytes);
     const old = state.files.find(x => x.hash === hash);
-    if (old) { UI.say('importstatus', () => T('imp.exists')); showFile(old); return; }
+    if (old) { UI.say('importstatus', () => T('imp.exists')); showFile(old); return true; }
     const p = Tacho.parseDDD(bytes);
-    const dl = timeFromName(name), src = dl ? 'name' : null;
+    const fromBle = Number.isSafeInteger(nativeDownloadAt) && nativeDownloadAt >= Date.UTC(2000,0,1) && nativeDownloadAt <= Date.now()+300000;
+    const dl = fromBle ? nativeDownloadAt : timeFromName(name), src = fromBle ? 'ble' : dl ? 'name' : null;
     const f = { hash, name, size: bytes.length, raw: b64(bytes), generation: p.generation, card: p.card || null, downloadedAt: dl, dlSource: src, importedAt: Date.now(),
       first: p.days[0].date, last: p.days[p.days.length - 1].date, dayCount: p.days.length };
     parsedCache.set(hash, p);
     if (!save({ ...state, files: [...state.files, f] })) throw new Error(T('imp.notSaved'));
     UI.say('importstatus', () => T('imp.done', { days: T('imp.days', { n: p.days.length }), gen: p.generation }));
-    renderFiles(); showFile(f);
-  } catch (e) { UI.say('importstatus', () => T('common.error', { msg: I18n.core(e.message) })); }
+    renderFiles(); showFile(f); return true;
+  } catch (e) { UI.say('importstatus', () => T('common.error', { msg: I18n.core(e.message) })); return false; }
 }
 $('picker').onchange = async function () {
   const file = this.files && this.files[0]; if (!file) return; this.value = '';
@@ -4202,6 +4227,65 @@ let renderFuel;
     }
   };
 })();
+</script><script>'use strict';
+// Local native-to-WebView transfer: bounded chunks, explicit acknowledge after durable save.
+// The pure receiver is usable in Node tests. No network, file paths or JS interface.
+(function(root) {
+  const MAX=1048576, CHUNK=16384;
+  function receiver(importer) {
+    let transfer=null,status='idle',epoch=0;
+    function fail(){transfer=null;status='failed';return false;}
+    return {
+      begin(name,size,at) {
+        if(status==='reading')return false;
+        ++epoch;
+        if(typeof name!=='string'||!/^card_[A-Za-z0-9_.-]{1,100}\.ddd$/.test(name)||
+           !Number.isSafeInteger(size)||size<=0||size>MAX||
+           !Number.isSafeInteger(at)||at<Date.UTC(2000,0,1)||at>Date.now()+300000)return fail();
+        transfer={name,at,bytes:new Uint8Array(size),offset:0};status='receiving';return true;
+      },
+      append(offset,encoded) {
+        if(!transfer||status!=='receiving'||offset!==transfer.offset||
+           typeof encoded!=='string'||!encoded.length||encoded.length>CHUNK||
+           !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded))return fail();
+        try{
+          const decoded=atob(encoded);
+          if(!decoded.length||transfer.offset+decoded.length>transfer.bytes.length||
+            (encoded.includes('=')&&transfer.offset+decoded.length!==transfer.bytes.length))return fail();
+          for(let j=0;j<decoded.length;j++)transfer.bytes[transfer.offset+j]=decoded.charCodeAt(j);
+          transfer.offset+=decoded.length;return true;
+        }catch(e){return fail();}
+      },
+      finish() {
+        if(!transfer||status!=='receiving'||transfer.offset!==transfer.bytes.length)return fail();
+        const t=transfer, id=epoch;transfer=null;status='reading';
+        Promise.resolve().then(()=>importer(t.bytes,t.name,t.at)).then(ok=>{
+          if(epoch===id)status=ok===true?'ok':'failed';
+        }).catch(()=>{if(epoch===id)status='failed';});
+        return true;
+      },
+      state:()=>status,
+      abort(){++epoch;transfer=null;status='idle';}
+    };
+  }
+  if(typeof module!=='undefined')module.exports={receiver,MAX,CHUNK};
+  if(typeof document==='undefined')return;
+  const r=receiver(importBytes);
+  const retry=()=>document.getElementById('bleRetry'), savePending=()=>document.getElementById('bleSavePending');
+  const native=document.getElementById('bleNative'), open=document.getElementById('bleOpen');
+  open.onclick=()=>{location.href='tachotrace://ddd-bluetooth';};
+  retry().onclick=()=>{location.href='tachotrace://ddd-ble-retry';};
+  savePending().onclick=()=>{location.href='tachotrace://ddd-ble-save';};
+  root.FleetDdd={
+    nativeAvailable(){native.hidden=false;},
+    begin(name,size,at) {retry().hidden=true;savePending().hidden=true;UI.say('importstatus',()=>T('ble.busy'));return r.begin(name,size,at);},
+    append:r.append, finish:r.finish, state:r.state,
+    recovered(){retry().hidden=true;savePending().hidden=true;},
+    exported(){retry().hidden=true;savePending().hidden=true;UI.say('importstatus',()=>T('ble.exported'));},
+    failure(){retry().hidden=false;savePending().hidden=false;UI.say('importstatus',()=>T('ble.importFailed'));},
+    abort:r.abort
+  };
+})(typeof globalThis!=='undefined'?globalThis:this);
 </script><script>'use strict';
 // UTC day-range totals from the normalized, merged timeline. Missing days remain separate;
 // unknown/uncovered minutes on represented days never become work, driving, or rest.

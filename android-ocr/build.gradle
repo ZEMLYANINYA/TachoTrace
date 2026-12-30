@@ -7,12 +7,12 @@ android {
     defaultConfig {
         // CI uses an isolated package because its ephemeral signing key cannot update
         // earlier test builds. Normal builds retain the original app ID.
-        applicationId (project.hasProperty('fleetSideBySide') ? 'org.tacholab.app.fleet.test04' : 'org.tacholab.app.fleet')
-        manifestPlaceholders = [fleetLabel: project.hasProperty('fleetSideBySide') ? 'TachoTrace Fleet 0.4 Test' : 'TachoTrace Fleet']
+        applicationId (project.hasProperty('fleetSideBySide') ? 'org.tacholab.app.fleet.test05' : 'org.tacholab.app.fleet')
+        manifestPlaceholders = [fleetLabel: project.hasProperty('fleetSideBySide') ? 'TachoTrace Fleet 0.5 Test' : 'TachoTrace Fleet']
         minSdk 27
         targetSdk 34
-        versionCode 4
-        versionName '0.4-fleet-ocr'
+        versionCode 5
+        versionName '0.5-fleet-ocr-ble'
         ndk { abiFilters 'arm64-v8a' }
     }
     compileOptions {
@@ -22,7 +22,7 @@ android {
     sourceSets {
         main {
             java.srcDirs = ['src/main/java', '../src']
-            java.includes = ['org/tacholab/app/MainActivity.java', 'org/tacholab/app/OcrActivity.java']
+            java.includes = ['org/tacholab/app/*.java']
             res.srcDirs = ['src/main/res', '../res']
             assets.srcDirs = [layout.buildDirectory.dir('generated/receiptAssets').get().asFile]
         }

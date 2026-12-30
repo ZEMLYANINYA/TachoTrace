@@ -104,4 +104,9 @@ const typeConflict=R.parseCandidates(enhanced,[otherType]);
 assert.equal(typeConflict.fields.type,undefined);assert(typeConflict.warnings.includes('typeConflict'));
 assert.equal(R.parseCandidates(degraded,[enhanced.replaceAll('15.11.2026','16.11.2026')]).fields.liters,undefined);
 assert(R.parseCandidates(a+'\n'+b,[a]).ambiguous);
+// Regression based on the observed line order and misspelled type, using synthetic data.
+const reorder=meer.replace('-- Diesel --','-- C:esel --').replace('DIE_28','DIE _7').replace('*Ilosc L 501.03*','L 501,03*\nIlosc');
+const regrouped=reorder.replace('L 501,03*\nIlosc','Ilosc L 501,03*');
+const field=R.parseCandidates(reorder,[regrouped]);
+assert.equal(field.fields.type,'diesel');assert.equal(field.fields.liters,'501.03');
 console.log('Receipt parser: all tests passed');

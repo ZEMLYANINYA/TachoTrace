@@ -43,6 +43,7 @@ public class OcrActivity extends MainActivity {
     private boolean busy, destroyed;
     private TextRecognizer recognizer;
     private Bitmap scanBitmap, contrastBitmap;
+    private final FleetBleBridge ble=new FleetBleBridge(this);
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -54,7 +55,14 @@ public class OcrActivity extends MainActivity {
     }
     @Override protected void onReceiptPageReady() {
         eval("window.FleetReceipt&&window.FleetReceipt.nativeAvailable()");
+        ble.pageReady();
     }
+    @Override protected void onResume() {super.onResume();ble.resume();}
+    @Override protected void onBluetoothCommand(boolean retry) {
+        if(busy||destroyed||!trustedPage())return;
+        if(retry)ble.retry();else ble.open();
+    }
+    @Override protected void onBluetoothSavePending() {if(!busy&&!destroyed&&trustedPage())ble.savePending();}
     @Override protected void onReceiptCommand(boolean camera) {
         if(busy||destroyed||!trustedPage())return;
         busy=true;
@@ -78,6 +86,7 @@ public class OcrActivity extends MainActivity {
     }
     @Override protected void onActivityResult(int request,int result,Intent data) {
         super.onActivityResult(request,result,data);
+        if(request==FleetBleBridge.SAVE_PENDING){ble.saveResult(result,data);return;}
         if(request!=SCAN_GALLERY&&request!=SCAN_CAMERA)return;
         if(!busy||result!=RESULT_OK){finishScan("cancelled",null);return;}
         Uri uri=request==SCAN_CAMERA?cameraUri:data==null?null:data.getData();
@@ -250,7 +259,7 @@ public class OcrActivity extends MainActivity {
         }
     }
     @Override protected void onDestroy(){
-        destroyed=true;busy=false;worker.shutdown();
+        destroyed=true;busy=false;worker.shutdown();ble.close();
         // An in-flight ML Kit task still owns its bitmap; completion releases it.
         if(recognizer==null)releaseRecognition();
         cleanupPhoto();super.onDestroy();
