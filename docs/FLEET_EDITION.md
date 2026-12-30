@@ -60,3 +60,11 @@ gradle -p android-ocr assembleRelease
 Sign locally with the same Fleet signing key when upgrading an installed Fleet APK. Do not mix keys. The legacy build remains available without the OCR dependencies.
 
 Verification completed locally: actual sample photos processed with desktop Tesseract (not the Android OCR engine), handwritten interpretation cross-check, synthetic/redacted receipt-parser unit tests, prior fuel/DDD tests, bundle generation and static UI/key checks. Desktop OCR was imperfect on folded receipts and low-resolution/two-receipt scenes. Android Gradle build, merged manifest, runtime permissions, camera/gallery URI handling and ML Kit recognition have not been verified here (SDK/Gradle unavailable). Device acceptance must include airplane-mode first scan, app restart, two-receipt rejection, ambiguous volume/currency, card-number omission, duplicate warnings, image/cache deletion, very large/corrupted image handling and all three UI languages.
+
+
+## 0.3 field-test follow-up
+
+- Receipt date only in the form, list and CSV (`receipt_local_date`). Historical datetime rows remain readable and unchanged when edited without changing the date. Same-vehicle, same-type, same-volume fills on the same calendar day require duplicate confirmation. Full-to-full estimates are suppressed across ambiguous same-day sequences with date-only records.
+- AS24 quantity recognition accepts labelled unit/decimal across up to three OCR lines. Public verified Meer station alias (AS24, Amsterdamstraat 7, 2321 Meer, Belgium) is resolved offline only when a matching street/house or postal locality corroborates the station header. Other unknown countries stay blank. Odometer digits always require a visual check; missing total/currency remain blank.
+- ARM64 only for the photo-enabled APK test; no x86/32-bit payload. CI uses an isolated `org.tacholab.app.fleet.test03` application ID and a visible test label via `-PfleetSideBySide`: the ephemeral signing key cannot update 0.2, so the new test installs separately and does not delete or migrate its data. Normal builds keep the original ID. No CSV import yet.
+- Regression fixtures are synthetic and use only public station location information; no card, terminal or raw receipt data.

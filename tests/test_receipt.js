@@ -22,7 +22,7 @@ Terminal-ID 12345678
 KM: 123450
 Betrag EUR 152,92`;
 const d=R.parse(dkv);
-assert.deepEqual(d.fields,{provider:'DKV',type:'diesel',localDate:'2026-11-12T06:31',odometer:'123450',liters:'76.5',total:'152.92',currency:'EUR',station:'Autohof Teststadt · Esso',address:'Testweg 3, 12345 Teststadt'});
+assert.deepEqual(d.fields,{provider:'DKV',type:'diesel',localDate:'2026-11-12',odometer:'123450',liters:'76.5',total:'152.92',currency:'EUR',station:'Autohof Teststadt · Esso',address:'Testweg 3, 12345 Teststadt'});
 assert.equal(d.unitPrice.price,'1.999');
 assert(!JSON.stringify(d).includes('0001')&&!JSON.stringify(d).includes('12345678')&&!JSON.stringify(d).includes('Firmenort'));
 const a=`AS 24 TEST
@@ -38,7 +38,7 @@ Stan licznika = 123456
 *Ilosc L 501.03*
 Bonne route avec AS 24`;
 const r=R.parse(a);
-assert.deepEqual(r.fields,{provider:'AS24',type:'diesel',localDate:'2026-11-15T06:47',odometer:'123456',liters:'501.03',station:'AS 24 TEST',address:'TESTSTRAAT 7, 1234 TEST'});
+assert.deepEqual(r.fields,{provider:'AS24',type:'diesel',localDate:'2026-11-15',odometer:'123456',liters:'501.03',station:'AS 24 TEST',address:'TESTSTRAAT 7, 1234 TEST'});
 assert.equal(r.fields.total,undefined);assert.equal(r.fields.currency,undefined);assert.equal(r.fields.country,undefined);assert.equal(r.fields.plate,undefined);
 let b=a.replace('Stan licznika','Odometer reading').replace('Diesel','AdBlue').replace('DIE_28','ADB_8').replace('Ilosc','Quantity').replace('501.03','32.68');
 assert.equal(R.parse(b).fields.type,'adblue');assert.equal(R.parse(b).fields.liters,'32.68');
@@ -57,6 +57,21 @@ assert(!R.parse('Esso\n12.11.26 06:31\nDKV\n1,999 EUR/l').fields.liters);
 const base={plate:'TEST1',localDate:'2026-11-12T06:31',type:'diesel',liters:'76.5',provider:'DKV',station:'Test'};
 const x=F.normalize(base,'1'),y=F.normalize({...base,localDate:'2026-11-12T06:26',station:'Test2'},'2');
 assert(F.possibleDuplicate([x],y));assert(!F.possibleDuplicate([x],{...y,plate:'TEST2'}));
-assert(!F.possibleDuplicate([x],{...y,localDate:'2026-11-12T07:26'}));
+assert(F.possibleDuplicate([x],{...y,localDate:'2026-11-12'}));
+assert(!F.possibleDuplicate([x],{...y,localDate:'2026-11-13'}));
 assert(!F.possibleDuplicate([x],{...y,id:'1'}));
+// Synthetic OCR line-layout variants and the public station address; no authentic identifiers.
+const meer=a.replace('AS 24 TEST','AS 24 MEER').replace('TESTSTRAAT 7','AMSTERO AMSTRAAT 7').replace('1234 TEST',"232' MEER");
+for (const qty of ['*Ilosc L 501,38*','*Ilość\nL\n501,38*','*I1osc\nL 501, 38*','*Quantity\nL\n501.38*']) {
+  const q=R.parse(meer.replace('*Ilosc L 501.03*',qty));
+  assert.equal(q.fields.liters,'501.38');
+  assert.equal(q.fields.country,'BE');
+  assert.equal(q.fields.address,'Amsterdamstraat 7, 2321 Meer');
+  assert.equal(q.fields.total,undefined);
+  assert(q.warnings.includes('odometerVerify'));
+}
+assert(!R.parse(meer.replace('*Ilosc L 501.03*','*Ilosc\nL\nOPT 1234\n501,38*')).fields.liters);
+assert(!R.parse(meer.replace('AMSTERO AMSTRAAT 7','OTHERSTRAAT 7').replace("232' MEER",'9999 TEST')).fields.country);
+assert.equal(R.parse(a.replaceAll(/ 06:\d\d:\d\d/g,'')).fields.localDate,'2026-11-15');
+assert.equal(R.parse(a.replaceAll(/ 06:\d\d:\d\d/g,' 0X:??')).fields.localDate,'2026-11-15');
 console.log('Receipt parser: all tests passed');

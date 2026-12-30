@@ -16,8 +16,16 @@ with sync_playwright() as pw:
     assert page.locator('nav button').count() == 4
     assert page.locator('#ble,#calc,#finance,#journal,#plan').count() == 0
     page.locator('nav [data-go="fuel"]').click()
+    assert page.locator('#fuelDate').get_attribute('type') == 'date'
+    page.locator('#receiptText').locator('xpath=ancestor::details').locator('summary').click()
+    page.fill('#receiptText','AS 24 MEER\nAMSTERDAMSTRAAT 7\n2321 MEER\nParagon\n15.11.2026\n-- Diesel --\n*Ilosc\nL\n501,38*')
+    page.locator('#receiptParse').click()
+    assert page.input_value('#fuelDate') == '2026-11-15'
+    assert page.input_value('#fuelLiters') == '501.38'
+    assert page.input_value('#fuelCountry') == 'BE'
+    assert page.input_value('#fuelTotal') == ''
     page.fill('#fuelPlate','WX 12345')
-    page.fill('#fuelDate','2026-12-29T13:03')
+    page.fill('#fuelDate','2026-12-29')
     page.fill('#fuelLiters','123,456')
     page.select_option('#fuelProvider','AS24')
     page.fill('#fuelStation','<b>Station</b>')

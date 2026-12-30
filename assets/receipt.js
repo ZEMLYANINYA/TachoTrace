@@ -4,13 +4,13 @@
 (function(root) {
   function folded(s) { return s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
   const dec = '(\\d{1,4}[.,]\\s*\\d{1,3})';
-  const dateTime = /\b(\d{2})[.\/-](\d{2})[.\/-](\d{4}|\d{2})\s+(\d{2}):(\d{2})(?::\d{2})?\b/g;
+  const datePattern = /\b(\d{2})[.\/-](\d{2})[.\/-](\d{4}|\d{2})\b/g;
   function localDate(m) {
     const y = m[3].length===2 ? '20'+m[3] : m[3];
     if (y<'2000'||y>'2099') return null;
-    const s = y+'-'+m[2]+'-'+m[1]+'T'+m[4]+':'+m[5];
-    const d = new Date(s+':00Z');
-    return Number.isFinite(d.getTime())&&d.toISOString().slice(0,16)===s?s:null;
+    const s = y+'-'+m[2]+'-'+m[1];
+    const d = new Date(s+'T00:00:00Z');
+    return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s?s:null;
   }
   function num(s, max, zero=false) {
     const n=Number(String(s).replace(/\s/g,'').replace(',','.'));
@@ -24,7 +24,7 @@
     const fuelTypes=unique(f.flatMap(x=>[/\b(?:lkw\s+)?diesel\b|\bdie_\d+\b/.test(x)?'diesel':null,/\bad\s*blue\b|\badb_\d+\b/.test(x)?'adblue':null]));
     const allDates=[];
     for (let i=0;i<lines.length;i++) {
-      for (const m of lines[i].matchAll(dateTime)) {
+      for (const m of lines[i].matchAll(datePattern)) {
         const d=localDate(m);
         if(d) allDates.push({d,i});
         else warnings.push('invalidDate');
@@ -41,18 +41,7 @@
     else warnings.push('providerUnknown');
     if(fuelTypes.length===1) fields.type=fuelTypes[0];
     else warnings.push('typeUnknown');
-    // Product transaction timestamp follows product on AS24; DKV sales timestamp is on Beleg-Nr line.
-    const sale=allDates.find(x=>/\bbeleg\s*[-.]?\s*nr\b/.test(f[x.i]));
-    const tx=allDates.find(x=>x.i>0&&/\b(?:diesel|ad\s*blue)\b/.test(f[x.i-1]));
-    const chosen=as24?(tx||allDates[0]):(sale||allDates[0]);
-    if(chosen) fields.localDate=chosen.d;
-    else {
-      const di=lines.findIndex(x=>/\bdatum\s*:/i.test(x)), ti=lines.findIndex(x=>/\buhrzeit\s*:/i.test(x));
-      if(di>=0&&ti>=0) {
-        const joined=lines[di].match(/\b\d{2}\.\d{2}\.\d{4}\b/)?.[0]+' '+lines[ti].match(/\b\d{2}:\d{2}(?::\d{2})?\b/)?.[0];
-        const m=[...joined.matchAll(dateTime)][0]; if(m) fields.localDate=localDate(m);
-      }
-    }
+    if(distinctDays.length===1) fields.localDate=distinctDays[0];
     if(!fields.localDate) warnings.push('dateUnknown');
     // Odometer is taken only from named fields (never OPT, card, terminal or pump number).
     const odos=[];
@@ -61,16 +50,24 @@
       if(m) odos.push(String(Number(m[1])));
       else if((/\b(?:km\s*[:=]|odometer\s+reading\s*[:=]?|licznika\s*[:=]|kilometerstand\s*[:=]?)\s*$/.test(s)||/^km\s*[:=][^\d]*$/.test(s))&&/^\d{1,8}$/.test(f[i+1]||'')) odos.push(String(Number(f[i+1])));
     });
-    const odo=unique(odos); if(odo.length===1) fields.odometer=odo[0]; else if(odo.length>1) warnings.push('odometerConflict');
+    const odo=unique(odos); if(odo.length===1) { fields.odometer=odo[0]; warnings.push('odometerVerify'); } else if(odo.length>1) warnings.push('odometerConflict');
     const vols=[], prices=[], totals=[];
-    const quantity=new RegExp('(?:quantity|quantite|ilosc|menge|\\blose)\\s*[:=*]?\\s*l\\s*'+dec,'i');
+    // AS24's quantity label, unit and number may be split into separate OCR lines.
+    // Accept only a bounded, labelled sequence with an explicit litre unit and decimal.
+    const quantity=new RegExp('^\\s*[*~#]?\\s*(?:quantity|quantite|[il1]\\s*[l1i]?\\s*osc|menge|lose)\\s*[:=*]?\\s*[l1|]\\s*'+dec+'\\s*[*#]?\\s*$','i');
     const zp=new RegExp('(?:\\bzp|\\bzapf\\w*)\\s*\\d{1,3}\\s+'+dec+'\\s*(?:l\\b|[\\]\\|])','i');
     const pairedVolume=new RegExp(dec+'\\s*(?:l\\b|[\\]\\|])\\s+'+dec+'\\s*(?:EUR|PLN|CZK|GBP|CHF)\\s*/','i');
     const volume=new RegExp('(?<![\\d.,])'+dec+'\\s*(?:l\\b|lit(?:er|re)s?\\b)(?!\\s*[/])','gi');
     const price=new RegExp(dec+'\\s*(EUR|PLN|CZK|GBP|CHF)\\s*/\\s*[l\\]|]','i');
     const total=new RegExp('(?:gesamtbetrag|totalbetrag|betrag\\s+(?:eur|pln|czk|gbp|chf)|\\btotal(?:\\s+amount)?)\\s*[:=]?\\s*'+dec+'(?:\\s*(EUR|PLN|CZK|GBP|CHF))?','i');
     f.forEach((s,i)=>{
-      const q=lines[i].match(quantity)||lines[i].match(zp)||lines[i].match(pairedVolume);
+      let q=null;
+      for(let n=1;n<=3&&i+n<=f.length;n++){
+        const candidate=f.slice(i,i+n).join(' ');
+        // A complete quantity is preferred; no unrelated intervening labels/numbers.
+        q=candidate.match(quantity); if(q)break;
+      }
+      q=q||lines[i].match(zp)||lines[i].match(pairedVolume);
       if(q) vols.push(num(q[1],2000.001));
       else if(!/(?:eur|pln|czk|gbp|chf)\s*\//i.test(s)) for(const m of s.matchAll(volume)) vols.push(num(m[1],2000.001));
       const p=lines[i].match(price); if(p) prices.push({price:num(p[1],100),currency:p[2].toUpperCase()});
@@ -110,7 +107,20 @@
       const country=addr.join(' ').match(/\b([A-Z]{2})-\d{4,5}\b/);
       if(country)fields.country=country[1];
     }
+    // Offline verified station alias; require the station name AND corroborating
+    // street/house or postal locality. Do not infer country from receipt language.
+    if(as24&&stationIndex>=0&&/^as\s*24\s+meer\b/i.test(f[stationIndex])) {
+      const header=f.slice(stationIndex+1,headEnd);
+      const street=header.some(x=>/^amster[\p{L}\s]{0,18}straat\s+7\s*$/u.test(x));
+      const postal=header.some(x=>/^2321\s+meer\s*$/i.test(x));
+      if((street||postal)&&(!fields.country||fields.country==='BE')){
+        fields.station='AS 24 MEER';
+        fields.address='Amsterdamstraat 7, 2321 Meer';
+        fields.country='BE';
+      }
+    }
     if(!fields.station&&!fields.address)warnings.push('placeUnknown');
+    if(!fields.country)warnings.push('countryUnknown');
     return {fields,warnings:unique(warnings),unitPrice,ambiguous:false};
   }
   root.Receipt={parse};

@@ -9,7 +9,7 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <application android:label="TachoTrace Fleet" android:icon="@mipmap/ic_launcher"
+    <application android:label="${fleetLabel}" android:icon="@mipmap/ic_launcher"
         android:allowBackup="false" android:usesCleartextTraffic="false">
         <activity android:name="org.tacholab.app.OcrActivity" android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden">

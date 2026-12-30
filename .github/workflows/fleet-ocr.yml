@@ -51,7 +51,7 @@ jobs:
           TZ=Europe/Warsaw node tests/test_shifts.js assets/shifts.js
           TZ=Europe/Warsaw node tests/test_severity.js assets/severity.js assets/shifts.js
           node tests/test_records.js assets/records.js
-          gradle -p android-ocr --no-daemon assembleRelease
+          gradle -p android-ocr --no-daemon -PfleetSideBySide assembleRelease
       - name: Sign ephemeral test APK and verify
         shell: bash
         run: |
@@ -64,17 +64,20 @@ jobs:
           bt="$ANDROID_HOME/build-tools/35.0.0"
           keytool -genkeypair -keystore "$RUNNER_TEMP/fleet-test.jks" -alias fleet_test -keyalg RSA -keysize 3072 -validity 365 -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=TachoTrace Fleet CI Test"
           "$bt/zipalign" -f -p 4 "${apks[0]}" "$RUNNER_TEMP/aligned.apk"
-          "$bt/apksigner" sign --ks "$RUNNER_TEMP/fleet-test.jks" --ks-key-alias fleet_test --ks-pass env:KS_PASS --key-pass env:KS_PASS --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out dist/TachoTrace-Fleet-0.2-ocr-test.apk "$RUNNER_TEMP/aligned.apk"
-          "$bt/apksigner" verify --verbose --print-certs dist/TachoTrace-Fleet-0.2-ocr-test.apk
-          "$bt/aapt" dump permissions dist/TachoTrace-Fleet-0.2-ocr-test.apk | tee dist/PERMISSIONS.txt
+          "$bt/apksigner" sign --ks "$RUNNER_TEMP/fleet-test.jks" --ks-key-alias fleet_test --ks-pass env:KS_PASS --key-pass env:KS_PASS --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out dist/TachoTrace-Fleet-0.3-arm64-test.apk "$RUNNER_TEMP/aligned.apk"
+          "$bt/apksigner" verify --verbose --print-certs dist/TachoTrace-Fleet-0.3-arm64-test.apk
+          "$bt/aapt" dump permissions dist/TachoTrace-Fleet-0.3-arm64-test.apk | tee dist/PERMISSIONS.txt
           if grep -Eq "android.permission.(INTERNET|BLUETOOTH|MANAGE_EXTERNAL_STORAGE|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE)" dist/PERMISSIONS.txt; then
             echo "Unexpected permission in merged manifest"; exit 1
           fi
-          (cd dist && sha256sum TachoTrace-Fleet-0.2-ocr-test.apk > SHA256SUMS.txt)
+          "$bt/aapt" dump badging dist/TachoTrace-Fleet-0.3-arm64-test.apk > "$RUNNER_TEMP/badging.txt"
+          grep -q "^package: name='org.tacholab.app.fleet.test03'" "$RUNNER_TEMP/badging.txt"
+          test "$(unzip -Z1 dist/TachoTrace-Fleet-0.3-arm64-test.apk | awk -F/ '/^lib\// && NF>=3 {print $2}' | sort -u)" = arm64-v8a
+          (cd dist && sha256sum TachoTrace-Fleet-0.3-arm64-test.apk > SHA256SUMS.txt)
           rm -f "$RUNNER_TEMP/fleet-test.jks"
       - uses: actions/upload-artifact@v4
         with:
-          name: TachoTrace-Fleet-OCR-test
+          name: TachoTrace-Fleet-ARM64-test
           path: dist/
           if-no-files-found: error
           retention-days: 7

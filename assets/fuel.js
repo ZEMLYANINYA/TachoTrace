@@ -19,9 +19,9 @@
   }
   function date(v) {
     const s = text(v, 16);
-    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s) || s < '2000-01-01T00:00' || s > '2099-12-31T23:59') fail('invalidDate');
-    const d = new Date(s + ':00Z');
-    if (!Number.isFinite(d.getTime()) || d.toISOString().slice(0, 16) !== s) fail('invalidDate');
+    if (!/^\d{4}-\d\d-\d\d(?:T\d\d:\d\d)?$/.test(s) || s.slice(0,10) < '2000-01-01' || s.slice(0,10) > '2099-12-31') fail('invalidDate');
+    const d = new Date(s.length===10 ? s+'T00:00:00Z' : s+':00Z');
+    if (!Number.isFinite(d.getTime()) || d.toISOString().slice(0,s.length) !== s) fail('invalidDate');
     return s;
   }
   function normalize(x, id) {
@@ -79,8 +79,7 @@
     return rows.some(x => x.id !== r.id && fields.every(k => x[k] === r[k]));
   }
   function possibleDuplicate(rows,r) {
-    const t=Date.parse(r.localDate+':00Z');
-    return rows.some(x=>x.id!==r.id&&x.plate===r.plate&&x.type===r.type&&x.ml===r.ml&&Math.abs(Date.parse(x.localDate+':00Z')-t)<=15*60000);
+    return rows.some(x=>x.id!==r.id&&x.plate===r.plate&&x.type===r.type&&x.ml===r.ml&&x.localDate.slice(0,10)===r.localDate.slice(0,10));
   }
   function sorted(rows) { return rows.slice().sort((a,b) => a.localDate.localeCompare(b.localDate) || a.id.localeCompare(b.id)); }
   function filter(rows, plate, from, to) {
@@ -103,7 +102,9 @@
       let start = null, sum = 0, bad = false, prev = null, lastOdo = null;
       for (let i=0; i<group.length; i++) {
         const r = group[i];
-        const tie = (prev && prev.localDate === r.localDate) || (i+1<group.length && group[i+1].localDate === r.localDate);
+        const ambiguousOrder = (a,b) => a && b && (a.localDate === b.localDate ||
+          ((a.localDate.length===10||b.localDate.length===10) && a.localDate.slice(0,10)===b.localDate.slice(0,10)));
+        const tie = ambiguousOrder(prev,r) || ambiguousOrder(r,group[i+1]);
         if (start) {
           sum += r.ml;
           if (tie || (r.odometer !== null && lastOdo !== null && r.odometer < lastOdo)) bad = true;
@@ -126,8 +127,8 @@
     return '"' + s.replace(/"/g, '""') + '"';
   }
   function csv(rows) {
-    const header = ['id','vehicle_plate','receipt_local_datetime','fuel_type','liters','card_provider','odometer_km','station','address','country','total','currency','full_tank','latitude','longitude','gps_fix_utc','gps_accuracy_m','note'];
-    const lines = rows.map(r => [cell(r.id),cell(r.plate),cell(r.localDate),cell(r.type),(r.ml/1000).toFixed(3),cell(r.provider),r.odometer ?? '',cell(r.station),cell(r.address),cell(r.country),r.cents === null ? '' : (r.cents/100).toFixed(2),cell(r.currency),r.full ? '1' : '0',r.latE6 === null ? '' : (r.latE6/1e6).toFixed(6),r.lonE6 === null ? '' : (r.lonE6/1e6).toFixed(6),cell(r.gpsAt),r.accuracyM ?? '',cell(r.note)].join(','));
+    const header = ['id','vehicle_plate','receipt_local_date','fuel_type','liters','card_provider','odometer_km','station','address','country','total','currency','full_tank','latitude','longitude','gps_fix_utc','gps_accuracy_m','note'];
+    const lines = rows.map(r => [cell(r.id),cell(r.plate),cell(r.localDate.slice(0,10)),cell(r.type),(r.ml/1000).toFixed(3),cell(r.provider),r.odometer ?? '',cell(r.station),cell(r.address),cell(r.country),r.cents === null ? '' : (r.cents/100).toFixed(2),cell(r.currency),r.full ? '1' : '0',r.latE6 === null ? '' : (r.latE6/1e6).toFixed(6),r.lonE6 === null ? '' : (r.lonE6/1e6).toFixed(6),cell(r.gpsAt),r.accuracyM ?? '',cell(r.note)].join(','));
     return '\uFEFF' + [header.join(','), ...lines].join('\r\n') + '\r\n';
   }
   root.Fuel = {KEY, MAX, normalize, input, load, persist, duplicate, possibleDuplicate, filter, totals, consumption, csv};

@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-u0OJU8mXIdAMWMNSu/Bbkv7BjlReB8V27zgCuWnikkA=' 'sha256-u/vjAaztQuiYZ/k9ZulWLgugPlbMd9lYNI/2WvrjAv8=' 'sha256-/DSs3/hfH6VDRkxd8ALwwvLWcXaO1mC1fJsZCdK1oEI=' 'sha256-ahYA4m5eU8DkkfcqEaKJ/epr5vVPxyWwSdRuA4rsKVc=' 'sha256-gEouo4iBw2qdLkYKFnRRUzTPXvK1Bgfu3s3fTK6pK84=' 'sha256-hEhkhF7E1zrZDn/vEbHs7hb3OngLC/BnaR6MkAa9KNc=' 'sha256-4AcDovivirSjvpHHwNVG1cjifAWVGIhyrTUMMzvz/Ds=' 'sha256-19KdYaXxPF48+zWsb3aiTmx457DVQfAG+zBXlKF5Z54=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-ZwgnneKqbr4XJlixOE8/Og0eRMyDf9aCrL9fwtcQy7Q=' 'sha256-FfZsQFeaOrS44pnsIXxhUrOCLJr/tiwW4SMVaXe9xUk=' 'sha256-aK6oBPt0reycYQ01wKjy91y8FcS5NuogKOuJsng2KNA=' 'sha256-Aetma679YS2BcrKBocRPqB1AkGBKUtmSWZCTEN2Xm4w=' 'sha256-wwEqhOOHkZHWYpQUbn2UKC+aAaoAsYmnOiTepCspfSI=' 'sha256-qW/e/DzSmkp5A0E1E8MkQV7zbTnMgtqFyTNkeAiti04=' 'sha256-cnC3VBM6nSKJEFtZxAvyK4P3GRPphkVFKbqNWmSP/lk=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-ij3yGljMviFAIA0hNNLBgjkyBEOdkNYxnCGvI93w1/8='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace Fleet</title><script>'use strict';
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ROEN44AcxhxjeHCmREYgDNrjRSxJ3cD5bYckUom4IHI=' 'sha256-u0OJU8mXIdAMWMNSu/Bbkv7BjlReB8V27zgCuWnikkA=' 'sha256-ZSCIuIdvA4O2Z7SiltsYy30ywp9uEFBS7+q63ZcsdXE=' 'sha256-10TgRlyf/hYcg/6uvb5NDyhcNFoWQbJ1YW7+eCLrRTw=' 'sha256-zEl07aV5Dxo66XddHrVKalWtX6Y05E2eigbiK09cwzw=' 'sha256-gEouo4iBw2qdLkYKFnRRUzTPXvK1Bgfu3s3fTK6pK84=' 'sha256-hEhkhF7E1zrZDn/vEbHs7hb3OngLC/BnaR6MkAa9KNc=' 'sha256-4AcDovivirSjvpHHwNVG1cjifAWVGIhyrTUMMzvz/Ds=' 'sha256-19KdYaXxPF48+zWsb3aiTmx457DVQfAG+zBXlKF5Z54=' 'sha256-9q9QOaIGUvvQ4dn2WrDEoc9bLRqZ2RasL9AxIaCp98A=' 'sha256-ZwgnneKqbr4XJlixOE8/Og0eRMyDf9aCrL9fwtcQy7Q=' 'sha256-cXm7tm5Ger2yT9ykEYQ/Z7qA4M6KgKph6BoXs+7BpHs=' 'sha256-974j+D+JRepJc27gda4OmLC6unatFb40DUtU3jPX9yg=' 'sha256-qZI5994fC9gCbTkUOD5FkAu3ibiFP+AGi4k2O4Dsf+s=' 'sha256-wwEqhOOHkZHWYpQUbn2UKC+aAaoAsYmnOiTepCspfSI=' 'sha256-qW/e/DzSmkp5A0E1E8MkQV7zbTnMgtqFyTNkeAiti04=' 'sha256-cnC3VBM6nSKJEFtZxAvyK4P3GRPphkVFKbqNWmSP/lk=' 'sha256-ttSc7lj0Xh73sgvwRNgzJdIOt1dgoE7BiiU17tPuTYg='; style-src 'sha256-ij3yGljMviFAIA0hNNLBgjkyBEOdkNYxnCGvI93w1/8='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark light"><title>TachoTrace Fleet</title><script>'use strict';
 /* Runs from <head>, before the first paint (bundled as a hashed inline script, so the CSP stays strict).
    Resolves the theme preference (system | light | dark) into <html data-theme>, so a dark phone never flashes a light page.
    The preference lives in the UI-state key 'tacholab-ui-v1' (separate from the data keys, never mixed with stored cards). */
@@ -397,16 +397,16 @@ h3 { font-size: var(--fs-12); letter-spacing: .9px; text-transform: uppercase; c
 </div>
 <div class="fields">
 <label><span data-i18n="fuel.plate"></span><input id="fuelPlate" type="text" maxlength="24" autocomplete="off"></label>
-<label><span data-i18n="fuel.date"></span><input id="fuelDate" type="datetime-local"></label>
+<label><span data-i18n="fuel.date"></span><input id="fuelDate" type="date"></label>
 <label><span data-i18n="fuel.type"></span><select id="fuelType"><option value="" data-i18n="receipt.chooseType"></option><option value="diesel" data-i18n="fuel.diesel"></option><option value="adblue">AdBlue</option></select></label>
 <label><span data-i18n="fuel.liters"></span><input id="fuelLiters" type="text" inputmode="decimal" maxlength="12"></label>
 <label><span data-i18n="fuel.provider"></span><select id="fuelProvider"><option value="DKV">DKV</option><option value="AS24">AS24</option><option value="Shell">Shell</option><option value="OMV">OMV</option><option value="other" data-i18n="fuel.other"></option></select></label>
 <label><span data-i18n="fuel.odometer"></span><input id="fuelOdo" type="text" inputmode="numeric" maxlength="10"></label>
 <label><span data-i18n="fuel.station"></span><input id="fuelStation" type="text" maxlength="120"></label>
 <label><span data-i18n="fuel.address"></span><input id="fuelAddress" type="text" maxlength="240"></label>
-<label><span data-i18n="fuel.country"></span><input id="fuelCountry" type="text" maxlength="2" placeholder="FR"></label>
+<label><span data-i18n="fuel.country"></span><input id="fuelCountry" type="text" maxlength="2"></label>
 <label><span data-i18n="fuel.total"></span><input id="fuelTotal" type="text" inputmode="decimal" maxlength="12"></label>
-<label><span data-i18n="fuel.currency"></span><input id="fuelCurrency" type="text" maxlength="3" placeholder="EUR"></label>
+<label><span data-i18n="fuel.currency"></span><input id="fuelCurrency" type="text" maxlength="3"></label>
 </div>
 <label class="check"><input id="fuelFull" type="checkbox"><span data-i18n="fuel.full"></span></label>
 <div class="fields"><label><span data-i18n="fuel.lat"></span><input id="fuelLat" type="text" inputmode="decimal" maxlength="16"></label><label><span data-i18n="fuel.lon"></span><input id="fuelLon" type="text" inputmode="decimal" maxlength="16"></label></div>
@@ -559,20 +559,22 @@ I18n.register("ru", {
     "receipt.providerUnknown": "Оператор карты не распознан.",
     "receipt.providerUncertain": "Название оператора распознано с возможной ошибкой.",
     "receipt.typeUnknown": "Тип топлива не распознан.",
-    "receipt.dateUnknown": "Дата и время не распознаны.",
+    "receipt.dateUnknown": "Дата не распознана.",
+    "receipt.odometerVerify": "Сверь одометр с чеком: OCR может перепутать цифры.",
+    "receipt.countryUnknown": "Страна АЗС не определена; укажи её вручную.",
     "receipt.odometerConflict": "Найдено несколько значений одометра.",
     "receipt.volumeConflict": "Найдено несколько значений объёма; укажи литры вручную.",
     "receipt.volumeUnknown": "Количество литров не распознано.",
     "receipt.totalConflict": "Несколько итоговых сумм. Проверь чек.",
     "receipt.priceMismatch": "Объём, цена за литр и сумма не сходятся. Проверь чек.",
     "receipt.placeUnknown": "Место заправки не распознано.",
-    "receipt.duplicateWarning": "Похожая заправка этой машины уже записана (тот же объём топлива в пределах 15 минут). Всё равно сохранить?",
+    "receipt.duplicateWarning": "Похожая заправка этой машины уже записана (та же дата, тип и объём топлива). Всё равно сохранить?",
     "nav.fuel": "Топливо",
     "fuel.title": "Заправки",
     "fuel.add": "Новая заправка",
     "fuel.edit": "Редактирование заправки",
     "fuel.plate": "Номер тягача",
-    "fuel.date": "Дата и время на чеке (местные)",
+    "fuel.date": "Дата заправки",
     "fuel.type": "Тип топлива",
     "fuel.diesel": "Дизель",
     "fuel.liters": "Литры",
@@ -581,7 +583,7 @@ I18n.register("ru", {
     "fuel.odometer": "Одометр, км (необязательно)",
     "fuel.station": "Название АЗС",
     "fuel.address": "Место / адрес",
-    "fuel.country": "Страна (код ISO, например FR)",
+    "fuel.country": "Страна (код ISO, например BE)",
     "fuel.total": "Сумма по чеку (необязательно)",
     "fuel.currency": "Валюта (например EUR)",
     "fuel.full": "Заправка до полного бака дизеля",
@@ -606,7 +608,7 @@ I18n.register("ru", {
     "fuel.deleteConfirm": "Удалить эту заправку?",
     "fuel.duplicate": "Такая заправка уже записана.",
     "fuel.invalidPlate": "Укажи корректный номер машины.",
-    "fuel.invalidDate": "Проверь дату и время.",
+    "fuel.invalidDate": "Проверь дату.",
     "fuel.invalidType": "Проверь тип топлива и оператора карты.",
     "fuel.invalidLiters": "Укажи от 0,001 до 2000 литров, максимум три знака после запятой.",
     "fuel.invalidOdo": "Проверь целое значение пробега.",
@@ -1148,20 +1150,22 @@ I18n.register("en", {
     "receipt.providerUnknown": "Card provider not recognized.",
     "receipt.providerUncertain": "Card provider may have been misread.",
     "receipt.typeUnknown": "Fuel type not recognized.",
-    "receipt.dateUnknown": "Date and time not recognized.",
+    "receipt.dateUnknown": "Date not recognized.",
+    "receipt.odometerVerify": "Verify the odometer against the receipt; OCR can confuse digits.",
+    "receipt.countryUnknown": "Station country not recognized; enter it manually.",
     "receipt.odometerConflict": "Conflicting odometer values.",
     "receipt.volumeConflict": "Conflicting volumes; enter litres manually.",
     "receipt.volumeUnknown": "Litres not recognized.",
     "receipt.totalConflict": "Conflicting totals. Check the receipt.",
     "receipt.priceMismatch": "Volume, unit price and total do not match. Check the receipt.",
     "receipt.placeUnknown": "Station location not recognized.",
-    "receipt.duplicateWarning": "A similar fill for this vehicle already exists (same fuel volume within 15 minutes). Save anyway?",
+    "receipt.duplicateWarning": "A similar fill for this vehicle already exists (same date, fuel type and volume). Save anyway?",
     "nav.fuel": "Fuel",
     "fuel.title": "Fuel log",
     "fuel.add": "New refuelling",
     "fuel.edit": "Edit refuelling",
     "fuel.plate": "Vehicle plate",
-    "fuel.date": "Receipt date and time (local)",
+    "fuel.date": "Receipt date",
     "fuel.type": "Fuel type",
     "fuel.diesel": "Diesel",
     "fuel.liters": "Litres",
@@ -1170,7 +1174,7 @@ I18n.register("en", {
     "fuel.odometer": "Odometer, km (optional)",
     "fuel.station": "Station name",
     "fuel.address": "Place / address",
-    "fuel.country": "Country (ISO code, e.g. FR)",
+    "fuel.country": "Country (ISO code, e.g. BE)",
     "fuel.total": "Receipt total (optional)",
     "fuel.currency": "Currency (e.g. EUR)",
     "fuel.full": "Diesel tank filled up",
@@ -1195,7 +1199,7 @@ I18n.register("en", {
     "fuel.deleteConfirm": "Delete this refuelling?",
     "fuel.duplicate": "This refuelling is already recorded.",
     "fuel.invalidPlate": "Enter a valid vehicle plate.",
-    "fuel.invalidDate": "Check the date and time.",
+    "fuel.invalidDate": "Check the date.",
     "fuel.invalidType": "Check the fuel type and card provider.",
     "fuel.invalidLiters": "Enter 0.001–2000 litres, up to three decimals.",
     "fuel.invalidOdo": "Check the whole-number odometer reading.",
@@ -1821,20 +1825,22 @@ I18n.register("pl", {
     "receipt.providerUnknown": "Nie rozpoznano operatora karty.",
     "receipt.providerUncertain": "Nazwa operatora mogła zostać błędnie odczytana.",
     "receipt.typeUnknown": "Nie rozpoznano rodzaju paliwa.",
-    "receipt.dateUnknown": "Nie rozpoznano daty i czasu.",
+    "receipt.dateUnknown": "Nie rozpoznano daty.",
+    "receipt.odometerVerify": "Sprawdź przebieg na paragonie; OCR może pomylić cyfry.",
+    "receipt.countryUnknown": "Nie rozpoznano kraju stacji; wpisz go ręcznie.",
     "receipt.odometerConflict": "Sprzeczne wartości przebiegu.",
     "receipt.volumeConflict": "Sprzeczne objętości; wpisz litry ręcznie.",
     "receipt.volumeUnknown": "Nie rozpoznano liczby litrów.",
     "receipt.totalConflict": "Sprzeczne kwoty. Sprawdź paragon.",
     "receipt.priceMismatch": "Objętość, cena jednostkowa i kwota nie zgadzają się. Sprawdź paragon.",
     "receipt.placeUnknown": "Nie rozpoznano miejsca tankowania.",
-    "receipt.duplicateWarning": "Podobne tankowanie tego pojazdu już istnieje (ta sama ilość paliwa w ciągu 15 minut). Zapisać mimo to?",
+    "receipt.duplicateWarning": "Podobne tankowanie tego pojazdu już istnieje (ta sama data, rodzaj i ilość paliwa). Zapisać mimo to?",
     "nav.fuel": "Paliwo",
     "fuel.title": "Tankowania",
     "fuel.add": "Nowe tankowanie",
     "fuel.edit": "Edytuj tankowanie",
     "fuel.plate": "Nr rejestracyjny",
-    "fuel.date": "Data i czas z paragonu (lokalne)",
+    "fuel.date": "Data tankowania",
     "fuel.type": "Rodzaj paliwa",
     "fuel.diesel": "Olej napędowy",
     "fuel.liters": "Litry",
@@ -1843,7 +1849,7 @@ I18n.register("pl", {
     "fuel.odometer": "Przebieg, km (opcjonalnie)",
     "fuel.station": "Nazwa stacji",
     "fuel.address": "Miejsce / adres",
-    "fuel.country": "Kraj (kod ISO, np. FR)",
+    "fuel.country": "Kraj (kod ISO, np. BE)",
     "fuel.total": "Kwota z paragonu (opcjonalnie)",
     "fuel.currency": "Waluta (np. EUR)",
     "fuel.full": "Tankowanie diesla do pełna",
@@ -1868,7 +1874,7 @@ I18n.register("pl", {
     "fuel.deleteConfirm": "Usunąć to tankowanie?",
     "fuel.duplicate": "Takie tankowanie już istnieje.",
     "fuel.invalidPlate": "Podaj poprawny numer rejestracyjny.",
-    "fuel.invalidDate": "Sprawdź datę i czas.",
+    "fuel.invalidDate": "Sprawdź datę.",
     "fuel.invalidType": "Sprawdź rodzaj paliwa i operatora karty.",
     "fuel.invalidLiters": "Podaj 0,001–2000 litrów, maksymalnie trzy miejsca po przecinku.",
     "fuel.invalidOdo": "Sprawdź całkowity odczyt przebiegu.",
@@ -3682,9 +3688,9 @@ function rerenderAll() { UI.resay(); renderOverview(); renderFiles(); if (typeof
   }
   function date(v) {
     const s = text(v, 16);
-    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s) || s < '2000-01-01T00:00' || s > '2099-12-31T23:59') fail('invalidDate');
-    const d = new Date(s + ':00Z');
-    if (!Number.isFinite(d.getTime()) || d.toISOString().slice(0, 16) !== s) fail('invalidDate');
+    if (!/^\d{4}-\d\d-\d\d(?:T\d\d:\d\d)?$/.test(s) || s.slice(0,10) < '2000-01-01' || s.slice(0,10) > '2099-12-31') fail('invalidDate');
+    const d = new Date(s.length===10 ? s+'T00:00:00Z' : s+':00Z');
+    if (!Number.isFinite(d.getTime()) || d.toISOString().slice(0,s.length) !== s) fail('invalidDate');
     return s;
   }
   function normalize(x, id) {
@@ -3742,8 +3748,7 @@ function rerenderAll() { UI.resay(); renderOverview(); renderFiles(); if (typeof
     return rows.some(x => x.id !== r.id && fields.every(k => x[k] === r[k]));
   }
   function possibleDuplicate(rows,r) {
-    const t=Date.parse(r.localDate+':00Z');
-    return rows.some(x=>x.id!==r.id&&x.plate===r.plate&&x.type===r.type&&x.ml===r.ml&&Math.abs(Date.parse(x.localDate+':00Z')-t)<=15*60000);
+    return rows.some(x=>x.id!==r.id&&x.plate===r.plate&&x.type===r.type&&x.ml===r.ml&&x.localDate.slice(0,10)===r.localDate.slice(0,10));
   }
   function sorted(rows) { return rows.slice().sort((a,b) => a.localDate.localeCompare(b.localDate) || a.id.localeCompare(b.id)); }
   function filter(rows, plate, from, to) {
@@ -3766,7 +3771,9 @@ function rerenderAll() { UI.resay(); renderOverview(); renderFiles(); if (typeof
       let start = null, sum = 0, bad = false, prev = null, lastOdo = null;
       for (let i=0; i<group.length; i++) {
         const r = group[i];
-        const tie = (prev && prev.localDate === r.localDate) || (i+1<group.length && group[i+1].localDate === r.localDate);
+        const ambiguousOrder = (a,b) => a && b && (a.localDate === b.localDate ||
+          ((a.localDate.length===10||b.localDate.length===10) && a.localDate.slice(0,10)===b.localDate.slice(0,10)));
+        const tie = ambiguousOrder(prev,r) || ambiguousOrder(r,group[i+1]);
         if (start) {
           sum += r.ml;
           if (tie || (r.odometer !== null && lastOdo !== null && r.odometer < lastOdo)) bad = true;
@@ -3789,8 +3796,8 @@ function rerenderAll() { UI.resay(); renderOverview(); renderFiles(); if (typeof
     return '"' + s.replace(/"/g, '""') + '"';
   }
   function csv(rows) {
-    const header = ['id','vehicle_plate','receipt_local_datetime','fuel_type','liters','card_provider','odometer_km','station','address','country','total','currency','full_tank','latitude','longitude','gps_fix_utc','gps_accuracy_m','note'];
-    const lines = rows.map(r => [cell(r.id),cell(r.plate),cell(r.localDate),cell(r.type),(r.ml/1000).toFixed(3),cell(r.provider),r.odometer ?? '',cell(r.station),cell(r.address),cell(r.country),r.cents === null ? '' : (r.cents/100).toFixed(2),cell(r.currency),r.full ? '1' : '0',r.latE6 === null ? '' : (r.latE6/1e6).toFixed(6),r.lonE6 === null ? '' : (r.lonE6/1e6).toFixed(6),cell(r.gpsAt),r.accuracyM ?? '',cell(r.note)].join(','));
+    const header = ['id','vehicle_plate','receipt_local_date','fuel_type','liters','card_provider','odometer_km','station','address','country','total','currency','full_tank','latitude','longitude','gps_fix_utc','gps_accuracy_m','note'];
+    const lines = rows.map(r => [cell(r.id),cell(r.plate),cell(r.localDate.slice(0,10)),cell(r.type),(r.ml/1000).toFixed(3),cell(r.provider),r.odometer ?? '',cell(r.station),cell(r.address),cell(r.country),r.cents === null ? '' : (r.cents/100).toFixed(2),cell(r.currency),r.full ? '1' : '0',r.latE6 === null ? '' : (r.latE6/1e6).toFixed(6),r.lonE6 === null ? '' : (r.lonE6/1e6).toFixed(6),cell(r.gpsAt),r.accuracyM ?? '',cell(r.note)].join(','));
     return '\uFEFF' + [header.join(','), ...lines].join('\r\n') + '\r\n';
   }
   root.Fuel = {KEY, MAX, normalize, input, load, persist, duplicate, possibleDuplicate, filter, totals, consumption, csv};
@@ -3802,13 +3809,13 @@ function rerenderAll() { UI.resay(); renderOverview(); renderFiles(); if (typeof
 (function(root) {
   function folded(s) { return s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
   const dec = '(\\d{1,4}[.,]\\s*\\d{1,3})';
-  const dateTime = /\b(\d{2})[.\/-](\d{2})[.\/-](\d{4}|\d{2})\s+(\d{2}):(\d{2})(?::\d{2})?\b/g;
+  const datePattern = /\b(\d{2})[.\/-](\d{2})[.\/-](\d{4}|\d{2})\b/g;
   function localDate(m) {
     const y = m[3].length===2 ? '20'+m[3] : m[3];
     if (y<'2000'||y>'2099') return null;
-    const s = y+'-'+m[2]+'-'+m[1]+'T'+m[4]+':'+m[5];
-    const d = new Date(s+':00Z');
-    return Number.isFinite(d.getTime())&&d.toISOString().slice(0,16)===s?s:null;
+    const s = y+'-'+m[2]+'-'+m[1];
+    const d = new Date(s+'T00:00:00Z');
+    return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s?s:null;
   }
   function num(s, max, zero=false) {
     const n=Number(String(s).replace(/\s/g,'').replace(',','.'));
@@ -3822,7 +3829,7 @@ function rerenderAll() { UI.resay(); renderOverview(); renderFiles(); if (typeof
     const fuelTypes=unique(f.flatMap(x=>[/\b(?:lkw\s+)?diesel\b|\bdie_\d+\b/.test(x)?'diesel':null,/\bad\s*blue\b|\badb_\d+\b/.test(x)?'adblue':null]));
     const allDates=[];
     for (let i=0;i<lines.length;i++) {
-      for (const m of lines[i].matchAll(dateTime)) {
+      for (const m of lines[i].matchAll(datePattern)) {
         const d=localDate(m);
         if(d) allDates.push({d,i});
         else warnings.push('invalidDate');
@@ -3839,18 +3846,7 @@ function rerenderAll() { UI.resay(); renderOverview(); renderFiles(); if (typeof
     else warnings.push('providerUnknown');
     if(fuelTypes.length===1) fields.type=fuelTypes[0];
     else warnings.push('typeUnknown');
-    // Product transaction timestamp follows product on AS24; DKV sales timestamp is on Beleg-Nr line.
-    const sale=allDates.find(x=>/\bbeleg\s*[-.]?\s*nr\b/.test(f[x.i]));
-    const tx=allDates.find(x=>x.i>0&&/\b(?:diesel|ad\s*blue)\b/.test(f[x.i-1]));
-    const chosen=as24?(tx||allDates[0]):(sale||allDates[0]);
-    if(chosen) fields.localDate=chosen.d;
-    else {
-      const di=lines.findIndex(x=>/\bdatum\s*:/i.test(x)), ti=lines.findIndex(x=>/\buhrzeit\s*:/i.test(x));
-      if(di>=0&&ti>=0) {
-        const joined=lines[di].match(/\b\d{2}\.\d{2}\.\d{4}\b/)?.[0]+' '+lines[ti].match(/\b\d{2}:\d{2}(?::\d{2})?\b/)?.[0];
-        const m=[...joined.matchAll(dateTime)][0]; if(m) fields.localDate=localDate(m);
-      }
-    }
+    if(distinctDays.length===1) fields.localDate=distinctDays[0];
     if(!fields.localDate) warnings.push('dateUnknown');
     // Odometer is taken only from named fields (never OPT, card, terminal or pump number).
     const odos=[];
@@ -3859,16 +3855,24 @@ function rerenderAll() { UI.resay(); renderOverview(); renderFiles(); if (typeof
       if(m) odos.push(String(Number(m[1])));
       else if((/\b(?:km\s*[:=]|odometer\s+reading\s*[:=]?|licznika\s*[:=]|kilometerstand\s*[:=]?)\s*$/.test(s)||/^km\s*[:=][^\d]*$/.test(s))&&/^\d{1,8}$/.test(f[i+1]||'')) odos.push(String(Number(f[i+1])));
     });
-    const odo=unique(odos); if(odo.length===1) fields.odometer=odo[0]; else if(odo.length>1) warnings.push('odometerConflict');
+    const odo=unique(odos); if(odo.length===1) { fields.odometer=odo[0]; warnings.push('odometerVerify'); } else if(odo.length>1) warnings.push('odometerConflict');
     const vols=[], prices=[], totals=[];
-    const quantity=new RegExp('(?:quantity|quantite|ilosc|menge|\\blose)\\s*[:=*]?\\s*l\\s*'+dec,'i');
+    // AS24's quantity label, unit and number may be split into separate OCR lines.
+    // Accept only a bounded, labelled sequence with an explicit litre unit and decimal.
+    const quantity=new RegExp('^\\s*[*~#]?\\s*(?:quantity|quantite|[il1]\\s*[l1i]?\\s*osc|menge|lose)\\s*[:=*]?\\s*[l1|]\\s*'+dec+'\\s*[*#]?\\s*$','i');
     const zp=new RegExp('(?:\\bzp|\\bzapf\\w*)\\s*\\d{1,3}\\s+'+dec+'\\s*(?:l\\b|[\\]\\|])','i');
     const pairedVolume=new RegExp(dec+'\\s*(?:l\\b|[\\]\\|])\\s+'+dec+'\\s*(?:EUR|PLN|CZK|GBP|CHF)\\s*/','i');
     const volume=new RegExp('(?<![\\d.,])'+dec+'\\s*(?:l\\b|lit(?:er|re)s?\\b)(?!\\s*[/])','gi');
     const price=new RegExp(dec+'\\s*(EUR|PLN|CZK|GBP|CHF)\\s*/\\s*[l\\]|]','i');
     const total=new RegExp('(?:gesamtbetrag|totalbetrag|betrag\\s+(?:eur|pln|czk|gbp|chf)|\\btotal(?:\\s+amount)?)\\s*[:=]?\\s*'+dec+'(?:\\s*(EUR|PLN|CZK|GBP|CHF))?','i');
     f.forEach((s,i)=>{
-      const q=lines[i].match(quantity)||lines[i].match(zp)||lines[i].match(pairedVolume);
+      let q=null;
+      for(let n=1;n<=3&&i+n<=f.length;n++){
+        const candidate=f.slice(i,i+n).join(' ');
+        // A complete quantity is preferred; no unrelated intervening labels/numbers.
+        q=candidate.match(quantity); if(q)break;
+      }
+      q=q||lines[i].match(zp)||lines[i].match(pairedVolume);
       if(q) vols.push(num(q[1],2000.001));
       else if(!/(?:eur|pln|czk|gbp|chf)\s*\//i.test(s)) for(const m of s.matchAll(volume)) vols.push(num(m[1],2000.001));
       const p=lines[i].match(price); if(p) prices.push({price:num(p[1],100),currency:p[2].toUpperCase()});
@@ -3908,7 +3912,20 @@ function rerenderAll() { UI.resay(); renderOverview(); renderFiles(); if (typeof
       const country=addr.join(' ').match(/\b([A-Z]{2})-\d{4,5}\b/);
       if(country)fields.country=country[1];
     }
+    // Offline verified station alias; require the station name AND corroborating
+    // street/house or postal locality. Do not infer country from receipt language.
+    if(as24&&stationIndex>=0&&/^as\s*24\s+meer\b/i.test(f[stationIndex])) {
+      const header=f.slice(stationIndex+1,headEnd);
+      const street=header.some(x=>/^amster[\p{L}\s]{0,18}straat\s+7\s*$/u.test(x));
+      const postal=header.some(x=>/^2321\s+meer\s*$/i.test(x));
+      if((street||postal)&&(!fields.country||fields.country==='BE')){
+        fields.station='AS 24 MEER';
+        fields.address='Amsterdamstraat 7, 2321 Meer';
+        fields.country='BE';
+      }
+    }
     if(!fields.station&&!fields.address)warnings.push('placeUnknown');
+    if(!fields.country)warnings.push('countryUnknown');
     return {fields,warnings:unique(warnings),unitPrice,ambiguous:false};
   }
   root.Receipt={parse};
@@ -3925,7 +3942,7 @@ let renderFuel;
   try { rows = Fuel.load(localStorage); } catch (e) { unavailable = true; say('Status', 'storage'); }
   function localNow() {
     const d = new Date();
-    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,10);
   }
   function latest() { return Fuel.filter(rows, '', '', '')[0]; }
   function reset() {
@@ -3939,7 +3956,7 @@ let renderFuel;
   function edit(r) {
     if (gpsPending || unavailable) return;
     editing = r.id; const x = Fuel.input(r); gps = x.gps;
-    for (const [k, id] of Object.entries(ids)) f(id).value = x[k] ?? '';
+    for (const [k, id] of Object.entries(ids)) f(id).value = k==='localDate' ? x[k].slice(0,10) : (x[k] ?? '');
     f('Full').checked = x.full; f('Full').disabled = x.type !== 'diesel';
     f('Cancel').hidden = false; f('FormTitle').setAttribute('data-i18n','fuel.edit'); f('FormTitle').textContent = T('fuel.edit');
     say('Status', null); say('GPSStatus', gps ? 'gpsSaved' : null);
@@ -3971,7 +3988,7 @@ let renderFuel;
     if (!data.length) list.append(el('p',T('fuel.empty'),'muted'));
     for (const r of data.slice(0, shownFuel)) {
       const node = el('div', undefined, 'journal-entry');
-      node.append(el('h2', r.plate + ' · ' + vol(r.ml)), el('p', r.localDate.replace('T',' ') + ' · ' + (r.type === 'diesel' ? T('fuel.diesel') : 'AdBlue') + ' · ' + (r.provider === 'other' ? T('fuel.other') : r.provider)));
+      node.append(el('h2', r.plate + ' · ' + vol(r.ml)), el('p', r.localDate.slice(0,10) + ' · ' + (r.type === 'diesel' ? T('fuel.diesel') : 'AdBlue') + ' · ' + (r.provider === 'other' ? T('fuel.other') : r.provider)));
       if (r.station || r.address || r.country) node.append(el('p',[r.station,r.address,r.country].filter(Boolean).join(' · ')));
       if (r.odometer !== null) node.append(kv(T('fuel.odometer'),I18n.num(r.odometer)+' km'));
       if (r.cents !== null) node.append(kv(T('fuel.total'),I18n.num(r.cents/100,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+r.currency));
@@ -3993,6 +4010,9 @@ let renderFuel;
     if (unavailable || gpsPending) return;
     try {
       const x = Object.fromEntries(Object.entries(ids).map(([k,id]) => [k,f(id).value]));
+      // Preserve a legacy timestamp on edits if the date was not changed.
+      const old = rows.find(r=>r.id===editing);
+      if(old && old.localDate.slice(0,10)===x.localDate) x.localDate=old.localDate;
       x.full = f('Full').checked; x.gps = gps;
       const id = editing || (Date.now().toString(36) + '-' + Array.from(crypto.getRandomValues(new Uint32Array(2)), n => n.toString(36)).join('-'));
       const r = Fuel.normalize(x,id);

@@ -9,7 +9,7 @@ let renderFuel;
   try { rows = Fuel.load(localStorage); } catch (e) { unavailable = true; say('Status', 'storage'); }
   function localNow() {
     const d = new Date();
-    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,10);
   }
   function latest() { return Fuel.filter(rows, '', '', '')[0]; }
   function reset() {
@@ -23,7 +23,7 @@ let renderFuel;
   function edit(r) {
     if (gpsPending || unavailable) return;
     editing = r.id; const x = Fuel.input(r); gps = x.gps;
-    for (const [k, id] of Object.entries(ids)) f(id).value = x[k] ?? '';
+    for (const [k, id] of Object.entries(ids)) f(id).value = k==='localDate' ? x[k].slice(0,10) : (x[k] ?? '');
     f('Full').checked = x.full; f('Full').disabled = x.type !== 'diesel';
     f('Cancel').hidden = false; f('FormTitle').setAttribute('data-i18n','fuel.edit'); f('FormTitle').textContent = T('fuel.edit');
     say('Status', null); say('GPSStatus', gps ? 'gpsSaved' : null);
@@ -55,7 +55,7 @@ let renderFuel;
     if (!data.length) list.append(el('p',T('fuel.empty'),'muted'));
     for (const r of data.slice(0, shownFuel)) {
       const node = el('div', undefined, 'journal-entry');
-      node.append(el('h2', r.plate + ' · ' + vol(r.ml)), el('p', r.localDate.replace('T',' ') + ' · ' + (r.type === 'diesel' ? T('fuel.diesel') : 'AdBlue') + ' · ' + (r.provider === 'other' ? T('fuel.other') : r.provider)));
+      node.append(el('h2', r.plate + ' · ' + vol(r.ml)), el('p', r.localDate.slice(0,10) + ' · ' + (r.type === 'diesel' ? T('fuel.diesel') : 'AdBlue') + ' · ' + (r.provider === 'other' ? T('fuel.other') : r.provider)));
       if (r.station || r.address || r.country) node.append(el('p',[r.station,r.address,r.country].filter(Boolean).join(' · ')));
       if (r.odometer !== null) node.append(kv(T('fuel.odometer'),I18n.num(r.odometer)+' km'));
       if (r.cents !== null) node.append(kv(T('fuel.total'),I18n.num(r.cents/100,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+r.currency));
@@ -77,6 +77,9 @@ let renderFuel;
     if (unavailable || gpsPending) return;
     try {
       const x = Object.fromEntries(Object.entries(ids).map(([k,id]) => [k,f(id).value]));
+      // Preserve a legacy timestamp on edits if the date was not changed.
+      const old = rows.find(r=>r.id===editing);
+      if(old && old.localDate.slice(0,10)===x.localDate) x.localDate=old.localDate;
       x.full = f('Full').checked; x.gps = gps;
       const id = editing || (Date.now().toString(36) + '-' + Array.from(crypto.getRandomValues(new Uint32Array(2)), n => n.toString(36)).join('-'));
       const r = Fuel.normalize(x,id);
