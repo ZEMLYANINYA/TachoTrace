@@ -2,6 +2,10 @@ package org.tacholab.app;
 
 import android.content.Intent;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.widget.Toast;
+import java.util.ArrayList;
+import java.util.Comparator;
 import android.net.Uri;
 import android.content.SharedPreferences;
 import android.os.Handler;
@@ -17,7 +21,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /** Narrow, local-only handoff. The BLE transport and native download screen are from main.
- * Leave a recoverable pending file on any failure, remove it only after JS reports durable import. */
+ * Keep original DDDs independently of the WebView ledger and SAF exports. */
 final class FleetBleBridge {
     static final int SAVE_PENDING=301;
     private static final int MAX=1048576, CHUNK=12288;
@@ -73,7 +77,10 @@ final class FleetBleBridge {
     }
     void savePending(){
         if(!ready||busy||closed||exporting)return;
-        String path=pending();if(path==null)return;
+        String path=pending();if(path!=null)saveFile(path);
+    }
+    private void saveFile(String path){
+        if(!ready||busy||closed||exporting)return;
         try{
             File f=checkedFile(path);
             Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);
@@ -81,14 +88,14 @@ final class FleetBleBridge {
             i.setType("application/octet-stream");i.putExtra(Intent.EXTRA_TITLE,f.getName());
             exportPath=path;exporting=true;
             activity.startActivityForResult(i,SAVE_PENDING);
-        }catch(Exception e){exporting=false;exportPath=null;activity.eval("window.FleetDdd&&window.FleetDdd.failure()");}
+        }catch(Exception e){exporting=false;exportPath=null;if(path.equals(pending()))activity.eval("window.FleetDdd&&window.FleetDdd.failure()");else Toast.makeText(activity,"Не удалось открыть экспорт.",Toast.LENGTH_LONG).show();}
     }
     void saveResult(int result,Intent data){
         if(!exporting||closed)return;
         final String path=exportPath;
         Uri uri=data==null?null:data.getData();
         if(result!=Activity.RESULT_OK||uri==null||!"content".equals(uri.getScheme())){
-            exporting=false;exportPath=null;activity.eval("window.FleetDdd&&window.FleetDdd.failure()");return;
+            exporting=false;exportPath=null;if(path.equals(pending()))activity.eval("window.FleetDdd&&window.FleetDdd.failure()");return;
         }
         worker.execute(()->{
             File f=null;boolean ok=false;
@@ -103,16 +110,53 @@ final class FleetBleBridge {
                 }
                 ok=true;
             }catch(Exception ignored){}
-            final File copied=f;final boolean saved=ok;
+            final boolean saved=ok;
             ui.post(()->{
                 if(closed)return;
                 exporting=false;exportPath=null;
                 if(saved&&path.equals(pending())&&prefs().edit().remove(DownloadActivity.PENDING_IMPORT).commit()){
-                    if(copied!=null)copied.delete();
                     activity.eval("window.FleetDdd&&window.FleetDdd.exported()");
-                }else activity.eval("window.FleetDdd&&window.FleetDdd.failure()");
+                }else if(saved)Toast.makeText(activity,"Файл скопирован; оригинал в архиве.",Toast.LENGTH_LONG).show();
+                else if(path.equals(pending()))activity.eval("window.FleetDdd&&window.FleetDdd.failure()");
+                else Toast.makeText(activity,"Не удалось сохранить файл.",Toast.LENGTH_LONG).show();
             });
         });
+    }
+    void archive(){
+        if(!ready||busy||closed||exporting)return;
+        File[] files=new File(activity.getFilesDir(),"downloads").listFiles();
+        ArrayList<File> valid=new ArrayList<>();
+        if(files!=null)for(File f:files)try{valid.add(checkedFile(f.getPath()));}catch(Exception ignored){}
+        valid.sort(Comparator.comparingLong(File::lastModified).reversed());
+        if(valid.isEmpty()){new AlertDialog.Builder(activity).setMessage("Архив DDD пуст.").setPositiveButton("OK",null).show();return;}
+        String[] labels=new String[valid.size()];
+        for(int i=0;i<labels.length;i++)labels[i]=valid.get(i).getName()+" ("+valid.get(i).length()/1024+" КБ)";
+        new AlertDialog.Builder(activity).setTitle("Оригиналы DDD").setItems(labels,(d,i)->archiveActions(valid.get(i))).setNegativeButton("Закрыть",null).show();
+    }
+    private void archiveActions(File file){
+        if(busy||closed||exporting)return;
+        String path=file.getPath();
+        new AlertDialog.Builder(activity).setTitle(file.getName())
+            .setItems(new String[]{"Импортировать в журнал","Сохранить копию","Удалить оригинал"},(d,i)->{
+                if(busy||closed||exporting)return;
+                if(i==0){
+                    String current=pending();
+                    if(current!=null&&!current.equals(path)){Toast.makeText(activity,"Сначала обработай ожидающий DDD.",Toast.LENGTH_LONG).show();return;}
+                    if(!prefs().edit().putString(DownloadActivity.PENDING_IMPORT,path).commit()){Toast.makeText(activity,"Не удалось создать задачу импорта.",Toast.LENGTH_LONG).show();return;}
+                    retry();
+                }else if(i==1)saveFile(path);
+                else new AlertDialog.Builder(activity).setMessage("Удалить оригинал? Если копии нет, восстановить файл нельзя.")
+                    .setNegativeButton("Отмена",null).setPositiveButton("Удалить",(a,b)->{
+                        if(busy||closed||exporting)return;
+                        try{
+                            File checked=checkedFile(path);
+                            if(path.equals(pending())&&!prefs().edit().remove(DownloadActivity.PENDING_IMPORT).commit())throw new IllegalStateException();
+                            if(!checked.delete())throw new IllegalStateException();
+                            if(pending()==null)activity.eval("window.FleetDdd&&window.FleetDdd.recovered()");
+                            Toast.makeText(activity,"Оригинал удалён.",Toast.LENGTH_SHORT).show();
+                        }catch(Exception e){Toast.makeText(activity,"Не удалось удалить оригинал.",Toast.LENGTH_LONG).show();}
+                    }).show();
+            }).setNegativeButton("Закрыть",null).show();
     }
     private boolean active(String path,long token){return token==epoch&&!closed&&busy&&path!=null&&path.equals(pendingPath);}
     private final Runnable timeout=()->{if(busy&&!closed)fail();};
@@ -145,9 +189,9 @@ final class FleetBleBridge {
         }))fail();
     }
     private void success(){
-        // Never remove a newer pending reference. The exact source bytes are already in the ledger.
+        // A WebView acknowledgement is not a durability guarantee. Retain original.
         if(pendingPath.equals(pending())){
-            if(prefs().edit().remove(DownloadActivity.PENDING_IMPORT).commit()&&source!=null)source.delete();
+            if(!prefs().edit().remove(DownloadActivity.PENDING_IMPORT).commit()){fail();return;}
         }
         activity.eval("window.FleetDdd&&window.FleetDdd.recovered()");
         reset();

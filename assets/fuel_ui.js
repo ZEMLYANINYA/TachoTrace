@@ -12,6 +12,8 @@ let renderFuel;
     return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,10);
   }
   function latest() { return Fuel.filter(rows, '', '', '')[0]; }
+  let baseline=null;
+  function draftSnapshot(){return JSON.stringify([...Object.entries(ids).filter(([k])=>k!=='plate').map(([,id])=>f(id).value),f('Full').checked]);}
   function reset() {
     window.FleetReceipt?.clearDiagnostic();
     const last = latest();
@@ -19,7 +21,7 @@ let renderFuel;
     for (const [k, elId] of Object.entries(ids)) f(elId).value = k === 'plate' ? (last?.plate || '') : k === 'localDate' ? localNow() : k === 'type' ? 'diesel' : k === 'provider' ? (last?.provider || 'other') : '';
     f('Full').checked = false; f('Cancel').hidden = true; f('FormTitle').setAttribute('data-i18n','fuel.add'); f('FormTitle').textContent = T('fuel.add');
     f('GPS').disabled = unavailable;
-    f('Full').disabled = false;
+    f('Full').disabled = false; baseline=draftSnapshot();
   }
   function edit(r) {
     if (gpsPending || unavailable) return;
@@ -113,8 +115,11 @@ let renderFuel;
   };
   // Called by native evaluation, only from the fixed local bundle.
   window.FleetFuel = {
-    applyReceipt: fields => {
+    applyReceipt: async fields => {
       if (unavailable || gpsPending || editing) return false;
+      const before=draftSnapshot();
+      if(before!==baseline && !await UI.confirm(T('receipt.replaceDraft'),T('receipt.replace')))return false;
+      if(unavailable||gpsPending||editing||draftSnapshot()!==before)return false;
       const plate=f('Plate').value;
       reset();
       // OCR creates a new draft. Unknown date/type must stay empty, not today/diesel.

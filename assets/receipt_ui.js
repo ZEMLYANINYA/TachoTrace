@@ -19,16 +19,17 @@
     q('Diagnostic').open=false;
     q('Diagnostic').hidden=true;
   }
-  function accept(raw,alternatives=[],showDiagnostic=false){
-    pending(false);
+  async function accept(raw,alternatives=[],showDiagnostic=false){
+    pending(true);
     const result=Receipt.parseCandidates(raw,Array.isArray(alternatives)?alternatives:[]);
     warnings=result.warnings; renderWarnings();
     if(result.ambiguous)say('separate');
     else if(Object.keys(result.fields).length===0)say('nothing');
-    else if(!FleetFuel.applyReceipt(result.fields))say('finishEdit');
+    else if(!await FleetFuel.applyReceipt(result.fields))say('draftKept');
     else say('review');
     // Kept only in this page's memory, collapsed by default; never saved or exported.
     // Redact obvious long digit sequences / card and terminal lines before display.
+    pending(false);
     if(showDiagnostic){
       const redact=s=>s.split(/\r?\n/).map(line=>
         /\b(?:card|karte|karta|terminal|trace|referenz|authorization|genehmigung|aid)\b/i.test(line)

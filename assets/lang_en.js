@@ -3,6 +3,17 @@
    EN/PL are working translations: legal and tax wording needs a native-speaker review. */
 I18n.register("en", {
   strings: {
+    "ble.archive": "Original DDD archive",
+    "ble.archiveNote": "BLE originals are kept separately. Clearing the ledger does not delete them; delete only in the archive.",
+    "ddd.locked": "Ledger writes are locked. Original data is not overwritten. Export the damaged ledger for recovery.",
+    "ddd.recovery": "Export damaged ledger",
+    "receipt.variantConflict": "OCR variants disagree. Check the receipt.",
+    "receipt.draftKept": "Current draft was left unchanged.",
+    "receipt.replaceDraft": "OCR will replace the current unsaved draft except the vehicle plate. Continue?",
+    "receipt.replace": "Replace draft",
+    "ddd.exportSaved": "Damaged ledger copy saved.",
+    "ddd.exportCancelled": "Export cancelled.",
+    "ddd.exportFailed": "Could not save the copy.",
     "ble.savePending": "Save original DDD",
     "ble.exported": "DDD saved. You can now import it manually.",
     "ble.open": "Download driver card via Bluetooth",

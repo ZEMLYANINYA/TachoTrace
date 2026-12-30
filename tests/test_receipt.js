@@ -110,3 +110,23 @@ const regrouped=reorder.replace('L 501,03*\nIlosc','Ilosc L 501,03*');
 const field=R.parseCandidates(reorder,[regrouped]);
 assert.equal(field.fields.type,'diesel');assert.equal(field.fields.liters,'501.03');
 console.log('Receipt parser: all tests passed');
+// FLEET audit: grouped volume, amount, odometer, duplicate receipt boundaries.
+for(const liters of ['1 002,35','1\u00a0002,35','1\u202f002,35','1.002,35','1,002.35']){
+  assert.equal(R.parse('DKV\nDiesel '+liters+' L').fields.liters,'1002.35',liters);
+  assert.equal(R.parse(a.replace('*Ilosc L 501.03*','*Ilosc L '+liters+'*')).fields.liters,'1002.35',liters);
+}
+assert.equal(R.parse(a.replace('123456','123 456')).fields.odometer,'123456');
+assert.equal(R.parse('DKV\nGesamtbetrag 1.234,56 EUR').fields.total,'1234.56');
+assert.equal(R.parse('DKV\nDiesel 1 02,35 L').fields.liters,undefined);
+assert.equal(R.parse('DKV\nDiesel 1.002.35 L').fields.liters,undefined);
+assert(R.parse(dkv+'\n'+dkv.replace('Teststadt','Otherstadt').replaceAll('76,50','88,80')).ambiguous);
+assert(R.parseCandidates(a,[a+'\n'+a]).ambiguous);
+assert(R.parseCandidates(a,[a.replaceAll('15.11.2026','16.11.2026')]).ambiguous);
+assert.equal(R.parseCandidates(a,[a.replace('123456','123457')]).fields.odometer,undefined);
+assert.equal(R.parseCandidates(dkv,[dkv.replaceAll('152,92','153,92')]).fields.total,undefined);
+assert(!R.parse('Esso\nFahrer Beispiel 28\nTestweg 3\nDKV').fields.address.includes('Fahrer'));
+console.log('Fleet audit OCR regressions passed');
+assert.equal(R.parse(a.replace('*Ilosc L 501.03*','*Ilosc 1 002,35 L*')).fields.liters,'1002.35');
+assert.equal(R.parse('DKV\nDiesel 1\'002,35 L').fields.liters,'1002.35');
+assert.equal(R.parse('DKV\nOdometer reading: 123.456').fields.odometer,'123456');
+assert(R.parse('Esso Hamburg\nDKV\nDiesel 750,00 EUR\n15.11.2026\nShell Bremen\nDKV\nDiesel 310,00 L\n15.11.2026').ambiguous);

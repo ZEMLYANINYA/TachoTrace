@@ -67,12 +67,14 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 if (trustedPage()) {
                     if ("tachotrace://fuel-location".equals(url)) requestLocation();
-                    else if ("tachotrace://fuel-export".equals(url)) requestExport();
+                    else if ("tachotrace://fuel-export".equals(url)) requestExport(false);
                     else if ("tachotrace://receipt-camera".equals(url)) onReceiptCommand(true);
                     else if ("tachotrace://receipt-gallery".equals(url)) onReceiptCommand(false);
                     else if ("tachotrace://ddd-bluetooth".equals(url)) onBluetoothCommand(false);
                     else if ("tachotrace://ddd-ble-retry".equals(url)) onBluetoothCommand(true);
                     else if ("tachotrace://ddd-ble-save".equals(url)) onBluetoothSavePending();
+                    else if ("tachotrace://ddd-recovery-export".equals(url)) requestExport(true);
+                    else if ("tachotrace://ddd-archive".equals(url)) onBluetoothArchive();
                 }
                 return true; // never navigate to any external content
             }
@@ -102,6 +104,7 @@ public class MainActivity extends Activity {
 
     protected void onBluetoothCommand(boolean retry) {}
     protected void onBluetoothSavePending() {}
+    protected void onBluetoothArchive() {}
     // Optional bundled OCR build overrides these narrow hooks; manual APK has no photo buttons.
     protected void onReceiptPageReady() {}
     protected void onReceiptCommand(boolean camera) {}
@@ -110,13 +113,16 @@ public class MainActivity extends Activity {
         if (pending != null) { pending.onReceiveValue(null); pending = null; }
     }
 
-    private void requestExport() {
+    private boolean recoveryExport;
+    private String exportObject(){return recoveryExport?"window.FleetDdd":"window.FleetFuel";}
+    private String exportMethod(String suffix){return exportObject()+"&&"+exportObject()+"."+(recoveryExport?"recovery":"export")+suffix;}
+    private void requestExport(boolean recovery) {
         if (exportBusy) return;
-        exportBusy = true;
-        web.evaluateJavascript("window.FleetFuel && window.FleetFuel.exportLength()", value -> {
+        exportBusy = true; recoveryExport=recovery;
+        web.evaluateJavascript(exportMethod("Length")+"()", value -> {
             try {
                 int length = Integer.parseInt(value);
-                if (length <= 0 || length > MAX_CSV_BYTES) throw new IllegalArgumentException();
+                if (length <= 0 || length > (recoveryExport?16777216:MAX_CSV_BYTES)) throw new IllegalArgumentException();
                 readExportChunk(new StringBuilder(length), length);
             } catch (Exception e) { finishExport("exportFailed"); }
         });
@@ -128,18 +134,18 @@ public class MainActivity extends Activity {
         if (buffer.length() == length) {
             try {
                 byte[] bytes = buffer.toString().getBytes(StandardCharsets.UTF_8);
-                if (bytes.length == 0 || bytes.length > MAX_CSV_BYTES) throw new IllegalArgumentException();
+                if (bytes.length == 0 || bytes.length > (recoveryExport?16777216:MAX_CSV_BYTES)) throw new IllegalArgumentException();
                 exportBytes = bytes;
                 Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
-                i.setType("text/csv");
-                i.putExtra(Intent.EXTRA_TITLE, "tachotrace-fuel.csv");
+                i.setType(recoveryExport?"text/plain":"text/csv");
+                i.putExtra(Intent.EXTRA_TITLE, recoveryExport?"tachotrace-ddd-recovery.txt":"tachotrace-fuel.csv");
                 startActivityForResult(i, EXPORT);
             } catch (Exception e) { finishExport("exportFailed"); }
             return;
         }
         final int start = buffer.length(), end = Math.min(start + 16384, length);
-        web.evaluateJavascript("window.FleetFuel&&window.FleetFuel.exportChunk(" + start + "," + end + ")", value -> {
+        web.evaluateJavascript(exportMethod("Chunk")+"(" + start + "," + end + ")", value -> {
             if (!exportBusy) return;
             try {
                 Object decoded = new JSONTokener(value).nextValue();
@@ -152,7 +158,7 @@ public class MainActivity extends Activity {
 
     private void finishExport(String status) {
         exportBusy = false; exportBytes = null;
-        eval("window.FleetFuel&&window.FleetFuel.exportResult('" + status + "')");
+        eval(exportMethod("Result")+"('" + status + "')");
     }
 
     private void requestLocation() {

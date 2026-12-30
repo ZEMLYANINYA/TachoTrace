@@ -62,6 +62,7 @@ public class OcrActivity extends MainActivity {
         if(busy||destroyed||!trustedPage())return;
         if(retry)ble.retry();else ble.open();
     }
+    @Override protected void onBluetoothArchive() {if(!busy&&!destroyed&&trustedPage())ble.archive();}
     @Override protected void onBluetoothSavePending() {if(!busy&&!destroyed&&trustedPage())ble.savePending();}
     @Override protected void onReceiptCommand(boolean camera) {
         if(busy||destroyed||!trustedPage())return;

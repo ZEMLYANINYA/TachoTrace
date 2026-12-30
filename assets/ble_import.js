@@ -1,5 +1,5 @@
 'use strict';
-// Local native-to-WebView transfer: bounded chunks, explicit acknowledge after durable save.
+// Local native-to-WebView transfer: bounded chunks, explicit acknowledgement; native original is retained.
 // The pure receiver is usable in Node tests. No network, file paths or JS interface.
 (function(root) {
   const MAX=1048576, CHUNK=16384;
@@ -45,10 +45,14 @@
   const retry=()=>document.getElementById('bleRetry'), savePending=()=>document.getElementById('bleSavePending');
   const native=document.getElementById('bleNative'), open=document.getElementById('bleOpen');
   open.onclick=()=>{location.href='tachotrace://ddd-bluetooth';};
+  document.getElementById('bleArchive').onclick=()=>{location.href='tachotrace://ddd-archive';};
   retry().onclick=()=>{location.href='tachotrace://ddd-ble-retry';};
   savePending().onclick=()=>{location.href='tachotrace://ddd-ble-save';};
   root.FleetDdd={
     nativeAvailable(){native.hidden=false;},
+    recoveryLength(){return dddSession.raw===null?0:dddSession.raw.length;},
+    recoveryChunk(start,end){return dddSession.raw===null?'':dddSession.raw.slice(start,end);},
+    recoveryResult(status){UI.say('importstatus',()=>T('ddd.'+status));},
     begin(name,size,at) {retry().hidden=true;savePending().hidden=true;UI.say('importstatus',()=>T('ble.busy'));return r.begin(name,size,at);},
     append:r.append, finish:r.finish, state:r.state,
     recovered(){retry().hidden=true;savePending().hidden=true;},

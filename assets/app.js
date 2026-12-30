@@ -30,21 +30,14 @@ function tzLabel() {
 
 // ---------- storage ----------
 function slim(f) { const { days, blocks, signature, ...rest } = f; return rest; }
-try {
-  const s = localStorage.getItem(key);
-  if (s) {
-    const v = JSON.parse(s);
-    if (Array.isArray(v.files)) {
-      state = v;
-      if (state.files.some(f => f.days && f.raw)) { // 0.4.x stored parsed days too (~2x size): drop them once
-        state = { ...state, files: state.files.map(f => f.raw ? slim(f) : f) };
-        try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) { /* keep running, retry on next save */ }
-      }
-    }
-  }
-} catch (e) { storageError = e.message; }
+const dddSession = DddStore.open({getItem:k=>localStorage.getItem(k)},key);
+state=dddSession.state; storageError=dddSession.error;
+if (!storageError && state.files.some(f => f.days && f.raw)) {
+  const slimmed={...state,files:state.files.map(f=>f.raw?slim(f):f)};
+  try { DddStore.write(localStorage,key,dddSession,slimmed); state=slimmed; } catch(e) { /* retain original */ }
+}
 function save(next) {
-  try { localStorage.setItem(key, JSON.stringify(next)); state = next; view = null; return true; }
+  try { DddStore.write(localStorage,key,dddSession,next); state=next; view=null; return true; }
   catch (e) { UI.alert(T('save.fail', { msg: e.message })); return false; }
 }
 function unb64(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
@@ -442,6 +435,7 @@ function timeFromName(name) {
 async function importBytes(bytes, name, nativeDownloadAt = null) {
   UI.say('importstatus', () => T('imp.reading'));
   try {
+    if(storageError)throw new Error(T('storage.unavailable',{msg:storageError}));
     if (bytes.length > 1048576 || bytes.length === 0) throw new Error(T('imp.limit'));
     const hash = await sha256(bytes);
     const old = state.files.find(x => x.hash === hash);
@@ -470,7 +464,15 @@ function covered(f) { // every date of f is also in a newer download of the same
 }
 function renderFiles() {
   const list = $('filelist'); list.replaceChildren();
-  if (storageError) list.append(el('p', T('storage.unavailable', { msg: storageError }), 'error'));
+  if (storageError) {
+    list.append(el('p', T('storage.unavailable', { msg: storageError }), 'error'));
+    list.append(el('p',T('ddd.locked'),'note'));
+    if(dddSession.raw!==null&&dddSession.raw.length>0){
+      const recovery=el('button',T('ddd.recovery'));
+      recovery.onclick=()=>{location.href='tachotrace://ddd-recovery-export';};
+      list.append(recovery);
+    }
+  }
   if (!state.files.length) list.append(el('p', T('file.none'), 'muted'));
   for (const f of state.files.slice().reverse()) {
     const r = el('div', undefined, 'filemeta');

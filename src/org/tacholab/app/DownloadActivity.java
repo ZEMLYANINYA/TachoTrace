@@ -624,10 +624,7 @@ public class DownloadActivity extends Activity implements CardDownload.Link {
         result = ddd;
         try {
             File dir = new File(getFilesDir(), "downloads");
-            if (!dir.isDirectory() && !dir.mkdirs()) throw new java.io.IOException("нет папки");
-            saved = File.createTempFile("card_" + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.ROOT).format(new Date()) + "_", ".ddd", dir);
-            FileOutputStream o = new FileOutputStream(saved);
-            try { o.write(ddd); } finally { o.close(); }
+            saved = DddArchive.write(dir, "card_" + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.ROOT).format(new Date()) + "_", ddd);
         } catch (Exception e) {
             saved = null;
             add("не удалось сохранить во внутреннюю память: " + e.getMessage());

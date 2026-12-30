@@ -3,6 +3,17 @@
    EN/PL are working translations: legal and tax wording needs a native-speaker review. */
 I18n.register("ru", {
   strings: {
+    "ble.archive": "Архив оригиналов DDD",
+    "ble.archiveNote": "Оригиналы BLE сохраняются отдельно. Очистка журнала не удаляет их; удаление — только в архиве.",
+    "ddd.locked": "Журнал заблокирован для записи. Исходные данные не перезаписываются. Сохрани резервную копию повреждённого журнала.",
+    "ddd.recovery": "Экспорт повреждённого журнала",
+    "receipt.variantConflict": "Варианты OCR противоречат друг другу. Проверь чек.",
+    "receipt.draftKept": "Текущий черновик сохранён без изменений.",
+    "receipt.replaceDraft": "Результат OCR заменит текущий незаписанный черновик (кроме номера машины). Продолжить?",
+    "receipt.replace": "Заменить черновик",
+    "ddd.exportSaved": "Копия повреждённого журнала сохранена.",
+    "ddd.exportCancelled": "Экспорт отменён.",
+    "ddd.exportFailed": "Не удалось сохранить копию.",
     "ble.savePending": "Сохранить исходный DDD",
     "ble.exported": "DDD сохранён. Теперь его можно импортировать вручную.",
     "ble.open": "Скачать карту по Bluetooth",
