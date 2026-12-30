@@ -13,6 +13,7 @@ let renderFuel;
   }
   function latest() { return Fuel.filter(rows, '', '', '')[0]; }
   function reset() {
+    window.FleetReceipt?.clearDiagnostic();
     const last = latest();
     editing = null; gps = null; gpsPending = false; say('GPSStatus', null);
     for (const [k, elId] of Object.entries(ids)) f(elId).value = k === 'plate' ? (last?.plate || '') : k === 'localDate' ? localNow() : k === 'type' ? 'diesel' : k === 'provider' ? (last?.provider || 'other') : '';
@@ -22,9 +23,10 @@ let renderFuel;
   }
   function edit(r) {
     if (gpsPending || unavailable) return;
+    window.FleetReceipt?.clearDiagnostic();
     editing = r.id; const x = Fuel.input(r); gps = x.gps;
     for (const [k, id] of Object.entries(ids)) f(id).value = k==='localDate' ? x[k].slice(0,10) : (x[k] ?? '');
-    f('Full').checked = x.full; f('Full').disabled = x.type !== 'diesel';
+    f('Full').checked = x.full; f('Full').disabled = false;
     f('Cancel').hidden = false; f('FormTitle').setAttribute('data-i18n','fuel.edit'); f('FormTitle').textContent = T('fuel.edit');
     say('Status', null); say('GPSStatus', gps ? 'gpsSaved' : null);
     f('FormTitle').scrollIntoView({block:'start'}); f('Plate').focus();
@@ -70,7 +72,7 @@ let renderFuel;
     }
     f('More').hidden = data.length <= shownFuel;
   };
-  f('Type').onchange = () => { f('Full').disabled = f('Type').value !== 'diesel'; if (f('Full').disabled) f('Full').checked = false; };
+  // Full-tank status is valid for both diesel and AdBlue.
   f('Lat').oninput = f('Lon').oninput = () => { gps = null; say('GPSStatus', null); };
   f('Cancel').onclick = () => { if (gpsPending) return; reset(); say('Status',null); renderFuel(); };
   f('Save').onclick = async () => {
@@ -117,7 +119,7 @@ let renderFuel;
       reset();
       // OCR creates a new draft. Unknown date/type must stay empty, not today/diesel.
       for (const [k,id] of Object.entries(ids)) f(id).value = k==='plate' ? plate : k==='provider' ? (fields.provider || 'other') : k==='note' || k==='lat' || k==='lon' ? '' : (fields[k] || '');
-      f('Full').checked=false; f('Full').disabled=f('Type').value!=='diesel';
+      f('Full').checked=false; f('Full').disabled=false;
       say('Status',null); renderFuel();
       return true;
     },

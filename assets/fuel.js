@@ -47,7 +47,7 @@
       gpsAt = new Date(x.gps.at).toISOString(); accuracyM = Math.round(x.gps.accuracy);
     }
     return { id, plate, localDate, type: x.type, ml, provider: x.provider, odometer, station, address, country,
-      cents, currency, full: x.type === 'diesel' && x.full === true, latE6, lonE6, gpsAt, accuracyM, note: text(x.note, 500) };
+      cents, currency, full: x.full === true, latE6, lonE6, gpsAt, accuracyM, note: text(x.note, 500) };
   }
   function input(r) {
     return { plate: r.plate, localDate: r.localDate, type: r.type, liters: String(r.ml / 1000), provider: r.provider,

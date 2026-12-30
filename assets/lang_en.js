@@ -3,6 +3,10 @@
    EN/PL are working translations: legal and tax wording needs a native-speaker review. */
 I18n.register("en", {
   strings: {
+    "receipt.typeConflict": "OCR variants disagree on fuel type. Select it manually.",
+    "receipt.diagnostic": "OCR diagnostic text",
+    "receipt.diagnosticNote": "Local text, not saved. Variants are separated by lines. Share only lines about fuel and litres; check for personal data and card identifiers.",
+    "receipt.diagnosticClear": "Clear text",
     "receipt.title": "Receipt scan",
     "receipt.instructions": "One receipt per photo, flat and without glare. Verify extracted fields before saving. Card numbers are not stored.",
     "receipt.camera": "Take photo",
@@ -50,7 +54,7 @@ I18n.register("en", {
     "fuel.country": "Country (ISO code, e.g. BE)",
     "fuel.total": "Receipt total (optional)",
     "fuel.currency": "Currency (e.g. EUR)",
-    "fuel.full": "Diesel tank filled up",
+    "fuel.full": "Full tank",
     "fuel.lat": "Latitude",
     "fuel.lon": "Longitude",
     "fuel.gps": "Get GPS coordinates",

@@ -7,12 +7,12 @@ android {
     defaultConfig {
         // CI uses an isolated package because its ephemeral signing key cannot update
         // earlier test builds. Normal builds retain the original app ID.
-        applicationId (project.hasProperty('fleetSideBySide') ? 'org.tacholab.app.fleet.test03' : 'org.tacholab.app.fleet')
-        manifestPlaceholders = [fleetLabel: project.hasProperty('fleetSideBySide') ? 'TachoTrace Fleet 0.3 Test' : 'TachoTrace Fleet']
+        applicationId (project.hasProperty('fleetSideBySide') ? 'org.tacholab.app.fleet.test04' : 'org.tacholab.app.fleet')
+        manifestPlaceholders = [fleetLabel: project.hasProperty('fleetSideBySide') ? 'TachoTrace Fleet 0.4 Test' : 'TachoTrace Fleet']
         minSdk 27
         targetSdk 34
-        versionCode 3
-        versionName '0.3-fleet-ocr'
+        versionCode 4
+        versionName '0.4-fleet-ocr'
         ndk { abiFilters 'arm64-v8a' }
     }
     compileOptions {

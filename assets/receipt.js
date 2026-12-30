@@ -2,7 +2,7 @@
 // Conservative parser for OCR text from DKV/Esso and AS24. Never stores raw text, card numbers,
 // terminal identifiers or guessed fields; returns an editable draft, not a Fuel record.
 (function(root) {
-  function folded(s) { return s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+  function folded(s) { return s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ł/g,'l'); }
   const dec = '(\\d{1,4}[.,]\\s*\\d{1,3})';
   const datePattern = /\b(\d{2})[.\/-](\d{2})[.\/-](\d{4}|\d{2})\b/g;
   function localDate(m) {
@@ -21,7 +21,22 @@
     const lines=String(input||'').slice(0,32000).split(/\r?\n/).map(x=>x.replace(/[\u0000-\u001f\u007f]/g,' ').trim()).filter(Boolean);
     const f=lines.map(folded), whole=f.join('\n'), fields={}, warnings=[];
     const asHeads=f.map((x,i)=>/^as\s*24\s+[\p{L}]/u.test(x)?i:-1).filter(i=>i>=0);
-    const fuelTypes=unique(f.flatMap(x=>[/\b(?:lkw\s+)?diesel\b|\bdie_\d+\b/.test(x)?'diesel':null,/\bad\s*blue\b|\badb_\d+\b/.test(x)?'adblue':null]));
+    // Diesel/AdBlue names and AS24 pump product codes are independent evidence.
+    // OCR may insert punctuation/spaces or read the letter I as 1/l.
+    const fuelTypes=unique(f.flatMap(x=>{
+      const compact=x.replace(/[\s._:|\-]+/g,'');
+      const pump=/\b(?:nr\s+dystrybut\w*|pump\s*(?:no|number)?|distribut\w*)\b/.test(x);
+      return [
+        /\bd[il1][e3][s5][e3][l1i]\b|\bgasoil\b|\bgazole\b/.test(x) ||
+          /^(?:[*#~–—-]*d[il1]?[e3][s5][e3][l1i][*#~–—-]*)$/.test(compact) ||
+          /\bd[il1]e[_\s-]*\d{1,3}\b/.test(x) ||
+          (pump&&/\bd[il1]e\b/.test(x)) ? 'diesel':null,
+        /\bad[\s._-]*b[l1i]ue\b/.test(x) ||
+          /^(?:[*#~–—-]*adb[l1i]ue[*#~–—-]*)$/.test(compact) ||
+          /\badb[_\s-]*\d{1,3}\b/.test(x) ||
+          (pump&&/\badb\b/.test(x)) ? 'adblue':null
+      ];
+    }));
     const allDates=[];
     for (let i=0;i<lines.length;i++) {
       for (const m of lines[i].matchAll(datePattern)) {
@@ -52,9 +67,16 @@
     });
     const odo=unique(odos); if(odo.length===1) { fields.odometer=odo[0]; warnings.push('odometerVerify'); } else if(odo.length>1) warnings.push('odometerConflict');
     const vols=[], prices=[], totals=[];
-    // AS24's quantity label, unit and number may be split into separate OCR lines.
-    // Accept only a bounded, labelled sequence with an explicit litre unit and decimal.
-    const quantity=new RegExp('^\\s*[*~#]?\\s*(?:quantity|quantite|[il1]\\s*[l1i]?\\s*osc|menge|lose)\\s*[:=*]?\\s*[l1|]\\s*'+dec+'\\s*[*#]?\\s*$','i');
+    // Accept OCR spacing/punctuation around a named quantity. Only AS24 may
+    // use a label without a visible L, or a standalone L before a decimal.
+    // Anchoring the whole row prevents pump, card and money values from leaking in.
+    const label='(?:quantity|quantite|[il1]\\s*[l1i]?\\s*o\\s*[s5$§]\\s*[c(]|menge|lose)';
+    const lead='^\\s*[*~#.:–—-]*\\s*', tail='\\s*[*~#.:–—-]*\\s*$';
+    const unit='(?:l|[|\\]])';
+    const qdec='(\\d{1,4}\\s*[.,]\\s*\\d{1,3})';
+    const quantity=new RegExp(lead+label+'\\s*[:=*~]?\\s*(?:'+unit+'\\s*|1\\s+)'+qdec+tail,'i');
+    const asQuantity=new RegExp(lead+label+'\\s*[:=*~]?\\s*'+qdec+'(?:\\s*'+unit+')?'+tail,'i');
+    const asUnit=new RegExp(lead+unit+'\\s*'+qdec+tail,'i');
     const zp=new RegExp('(?:\\bzp|\\bzapf\\w*)\\s*\\d{1,3}\\s+'+dec+'\\s*(?:l\\b|[\\]\\|])','i');
     const pairedVolume=new RegExp(dec+'\\s*(?:l\\b|[\\]\\|])\\s+'+dec+'\\s*(?:EUR|PLN|CZK|GBP|CHF)\\s*/','i');
     const volume=new RegExp('(?<![\\d.,])'+dec+'\\s*(?:l\\b|lit(?:er|re)s?\\b)(?!\\s*[/])','gi');
@@ -62,10 +84,10 @@
     const total=new RegExp('(?:gesamtbetrag|totalbetrag|betrag\\s+(?:eur|pln|czk|gbp|chf)|\\btotal(?:\\s+amount)?)\\s*[:=]?\\s*'+dec+'(?:\\s*(EUR|PLN|CZK|GBP|CHF))?','i');
     f.forEach((s,i)=>{
       let q=null;
-      for(let n=1;n<=3&&i+n<=f.length;n++){
+      for(let n=1;n<=4&&i+n<=f.length;n++){
         const candidate=f.slice(i,i+n).join(' ');
         // A complete quantity is preferred; no unrelated intervening labels/numbers.
-        q=candidate.match(quantity); if(q)break;
+        q=candidate.match(quantity)||(as24&&(candidate.match(asQuantity)||(fuelTypes.length===1 && candidate.match(asUnit)))); if(q)break;
       }
       q=q||lines[i].match(zp)||lines[i].match(pairedVolume);
       if(q) vols.push(num(q[1],2000.001));
@@ -123,6 +145,33 @@
     if(!fields.country)warnings.push('countryUnknown');
     return {fields,warnings:unique(warnings),unitPrice,ambiguous:false};
   }
-  root.Receipt={parse};
+  function parseCandidates(raw, alternatives=[]) {
+    const primary=parse(raw);
+    if(primary.ambiguous)return primary;
+    const valid=[primary];
+    for(const text of alternatives.slice(0,3)){
+      if(typeof text!=='string'||text===raw)continue;
+      const next=parse(text);
+      if(next.ambiguous)continue; // primary determines whether the receipt is safe to apply
+      if(['provider','localDate'].some(k=>primary.fields[k]&&next.fields[k]&&primary.fields[k]!==next.fields[k]))continue;
+      // Do not combine independent receipts: the native variants are from the same image;
+      // at least one receipt-level identifier must also agree.
+      if(!['provider','localDate','station'].some(k=>primary.fields[k]&&primary.fields[k]===next.fields[k]))continue;
+      valid.push(next);
+    }
+    const fields={...primary.fields}, warnings=primary.warnings.slice();
+    for(const [key,unknown,conflict] of [['type','typeUnknown','typeConflict'],['liters','volumeUnknown','volumeConflict']]){
+      const values=unique(valid.map(r=>r.fields[key]));
+      // An explicit quantity conflict in either matching variant is not safe to auto-fill.
+      if(values.length>1||valid.some(r=>r.warnings.includes(conflict))){
+        delete fields[key]; warnings.push(conflict);
+      }else if(values.length===1){
+        fields[key]=values[0];
+        const i=warnings.indexOf(unknown);if(i>=0)warnings.splice(i,1);
+      }
+    }
+    return {...primary,fields,warnings:unique(warnings)};
+  }
+  root.Receipt={parse,parseCandidates};
   if(typeof module!=='undefined')module.exports=root.Receipt;
 })(typeof globalThis!=='undefined'?globalThis:this);

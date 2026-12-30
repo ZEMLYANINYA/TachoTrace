@@ -3,6 +3,10 @@
    EN/PL are working translations: legal and tax wording needs a native-speaker review. */
 I18n.register("pl", {
   strings: {
+    "receipt.typeConflict": "Warianty OCR wskazują różne paliwa. Wybierz ręcznie.",
+    "receipt.diagnostic": "Tekst diagnostyczny OCR",
+    "receipt.diagnosticNote": "Tekst lokalny, bez zapisu. Warianty są rozdzielone liniami. Udostępniaj tylko wiersze z paliwem i litrami; sprawdź, czy nie zawierają danych osobowych lub numerów kart.",
+    "receipt.diagnosticClear": "Wyczyść tekst",
     "receipt.title": "Skan paragonu",
     "receipt.instructions": "Jeden paragon na zdjęciu, płasko i bez odblasków. Sprawdź odczytane pola przed zapisem. Numery kart nie są zapisywane.",
     "receipt.camera": "Zrób zdjęcie",
@@ -50,7 +54,7 @@ I18n.register("pl", {
     "fuel.country": "Kraj (kod ISO, np. BE)",
     "fuel.total": "Kwota z paragonu (opcjonalnie)",
     "fuel.currency": "Waluta (np. EUR)",
-    "fuel.full": "Tankowanie diesla do pełna",
+    "fuel.full": "Tankowanie do pełna",
     "fuel.lat": "Szerokość geograficzna",
     "fuel.lon": "Długość geograficzna",
     "fuel.gps": "Pobierz współrzędne GPS",

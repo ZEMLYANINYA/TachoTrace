@@ -74,4 +74,34 @@ assert(!R.parse(meer.replace('*Ilosc L 501.03*','*Ilosc\nL\nOPT 1234\n501,38*'))
 assert(!R.parse(meer.replace('AMSTERO AMSTRAAT 7','OTHERSTRAAT 7').replace("232' MEER",'9999 TEST')).fields.country);
 assert.equal(R.parse(a.replaceAll(/ 06:\d\d:\d\d/g,'')).fields.localDate,'2026-11-15');
 assert.equal(R.parse(a.replaceAll(/ 06:\d\d:\d\d/g,' 0X:??')).fields.localDate,'2026-11-15');
+// OCR regression variants: interrupted product labels, pump code separators,
+// unreadable unit, independent layout/contrast passes, and non-volume controls.
+for(const [heading,pump,qty,expected] of [
+  ['-- D:esel --','D1E 28','*Ilo sc : L 501 , 38*','diesel'],
+  ['-- D1eseI --','DIE-28','*Ilosc 501,38*','diesel'],
+  ['-- ?? --','DIE 28','L 501,38*','diesel'],
+  ['-- ?? --','ADB 8','*Ilo$ c L 52,68*','adblue'],
+  ['-- Ad B1ue --','ADB_8','*Quantity 52,68 L*','adblue'],
+]){
+  const altered=meer.replace('-- Diesel --',heading).replace('DIE_28',pump).replace('*Ilosc L 501.03*',qty);
+  const out=R.parse(altered);
+  assert.equal(out.fields.type,expected,heading);
+  assert.equal(out.fields.liters,expected==='diesel'?'501.38':'52.68',qty);
+}
+assert.equal(R.parse(meer.replace('*Ilosc L 501.03*','*Ilosc 1501,38*')).fields.liters,'1501.38');
+assert(!R.parse(meer.replace('*Ilosc L 501.03*','*Ilosc L EUR 501,38*')).fields.liters);
+assert(!R.parse(meer.replace('*Ilosc L 501.03*','*Ilosc L 50138*')).fields.liters);
+const degraded=meer.replace('-- Diesel --','-- ?? --').replace('DIE_28','??').replace('*Ilosc L 501.03*','??');
+const enhanced=meer.replace('*Ilosc L 501.03*','*Ilosc L 501,38*');
+const multi=R.parseCandidates(degraded,[enhanced]);
+assert.equal(multi.fields.type,'diesel');assert.equal(multi.fields.liters,'501.38');
+assert.equal(multi.fields.country,'BE');assert.equal(multi.fields.total,undefined);
+assert(!multi.warnings.includes('volumeUnknown'));
+const disagreement=R.parseCandidates(enhanced,[enhanced.replace('501,38','501,88')]);
+assert.equal(disagreement.fields.liters,undefined);assert(disagreement.warnings.includes('volumeConflict'));
+const otherType=enhanced.replace('Diesel','AdBlue').replace('DIE_28','ADB_8');
+const typeConflict=R.parseCandidates(enhanced,[otherType]);
+assert.equal(typeConflict.fields.type,undefined);assert(typeConflict.warnings.includes('typeConflict'));
+assert.equal(R.parseCandidates(degraded,[enhanced.replaceAll('15.11.2026','16.11.2026')]).fields.liters,undefined);
+assert(R.parseCandidates(a+'\n'+b,[a]).ambiguous);
 console.log('Receipt parser: all tests passed');

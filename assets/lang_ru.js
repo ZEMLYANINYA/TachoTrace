@@ -3,6 +3,10 @@
    EN/PL are working translations: legal and tax wording needs a native-speaker review. */
 I18n.register("ru", {
   strings: {
+    "receipt.typeConflict": "Разные варианты OCR дают разные виды топлива. Выбери вручную.",
+    "receipt.diagnostic": "Что прочитал OCR",
+    "receipt.diagnosticNote": "Текст локальный и не сохраняется. Варианты разделены линиями. Перед отправкой показывай только строки о топливе и литрах: проверь, нет ли личных данных и номеров карт.",
+    "receipt.diagnosticClear": "Очистить текст",
     "receipt.title": "Сканирование чека",
     "receipt.instructions": "Один чек на фото, ровно и без бликов. Проверь распознанные поля перед сохранением. Номера карт не сохраняются.",
     "receipt.camera": "Сфотографировать",
@@ -50,7 +54,7 @@ I18n.register("ru", {
     "fuel.country": "Страна (код ISO, например BE)",
     "fuel.total": "Сумма по чеку (необязательно)",
     "fuel.currency": "Валюта (например EUR)",
-    "fuel.full": "Заправка до полного бака дизеля",
+    "fuel.full": "Заправка до полного бака",
     "fuel.lat": "Широта",
     "fuel.lon": "Долгота",
     "fuel.gps": "Получить координаты GPS",
