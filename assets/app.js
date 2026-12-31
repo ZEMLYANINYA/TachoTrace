@@ -30,13 +30,14 @@ function tzLabel() {
 
 // ---------- storage ----------
 function slim(f) { const { days, blocks, signature, ...rest } = f; return rest; }
-const dddSession = DddStore.open({getItem:k=>localStorage.getItem(k)},key);
+let dddSession = DddStore.open({getItem:k=>localStorage.getItem(k)},key);
 state=dddSession.state; storageError=dddSession.error;
 if (!storageError && state.files.some(f => f.days && f.raw)) {
   const slimmed={...state,files:state.files.map(f=>f.raw?slim(f):f)};
   try { DddStore.write(localStorage,key,dddSession,slimmed); state=slimmed; } catch(e) { /* retain original */ }
 }
 function save(next) {
+  if(storageError){UI.alert(T('recovery.locked'));return false;}
   try { DddStore.write(localStorage,key,dddSession,next); state=next; view=null; return true; }
   catch (e) { UI.alert(T('save.fail', { msg: e.message })); return false; }
 }
@@ -116,6 +117,7 @@ function showFile(f) {
 function currentView() { if (!active) return null; if (!view || view.file.hash !== active.hash) view = buildView(active); return view; }
 
 function renderOverview() {
+  $('dddPartial').hidden=!storageError;
   $('empty').hidden = !!active; $('cardview').hidden = !active;
   if (!active) return;
   const v = currentView(); if (!v) return;
@@ -464,15 +466,13 @@ function covered(f) { // every date of f is also in a newer download of the same
 }
 function renderFiles() {
   const list = $('filelist'); list.replaceChildren();
-  if (storageError) {
-    list.append(el('p', T('storage.unavailable', { msg: storageError }), 'error'));
-    list.append(el('p',T('ddd.locked'),'note'));
-    if(dddSession.raw!==null&&dddSession.raw.length>0){
-      const recovery=el('button',T('ddd.recovery'));
-      recovery.onclick=()=>{location.href='tachotrace://ddd-recovery-export';};
-      list.append(recovery);
-    }
-  }
+  $('clearall').disabled=!!storageError;
+  $('picker').disabled=!!storageError;
+  LedgerRecovery.panel(list,key,dddSession,()=>{
+    dddSession=DddStore.open(localStorage,key);
+    state=dddSession.state;storageError=dddSession.error;active=null;view=null;
+    parsedCache.clear();recCache.clear();
+  });
   if (!state.files.length) list.append(el('p', T('file.none'), 'muted'));
   for (const f of state.files.slice().reverse()) {
     const r = el('div', undefined, 'filemeta');
@@ -482,7 +482,7 @@ function renderFiles() {
     const c = covered(f); if (c) r.append(el('p', T('file.covered', { name: c.name }), 'note'));
     r.append(el('p', 'SHA-256: ' + f.hash, 'muted'));
     const buttons = el('div', undefined, 'filebuttons'), open = el('button', T('common.open')), del = el('button', T('common.delete'));
-    open.onclick = () => showFile(f);
+    open.onclick = () => showFile(f); del.disabled=!!storageError;
     del.onclick = async () => {
       if ((await UI.confirm(T('file.confirmDelete'), T('common.delete'))) && save({ ...state, files: state.files.filter(x => x.hash !== f.hash) })) {
         parsedCache.delete(f.hash); recCache.delete(f.hash); if (typeof clearDDDSummary === 'function') clearDDDSummary();
@@ -497,6 +497,7 @@ function renderFiles() {
 }
 
 $('clearall').onclick = async () => {
+  if(storageError)return;
   if ((await UI.confirm(T('settings.confirmAll'), T('settings.btn1'))) && save({ files: [] })) {
     active = null; parsedCache.clear(); recCache.clear(); renderOverview(); renderFiles();
     if (typeof clearDDDSummary === 'function') clearDDDSummary();
@@ -506,6 +507,7 @@ $('clearall').onclick = async () => {
 
 // one-time metadata fill for files imported by 0.4.x (card, period, download time from the file name)
 (function fillMeta() {
+  if(storageError)return;
   let changed = false;
   const files = state.files.map(f => {
     if (f.dayCount && f.first) return f;
@@ -515,7 +517,7 @@ $('clearall').onclick = async () => {
     return { ...f, generation: p.generation, card: p.card || null, first: p.days[0].date, last: p.days[p.days.length - 1].date, dayCount: p.days.length,
       downloadedAt: dl || null, dlSource: f.dlSource || (dl ? 'name' : null) };
   });
-  if (changed) { state = { ...state, files }; try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) { /* retried on next save */ } }
+  if (changed) { const next={...state,files}; try { DddStore.write(localStorage,key,dddSession,next); state=next; } catch (e) { /* retried on next save */ } }
 })();
 if (state.files.length) { const last = state.files[state.files.length - 1]; active = withDays(last); if (active) { day = (currentView() || { local: [1] }).local.length - 1; if (UI.get('view') === 'days' || UI.get('view') === 'weeks') viewMode = UI.get('view'); } }
 renderOverview(); renderFiles();

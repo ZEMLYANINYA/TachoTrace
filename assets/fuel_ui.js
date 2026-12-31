@@ -6,7 +6,8 @@ let renderFuel;
   let rows = [], unavailable = false, editing = null, gps = null, gpsPending = false, exportPending = false, exportCsv = null, shownFuel = 40;
   const say = (id, key) => UI.say('fuel' + id, key ? () => T('fuel.' + key) : null);
   const knownError = e => I18n.has('fuel.' + e.message) ? e.message : 'storage';
-  try { rows = Fuel.load(localStorage); } catch (e) { unavailable = true; say('Status', 'storage'); }
+  let fuelSession=Fuel.open(localStorage);
+  rows=fuelSession.state.rows;unavailable=!!fuelSession.error;
   function localNow() {
     const d = new Date();
     return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,10);
@@ -49,13 +50,13 @@ let renderFuel;
   const vol = ml => I18n.num(ml/1000, { maximumFractionDigits: 3 }) + ' L';
   renderFuel = function () {
     rebuildPlates(); const list = f('List'), sum = f('Summary'); list.replaceChildren(); sum.replaceChildren();
+    LedgerRecovery.panel(sum,Fuel.KEY,fuelSession,()=>{fuelSession=Fuel.open(localStorage);rows=fuelSession.state.rows;unavailable=!!fuelSession.error;reset();});
     let data;
     try { data = selected(); } catch (e) { sum.append(el('p',T('fuel.' + knownError(e)),'error')); f('Export').disabled = true; f('More').hidden = true; return; }
-    const totals = Fuel.totals(data), estimates = Fuel.consumption(rows);
+    const totals = Fuel.totals(data), estimates = unavailable ? new Map() : Fuel.consumption(rows);
     sum.append(el('p', T('fuel.count', {n:data.length})), kv(T('fuel.diesel'), vol(totals.diesel)), kv('AdBlue', vol(totals.adblue)));
     for (const cur of Object.keys(totals.costs).sort()) sum.append(kv(cur, I18n.num(totals.costs[cur]/100,{minimumFractionDigits:2,maximumFractionDigits:2})));
-    f('Save').disabled = unavailable || gpsPending; f('Export').disabled = unavailable || !data.length || exportPending;
-    if (unavailable) sum.append(el('p', T('fuel.storage'), 'error'));
+    f('Save').disabled = unavailable || gpsPending; f('Export').disabled = !data.length || exportPending;
     if (!data.length) list.append(el('p',T('fuel.empty'),'muted'));
     for (const r of data.slice(0, shownFuel)) {
       const node = el('div', undefined, 'journal-entry');
@@ -107,7 +108,7 @@ let renderFuel;
     location.href = 'tachotrace://fuel-location';
   };
   f('Export').onclick = () => {
-    if (unavailable || exportPending) return;
+    if (exportPending) return;
     try {
       exportCsv = Fuel.csv(selected()); exportPending = true; say('ExportStatus','exportWaiting'); renderFuel();
       location.href = 'tachotrace://fuel-export';

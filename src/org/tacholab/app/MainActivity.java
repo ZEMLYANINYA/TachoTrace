@@ -114,10 +114,13 @@ public class MainActivity extends Activity {
     }
 
     private boolean recoveryExport;
-    private String exportObject(){return recoveryExport?"window.FleetDdd":"window.FleetFuel";}
-    private String exportMethod(String suffix){return exportObject()+"&&"+exportObject()+"."+(recoveryExport?"recovery":"export")+suffix;}
+    private String exportObject(){return recoveryExport?"window.FleetRecovery":"window.FleetFuel";}
+    private String exportMethod(String suffix){return exportObject()+"&&"+exportObject()+"."+"export"+suffix;}
     private void requestExport(boolean recovery) {
-        if (exportBusy) return;
+        if (exportBusy) {
+            if(recovery!=recoveryExport)eval((recovery?"window.FleetRecovery":"window.FleetFuel")+".exportResult('exportFailed')");
+            return;
+        }
         exportBusy = true; recoveryExport=recovery;
         web.evaluateJavascript(exportMethod("Length")+"()", value -> {
             try {
@@ -138,8 +141,8 @@ public class MainActivity extends Activity {
                 exportBytes = bytes;
                 Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
-                i.setType(recoveryExport?"text/plain":"text/csv");
-                i.putExtra(Intent.EXTRA_TITLE, recoveryExport?"tachotrace-ddd-recovery.txt":"tachotrace-fuel.csv");
+                i.setType(recoveryExport?"application/json":"text/csv");
+                i.putExtra(Intent.EXTRA_TITLE, recoveryExport?"tachotrace-ledger-recovery.json":"tachotrace-fuel.csv");
                 startActivityForResult(i, EXPORT);
             } catch (Exception e) { finishExport("exportFailed"); }
             return;

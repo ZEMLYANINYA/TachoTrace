@@ -3,6 +3,18 @@
    EN/PL are working translations: legal and tax wording needs a native-speaker review. */
 I18n.register("en", {
   strings: {
+    "receipt.volumeAmbiguous": "A space may separate thousands or a pump number. Check the receipt and enter litres manually.",
+    "receipt.totalAmbiguous": "Ambiguous amount with a space. Check the receipt and enter the amount manually.",
+    "recovery.locked": "Ledger is damaged. Writes are locked; valid records are read-only.",
+    "recovery.partial": "Quarantined records: {n}. Displayed data are incomplete; results are not a complete ledger.",
+    "recovery.unreadable": "Could not decode the ledger structure. The original string is unchanged.",
+    "recovery.start": "Recover valid records",
+    "recovery.confirm": "Recover the ledger using valid records? Damaged records will be excluded but the exact original string remains in the exported copy and a separate key. Before DDD recovery, save important originals from the archive.",
+    "recovery.exportSaved": "Copy saved. Check the file, then recover valid records if needed.",
+    "recovery.exportCancelled": "Export cancelled. Ledger unchanged.",
+    "recovery.exportFailed": "Could not save the copy. Ledger unchanged.",
+    "recovery.restored": "Ledger recovered. Original data is retained separately.",
+    "recovery.failed": "Recovery did not complete: check available space and the exported copy. Do not clear application data.",
     "ble.archive": "Original DDD archive",
     "ble.archiveNote": "BLE originals are kept separately. Clearing the ledger does not delete them; delete only in the archive.",
     "ddd.locked": "Ledger writes are locked. Original data is not overwritten. Export the damaged ledger for recovery.",

@@ -3,6 +3,18 @@
    EN/PL are working translations: legal and tax wording needs a native-speaker review. */
 I18n.register("pl", {
   strings: {
+    "receipt.volumeAmbiguous": "Spacja może oddzielać tysiące lub numer dystrybutora. Sprawdź paragon i wpisz litry ręcznie.",
+    "receipt.totalAmbiguous": "Niejednoznaczna kwota ze spacją. Sprawdź paragon i wpisz kwotę ręcznie.",
+    "recovery.locked": "Rejestr jest uszkodzony. Zapis zablokowany; poprawne wpisy są dostępne tylko do odczytu.",
+    "recovery.partial": "Odizolowane wpisy: {n}. Wyświetlane dane są niepełne; wyniki nie stanowią pełnego rejestru.",
+    "recovery.unreadable": "Nie można odczytać struktury rejestru. Oryginalny zapis nie został zmieniony.",
+    "recovery.start": "Odzyskaj poprawne wpisy",
+    "recovery.confirm": "Odzyskać rejestr z poprawnych wpisów? Uszkodzone wpisy zostaną pominięte, ale oryginalny zapis pozostanie w wyeksportowanej kopii i pod osobnym kluczem. Przed odzyskaniem DDD zapisz ważne oryginały z archiwum.",
+    "recovery.exportSaved": "Kopia zapisana. Sprawdź plik, a następnie odzyskaj poprawne wpisy w razie potrzeby.",
+    "recovery.exportCancelled": "Eksport anulowany. Rejestr bez zmian.",
+    "recovery.exportFailed": "Nie udało się zapisać kopii. Rejestr bez zmian.",
+    "recovery.restored": "Rejestr odzyskany. Oryginalne dane zachowano osobno.",
+    "recovery.failed": "Odzyskiwanie nie zostało zakończone. Sprawdź wolne miejsce i kopię. Nie usuwaj danych aplikacji.",
     "ble.archive": "Archiwum oryginałów DDD",
     "ble.archiveNote": "Oryginały BLE są przechowywane osobno. Czyszczenie dziennika ich nie usuwa; usuwanie tylko w archiwum.",
     "ddd.locked": "Zapis dziennika zablokowany. Dane źródłowe nie są nadpisywane. Wyeksportuj uszkodzony dziennik.",

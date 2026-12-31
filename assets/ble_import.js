@@ -50,9 +50,6 @@
   savePending().onclick=()=>{location.href='tachotrace://ddd-ble-save';};
   root.FleetDdd={
     nativeAvailable(){native.hidden=false;},
-    recoveryLength(){return dddSession.raw===null?0:dddSession.raw.length;},
-    recoveryChunk(start,end){return dddSession.raw===null?'':dddSession.raw.slice(start,end);},
-    recoveryResult(status){UI.say('importstatus',()=>T('ddd.'+status));},
     begin(name,size,at) {retry().hidden=true;savePending().hidden=true;UI.say('importstatus',()=>T('ble.busy'));return r.begin(name,size,at);},
     append:r.append, finish:r.finish, state:r.state,
     recovered(){retry().hidden=true;savePending().hidden=true;},

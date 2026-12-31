@@ -29,6 +29,33 @@
     return str.split(m[2]).join('');
   }
   function unique(values) {return [...new Set(values.filter(x=>x!=null&&x!==''))];}
+  // Space-grouped digits can be either thousands or a preceding item/pump number.
+  // Never pick a candidate merely because the other exceeds our validation range.
+  function numberOptions(raw,max,zero=false){
+    const value=num(raw,Infinity,zero);
+    if(value===null)return [];
+    const m=String(raw).trim().match(/^\d{1,3}[ \u00a0\u202f]+([1-9]\d{2}\s*[.,]\s*\d{1,3})$/);
+    if(!m)return Number(value)<max?[value]:[];
+    const tail=num(m[1],Infinity,zero);
+    return unique([value,tail]);
+  }
+  function meet(groups){
+    if(!groups.length)return [];
+    return unique(groups[0]).filter(v=>groups.every(g=>g.includes(v)));
+  }
+  const stationBrand=/^(?:autohof|esso|shell|omv|orlen|aral|bp|totalenergies|circle\s*k)(?:\s|$)/i;
+  const merchantEntity=/(?:\bgmbh\b|\bag\b|\bsarl\b|\bs\.?\s*a\.?\s*$|\bsp\.?\s*z\s*o\.?\s*o\.?|\bb\.?v\.?\s*$|\bltd\b|\binc\b)/i;
+  function headerPositions(lines){
+    const heads=[];
+    for(let i=0;i<lines.length;i++){
+      if(!stationBrand.test(lines[i])||merchantEntity.test(lines[i]))continue;
+      // A compound Autohof/brand heading is one station, not two receipts.
+      if(heads.length&&/^autohof\b/.test(lines[heads[heads.length-1]])&&
+         /^(?:esso|shell|omv|aral|bp)$/.test(lines[i])&&i===heads[heads.length-1]+1)continue;
+      heads.push(i);
+    }
+    return heads;
+  }
   function parse(input) {
     const lines=String(input||'').slice(0,32000).split(/\r?\n/).map(x=>x.replace(/[\u0000-\u001f\u007f]/g,' ').trim()).filter(Boolean);
     const f=lines.map(folded), whole=f.join('\n'), fields={}, warnings=[];
@@ -58,9 +85,14 @@
       }
     }
     const distinctDays=unique(allDates.map(x=>x.d.slice(0,10)));
-    const stationHeads=f.filter(x=>/^(?:autohof|esso|shell|omv)\s+\p{L}/u.test(x));
-    const repeated=['rechnung','kundenbeleg','gesamtbetrag'].some(label=>f.filter(x=>new RegExp('^\\s*[*#]*\\s*'+label+'\\b').test(x)).length>1);
-    if(asHeads.length>1||stationHeads.length>1||repeated||fuelTypes.length>1||distinctDays.length>1) return {fields:{},warnings:['multipleReceipts'],ambiguous:true};
+    const stationHeads=headerPositions(f);
+    const repeated=['rechnung','kundenbeleg','paragon','receipt'].some(label=>f.filter(x=>new RegExp('^\\s*[*#]*\\s*'+label+'\\s*$').test(x)).length>1);
+    // Receipt IDs can differ between a sale and its card-payment slip. Within
+    // the sale section, multiple distinct IDs are evidence of multiple receipts.
+    const paymentAt=f.findIndex(x=>/^\s*[*#]*\s*kundenbeleg\b/.test(x));
+    const receiptIds=unique(f.slice(0,paymentAt<0?f.length:paymentAt).map(x=>x.match(/\b(?:beleg[.\s-]*nr\.?|receipt\s*(?:no\.?|number)|nr\s*paragonu)\s*[:#]?\s*([a-z0-9][a-z0-9/-]*)/i)?.[1]));
+    if(asHeads.length>1||stationHeads.length>1||repeated||receiptIds.length>1||fuelTypes.length>1||distinctDays.length>1||
+       (asHeads.length&&stationHeads.length)) return {fields:{},warnings:['multipleReceipts'],ambiguous:true};
     const as24=asHeads.length===1 || /\bas\s*24\b/.test(whole)&&/\b(?:opt|quantity|ilosc|paragon)\b/.test(whole);
     const dkv=/\bdkv\b/.test(whole)||/\bdky\s+selection\b/.test(whole);
     if(!/\bdkv\b/.test(whole)&&dkv) warnings.push('providerUncertain');
@@ -83,7 +115,7 @@
       }
     });
     const odo=unique(odos); if(odo.length===1) { fields.odometer=odo[0]; warnings.push('odometerVerify'); } else if(odo.length>1) warnings.push('odometerConflict');
-    const vols=[], prices=[], totals=[];
+    const vols=[], prices=[], totals=[], explicitTotals=[];
     // Accept OCR spacing/punctuation around a named quantity. Only AS24 may
     // use a label without a visible L, or a standalone L before a decimal.
     // Anchoring the whole row prevents pump, card and money values from leaking in.
@@ -94,7 +126,7 @@
     const quantity=new RegExp(lead+label+'\\s*[:=*~]?\\s*(?:'+unit+'\\s*)'+qdec+tail,'i');
     const asQuantity=new RegExp(lead+label+'\\s*[:=*~]?\\s*'+qdec+'(?:\\s*'+unit+')?'+tail,'i');
     const asUnit=new RegExp(lead+unit+'\\s*'+qdec+tail,'i');
-    const zp=new RegExp('(?:\\bzp|\\b7p|\\bzapf\\w*)\\s*\\d{1,3}\\s+'+dec+'\\s*(?:l\\b|[\\]\\|])','i');
+    const zp=new RegExp('(?:\\bzp|\\b7p|\\bzapf\\w*|\\bpumpe?|\\bsaeule|\\bsaule|\\bnr|\\bdystrybutor\\w*)\\s*\\d{1,3}\\s+'+dec+'\\s*(?:l\\b|[\\]\\|])','i');
     const token="(?<![\\d.,'’])"+dec;
     const pairedVolume=new RegExp(token+'\\s*(?:l\\b|[\\]\\|])\\s+'+dec+'\\s*(?:EUR|PLN|CZK|GBP|CHF)\\s*/','i');
     const volume=new RegExp("(?<![\\d.,'’])"+dec+'\\s*(?:l\\b|lit(?:er|re)s?\\b)(?!\\s*[/])','gi');
@@ -108,46 +140,64 @@
         q=candidate.match(quantity)||(as24&&(candidate.match(asQuantity)||(fuelTypes.length===1 && candidate.match(asUnit)))); if(q)break;
       }
       const paired=lines[i].match(pairedVolume);
-      q=q||lines[i].match(zp)||(paired&&!/\d\s+$/.test(lines[i].slice(0,paired.index))?paired:null);
+      q=q||s.match(zp)||(paired&&!/\d\s+$/.test(lines[i].slice(0,paired.index))?paired:null);
       if(q) {
         // A leading OCR '1' without an explicit unit could be a misread L.
-        if(!/^1[ \u00a0\u202f]\d{3}[.,]/.test(q[1])||/\bl\b/i.test(q[0])||q[0].includes(']')||q[0].includes('|'))vols.push(num(q[1],2000.001));
+        const opts=numberOptions(q[1],2000.001); if(opts.length)vols.push(opts);
       }
       else if(!/(?:eur|pln|czk|gbp|chf)\s*\//i.test(s)) for(const m of s.matchAll(volume)) {
-        if(!/\d\s+$/.test(s.slice(0,m.index)))vols.push(num(m[1],2000.001));
+        if(!/\d\s+$/.test(s.slice(0,m.index))){const opts=numberOptions(m[1],2000.001);if(opts.length)vols.push(opts);}
       }
-      const p=lines[i].match(price); if(p&&!/\d\s+$/.test(lines[i].slice(0,p.index))) prices.push({price:num(p[1],100),currency:p[2].toUpperCase()});
+      const p=lines[i].match(price); if(p&&!/\d\s+$/.test(lines[i].slice(0,p.index))){const opts=numberOptions(p[1],100);if(opts.length===1&&Number(opts[0])<100)prices.push({price:opts[0],currency:p[2].toUpperCase()});}
       const t=lines[i].match(total);
       if(t) {
         const c=t[2]||s.match(/\b(eur|pln|czk|gbp|chf)\b/i)?.[1];
-        const value=num(t[1],1000000,true);
-        if(c&&value!==null) totals.push({total:value,currency:c.toUpperCase()});
+        const opts=numberOptions(t[1],1000000,true).map(total=>JSON.stringify({total,currency:c?.toUpperCase()}));
+        if(c&&opts.length){totals.push(opts);explicitTotals.push(opts);}
       }
       // DKV item price is an explicit money amount next to product, not the unit price.
       if(/\b(?:lkw\s+diesel|ad\s*blue)\b/.test(s)) {
         const m=lines[i].match(new RegExp(token+'\\s*(EUR|PLN|CZK|GBP|CHF)(?!\\s*/)','i'));
-        if(m&&!/\d\s+$/.test(lines[i].slice(0,m.index))) totals.push({total:num(m[1],1000000,true),currency:m[2].toUpperCase()});
+        if(m&&!/\d\s+$/.test(lines[i].slice(0,m.index))){const opts=numberOptions(m[1],1000000,true).map(total=>JSON.stringify({total,currency:m[2].toUpperCase()}));if(opts.length)totals.push(opts);}
       }
     });
-    const v=unique(vols); if(v.length===1) fields.liters=v[0]; else warnings.push(v.length?'volumeConflict':'volumeUnknown');
-    const ts=unique(totals.filter(x=>x.total!==null).map(x=>JSON.stringify(x)));
-    if(ts.length===1) Object.assign(fields,JSON.parse(ts[0])); else if(ts.length>1) warnings.push('totalConflict');
-    const ps=unique(prices.filter(x=>x.price!==null).map(x=>JSON.stringify(x)));
-    let unitPrice=ps.length===1?JSON.parse(ps[0]):null;
+    // Repeated identical totals on one sale/payment slip are normal. Different
+    // explicit totals are not safe to combine with quantity from another slip.
+    if(explicitTotals.length>1&&!meet(explicitTotals).length)
+      return {fields:{},warnings:['multipleReceipts'],ambiguous:true};
+    let v=meet(vols), ts=meet(totals);
+    const ps=unique(prices.map(x=>JSON.stringify(x)));
+    const unitPrice=ps.length===1?JSON.parse(ps[0]):null;
+    // Resolve whitespace ambiguity only with one matching independently read
+    // amount and unit price. Never invent a total from multiplication.
+    if(unitPrice&&v.length&&ts.length&&(v.length>1||ts.length>1)){
+      const pairs=[];
+      for(const volume of v)for(const t of ts){
+        const {total,currency}=JSON.parse(t);
+        if(Number(volume)<=2000&&Number(total)<1000000&&currency===unitPrice.currency&&
+           Math.abs(Number(volume)*Number(unitPrice.price)-Number(total))<=0.03)pairs.push([volume,t]);
+      }
+      if(pairs.length===1){v=[pairs[0][0]];ts=[pairs[0][1]];}
+    }
+    if(v.length===1&&Number(v[0])<=2000)fields.liters=v[0];
+    else warnings.push(v.length>1?'volumeAmbiguous':vols.length?'volumeConflict':'volumeUnknown');
+    if(ts.length===1&&Number(JSON.parse(ts[0]).total)<1000000)Object.assign(fields,JSON.parse(ts[0]));
+    else if(ts.length>1)warnings.push('totalAmbiguous');
+    else if(totals.length)warnings.push('totalConflict');
     if(unitPrice&&fields.liters&&fields.total&&unitPrice.currency===fields.currency&&Math.abs(Number(unitPrice.price)*Number(fields.liters)-Number(fields.total))>0.03) warnings.push('priceMismatch');
     // Only the station header, never the corporate payment-slip address underneath Kundenbeleg.
     const boundary=f.findIndex(x=>/\b(?:kundenbeleg|beleg\s*[-.]?\s*nr|rechnung|paragon|receipt|date\s*:|datum\s*:|opt\s*:)\b/.test(x));
     const headEnd=boundary<0?Math.min(lines.length,7):Math.min(boundary,8);
-    const stationIndex=as24&&asHeads.length?asHeads[0]:f.findIndex((x,i)=>i<headEnd&&/\b(?:autohof|esso|shell|omv)\b/.test(x));
+    const stationIndex=as24&&asHeads.length?asHeads[0]:(stationHeads.find(i=>i<headEnd)??-1);
     const safeHeader=s=>!/[#*]{3,}|\d{7,}|(?:\d{3,}[- ]+){2,}\d{3,}/.test(s)&&!/\b(?:card|karte|karta|terminal|trace|referenz|authorization|genehmigung|fahrer|kierowca|driver|fahrzeug|pojazd|vehicle|registration|rejestracyjny|name|licznika|odometer|beleg\s*nr)\b/i.test(s);
     if(stationIndex>=0&&stationIndex<headEnd&&safeHeader(lines[stationIndex])) {
       fields.station=lines[stationIndex].slice(0,120);
       const addr=[];
       for(let i=stationIndex+1;i<headEnd;i++){
         if(/\b(?:tel|fax|tankstellen|tankstel|tel\.|www)\b/.test(f[i]))break;
-        if(/^\s*(?:esso|shell|omv)\s*$/i.test(f[i])){fields.station=(fields.station+' · '+lines[i]).slice(0,120);continue;}
+        if(/^\s*(?:esso|shell|omv|aral|bp)\s*$/i.test(f[i])){fields.station=(fields.station+' · '+lines[i]).slice(0,120);continue;}
         // Named street with house number and postal locality only.
-        if(safeHeader(lines[i])&&(/^\s*(?:[a-z]{2}-)?\d{4,5}\s+\p{L}/u.test(f[i])||/\p{L}.*\s\d{1,4}[a-z]?\s*$/u.test(f[i])))addr.push(lines[i]);
+        if(safeHeader(lines[i])&&(/^\s*(?:[a-z]{2}-)?\d{4,5}\s+\p{L}/u.test(f[i])||/(?:\b(?:rue|route|avenue|via|viale|ul\.?|ulica|calle|carretera|street|road|lane|drive|place|chaussee)\s+.*|.*(?:strasse|straße|str\.|straat|weg|stiege|allee|gasse|platz|ring|dreef|laan|plein|street|road|lane))\s+\d{1,4}[a-z]?\s*$/u.test(f[i])))addr.push(lines[i]);
       }
       if(addr.length)fields.address=addr.join(', ').slice(0,240);
       const country=addr.join(' ').match(/\b([A-Z]{2})-\d{4,5}\b/);
@@ -177,7 +227,7 @@
       if(typeof text!=='string'||text===raw)continue;
       const next=parse(text);
       if(next.ambiguous)return {fields:{},warnings:['multipleReceipts'],ambiguous:true};
-      if(['provider','localDate'].some(k=>primary.fields[k]&&next.fields[k]&&primary.fields[k]!==next.fields[k]))return {fields:{},warnings:['variantConflict'],ambiguous:true};
+      if(['provider','localDate','station','address'].some(k=>primary.fields[k]&&next.fields[k]&&folded(primary.fields[k])!==folded(next.fields[k])))return {fields:{},warnings:['variantConflict'],ambiguous:true};
       // Do not combine independent receipts: the native variants are from the same image;
       // at least one receipt-level identifier must also agree.
       if(!['provider','localDate','station'].some(k=>primary.fields[k]&&primary.fields[k]===next.fields[k]))continue;
@@ -187,7 +237,7 @@
     for(const [key,unknown,conflict] of [['type','typeUnknown','typeConflict'],['liters','volumeUnknown','volumeConflict']]){
       const values=unique(valid.map(r=>r.fields[key]));
       // An explicit quantity conflict in either matching variant is not safe to auto-fill.
-      if(values.length>1||valid.some(r=>r.warnings.includes(conflict))){
+      if(values.length>1||valid.some(r=>(r.warnings.includes(conflict)||(key==='liters'&&r.warnings.includes('volumeAmbiguous'))))){
         delete fields[key]; warnings.push(conflict);
       }else if(values.length===1){
         fields[key]=values[0];
@@ -196,7 +246,7 @@
     }
     for(const key of ['odometer','total','currency','country']){
       const values=unique(valid.map(r=>r.fields[key]));
-      if(values.length>1 || valid.some(r=>r.warnings.includes(key+'Conflict'))){
+      if(values.length>1 || valid.some(r=>(r.warnings.includes(key+'Conflict')||(key==='total'&&r.warnings.includes('totalAmbiguous'))))){
         delete fields[key]; if(key==='total'||key==='currency'){delete fields.total;delete fields.currency;}
         warnings.push('variantConflict');
       }

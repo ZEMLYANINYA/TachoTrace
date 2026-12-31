@@ -130,3 +130,32 @@ assert.equal(R.parse(a.replace('*Ilosc L 501.03*','*Ilosc 1 002,35 L*')).fields.
 assert.equal(R.parse('DKV\nDiesel 1\'002,35 L').fields.liters,'1002.35');
 assert.equal(R.parse('DKV\nOdometer reading: 123.456').fields.odometer,'123456');
 assert(R.parse('Esso Hamburg\nDKV\nDiesel 750,00 EUR\n15.11.2026\nShell Bremen\nDKV\nDiesel 310,00 L\n15.11.2026').ambiguous);
+// Recheck 033: explicit pump numbers, ambiguous whitespace, corroborated totals.
+const parseFuel=line=>R.parse('DKV\nEsso Hamburg\nDiesel\n'+line);
+for(const [line,expected] of [
+  ['Pumpe 1 350,00 L','350'],['Saeule 1 450,00 L','450'],
+  ['Pumpe 1 350,00 L 1,599 EUR/l','350'],['Zp 1 350,00 l','350'],
+  ['Diesel 1 002,35 L','1002.35'],['Diesel 1.350,00 L','1350'],
+  ['Diesel 1 350,00 L 1,599 EUR/l\nGesamtbetrag 2158,65 EUR','1350'],
+  ['Diesel 1 350,00 L 1,599 EUR/l\nGesamtbetrag 559,65 EUR','350']
+]) assert.equal(parseFuel(line).fields.liters,expected,line);
+assert.equal(R.parse(a.replace('*Ilosc L 501.03*','Nr 1 501,38 L')).fields.liters,'501.38');
+for(const text of ['Diesel 1 350,00 L','Diesel 2 350,00 L','Diesel 1 350,00 L 1,599 EUR/l']){
+  const res=parseFuel(text);assert.equal(res.fields.liters,undefined,text);assert(res.warnings.includes('volumeAmbiguous'));
+}
+assert.equal(parseFuel('LKW Diesel 1 152,92 EUR').fields.total,undefined);
+assert(parseFuel('LKW Diesel 1 152,92 EUR').warnings.includes('totalAmbiguous'));
+assert.equal(parseFuel('LKW Diesel 1 152,92 EUR\nGesamtbetrag 152,92 EUR').fields.total,'152.92');
+assert.equal(parseFuel('LKW Diesel 1 152,92 EUR\nGesamtbetrag 1152,92 EUR').fields.total,'1152.92');
+assert.equal(R.parseCandidates('DKV\nDiesel 1 350,00 L',['DKV\nDiesel 350,00 L']).fields.liters,undefined);
+// Recheck 004/035: separate receipts vs legitimate merchant + payment slip.
+for(const brand of ['ORLEN','Esso']){
+  const pair=brand+'\nTestweg 1\nRechnung\nDKV\nDiesel 310,00 L\n'+brand+'\nOtherweg 2\nDKV\nGesamtbetrag 750,00 EUR';
+  assert(R.parse(pair).ambiguous,brand);
+}
+assert.equal(R.parse('Shell Station Nord\nShell Deutschland Oil GmbH\nTestweg 3\nDKV\nDiesel 350,00 L\nGesamtbetrag 450,00 EUR\nKundenbeleg\nGesamtbetrag 450,00 EUR').fields.liters,'350');
+assert(R.parse('DKV\nDiesel 350,00 L\nGesamtbetrag 450,00 EUR\nGesamtbetrag 750,00 EUR').ambiguous);
+assert(R.parse('DKV\nBeleg-Nr. TEST001\nDiesel 350,00 L\nBeleg-Nr. TEST002\nGesamtbetrag 750,00 EUR').ambiguous);
+assert(R.parseCandidates('DKV\nShell Nord\nDiesel 350,00 L',['DKV\nShell Sued\nDiesel 350,00 L']).ambiguous);
+assert.equal(R.parse('Esso\nJan Kowalski 1234\nWX 1234\nTestweg 3\n12345 Teststadt\nDKV').fields.address,'Testweg 3, 12345 Teststadt');
+console.log('Fleet recheck OCR regressions passed');

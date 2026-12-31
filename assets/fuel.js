@@ -25,8 +25,9 @@
     return s;
   }
   function normalize(x, id) {
+    if(typeof id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(id))fail('storage');
     const plate = text(x.plate, 24).toUpperCase();
-    if (!plate || !/^[\p{L}\p{N}][\p{L}\p{N} -]*$/u.test(plate)) fail('invalidPlate');
+    if (!plate || plate.length > 24 || !/^[\p{L}\p{N}][\p{L}\p{N} -]*$/u.test(plate)) fail('invalidPlate');
     const localDate = date(x.localDate);
     if (!TYPES.includes(x.type) || !PROVIDERS.includes(x.provider)) fail('invalidType');
     const ml = decimal(x.liters, 3, 1, 2000000, 'invalidLiters');
@@ -55,21 +56,17 @@
       full: r.full, lat: r.latE6 === null ? '' : String(r.latE6 / 1e6), lon: r.lonE6 === null ? '' : String(r.lonE6 / 1e6),
       gps: r.gpsAt ? {at: Date.parse(r.gpsAt), accuracy: r.accuracyM, latE6: r.latE6, lonE6: r.lonE6} : null, note: r.note };
   }
-  function load(storage) {
-    const raw = storage.getItem(KEY);
-    if (raw === null) return [];
-    const data = JSON.parse(raw);
-    if (!data || data.version !== 1 || !Array.isArray(data.rows) || data.rows.length > MAX) fail('storage');
-    const ids = new Set();
-    return data.rows.map(r => {
-      if (!r || typeof r.id !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(r.id) || ids.has(r.id)) fail('storage');
-      ids.add(r.id);
-      // Round-trip validates numeric ranges, enums and all required fields. Reject malformed stored data rather than overwrite it.
-      const clean = normalize(input(r), r.id);
-      for (const k of Object.keys(clean)) if (clean[k] !== r[k]) fail('storage');
+  const recovery=typeof module!=='undefined'?require('./ledger_recovery'):root.LedgerRecovery;
+  function open(storage){
+    return recovery.inspect(storage,KEY,'rows',()=>({version:1,rows:[]}),
+      v=>v&&v.version===1&&Array.isArray(v.rows)&&v.rows.length<=MAX,r=>{
+      if(typeof r.id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(r.id))fail('storage');
+      const clean=normalize(input(r),r.id);
+      for(const k of Object.keys(clean))if(clean[k]!==r[k])fail('storage');
       return clean;
     });
   }
+  function load(storage){const s=open(storage);if(s.error)fail('storage');return s.state.rows;}
   function persist(storage, rows) {
     if (rows.length > MAX) fail('limit');
     storage.setItem(KEY, JSON.stringify({version: 1, rows}));
@@ -131,6 +128,6 @@
     const lines = rows.map(r => [cell(r.id),cell(r.plate),cell(r.localDate.slice(0,10)),cell(r.type),(r.ml/1000).toFixed(3),cell(r.provider),r.odometer ?? '',cell(r.station),cell(r.address),cell(r.country),r.cents === null ? '' : (r.cents/100).toFixed(2),cell(r.currency),r.full ? '1' : '0',r.latE6 === null ? '' : (r.latE6/1e6).toFixed(6),r.lonE6 === null ? '' : (r.lonE6/1e6).toFixed(6),cell(r.gpsAt),r.accuracyM ?? '',cell(r.note)].join(','));
     return '\uFEFF' + [header.join(','), ...lines].join('\r\n') + '\r\n';
   }
-  root.Fuel = {KEY, MAX, normalize, input, load, persist, duplicate, possibleDuplicate, filter, totals, consumption, csv};
+  root.Fuel = {KEY, MAX, normalize, input, open, load, persist, duplicate, possibleDuplicate, filter, totals, consumption, csv};
   if (typeof module !== 'undefined') module.exports = root.Fuel;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
