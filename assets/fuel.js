@@ -78,6 +78,22 @@
   function possibleDuplicate(rows,r) {
     return rows.some(x=>x.id!==r.id&&x.plate===r.plate&&x.type===r.type&&x.ml===r.ml&&x.localDate.slice(0,10)===r.localDate.slice(0,10));
   }
+  // Advisory only: compare with other fills of the same vehicle. Never blocks or corrects.
+  const KM_PER_DAY = 2000; // above what a double crew can drive
+  function odometerIssue(rows, r) {
+    if (r.odometer === null) return null;
+    const day = x => Date.parse(x.localDate.slice(0,10) + 'T00:00:00Z') / 86400000;
+    let worst = null;
+    for (const x of rows) {
+      if (x.id === r.id || x.plate !== r.plate || x.odometer === null) continue;
+      const days = day(r) - day(x), km = r.odometer - x.odometer;
+      // Same day has no reliable order, so only the size of the difference counts there.
+      if ((days > 0 && km < 0) || (days < 0 && km > 0) || Math.abs(km) > Math.max(1, Math.abs(days)) * KM_PER_DAY) {
+        if (!worst || Math.abs(days) < Math.abs(day(r) - day(worst))) worst = x;
+      }
+    }
+    return worst;
+  }
   function sorted(rows) { return rows.slice().sort((a,b) => a.localDate.localeCompare(b.localDate) || a.id.localeCompare(b.id)); }
   function filter(rows, plate, from, to) {
     if (from && to && from > to) fail('invalidPeriod');
@@ -128,6 +144,6 @@
     const lines = rows.map(r => [cell(r.id),cell(r.plate),cell(r.localDate.slice(0,10)),cell(r.type),(r.ml/1000).toFixed(3),cell(r.provider),r.odometer ?? '',cell(r.station),cell(r.address),cell(r.country),r.cents === null ? '' : (r.cents/100).toFixed(2),cell(r.currency),r.full ? '1' : '0',r.latE6 === null ? '' : (r.latE6/1e6).toFixed(6),r.lonE6 === null ? '' : (r.lonE6/1e6).toFixed(6),cell(r.gpsAt),r.accuracyM ?? '',cell(r.note)].join(','));
     return '\uFEFF' + [header.join(','), ...lines].join('\r\n') + '\r\n';
   }
-  root.Fuel = {KEY, MAX, normalize, input, open, load, persist, duplicate, possibleDuplicate, filter, totals, consumption, csv};
+  root.Fuel = {KEY, MAX, normalize, input, open, load, persist, duplicate, possibleDuplicate, odometerIssue, filter, totals, consumption, csv};
   if (typeof module !== 'undefined') module.exports = root.Fuel;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

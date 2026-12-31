@@ -96,6 +96,14 @@ let renderFuel;
         if(!yes)return;
         if(Fuel.duplicate(rows,r))throw Error('duplicate');
       }
+      const other = Fuel.odometerIssue(rows,r);
+      if (other) {
+        f('Save').disabled=true;
+        const yes=await UI.confirm(T('fuel.odometerSuspect',{value:r.odometer,other:other.odometer,date:other.localDate.slice(0,10)}),T('fuel.save'));
+        f('Save').disabled=false;
+        if(!yes)return;
+        if(Fuel.duplicate(rows,r))throw Error('duplicate');
+      }
       if (persist([...rows.filter(x => x.id !== id),r])) { reset(); say('Status','saved'); renderFuel(); }
     } catch (e) { say('Status',knownError(e)); }
   };

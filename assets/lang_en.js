@@ -102,6 +102,7 @@ I18n.register("en", {
     "fuel.estimate": "Consumption (estimate)",
     "fuel.count": "Records: {n}",
     "fuel.empty": "No refuellings yet.",
+    "fuel.odometerSuspect": "Odometer {value} does not fit the entry of {date}: {other}. Check the receipt. Save anyway?",
     "fuel.saved": "Refuelling saved.",
     "fuel.deleted": "Refuelling deleted.",
     "fuel.deleteConfirm": "Delete this refuelling?",

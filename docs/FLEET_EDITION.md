@@ -105,3 +105,11 @@ Baseline: b5aad313a5eb001bf8b910f91894cbea4d51b3f7. Keep this branch isolated; d
 - CI runs new parser/recovery regressions and a browser test with synthetic SAF results. Device-level SAF/GPS/ML Kit/BLE, Android lifecycle, signature continuity and independent re-audit remain required. Prior UI contract's unrelated unused legacy keys remain.
 - The CI test package is org.tacholab.app.fleet.test07. No automatic migration between isolated test APKs; save/export earlier data and do not uninstall previous builds without backup.
 - Other open findings (including 005 structural separation, 012 plate identity, 016 CSV locale profile, general backup/restore, stable signing and pilot controls) are outside this patch and remain open. No corporate pilot approval.
+
+## 0.8 field-scan fixes
+
+- AS24 footer slogan is no longer counted as a second station header (it blanked the whole draft).
+- `AS 2+` is read as `AS 24`; a split `readi ng` and a digit glued before `Odometer` are accepted; a space inside a date is tolerated.
+- Receipt date may come from a matching OCR variant.
+- Saving warns when the odometer does not fit other fills of the same vehicle (backwards, or more than 2000 km per day). Advisory only.
+- CI test package is org.tacholab.app.fleet.test08; earlier test apps keep their own data.

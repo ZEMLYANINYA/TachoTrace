@@ -5,7 +5,7 @@
   function folded(s) { return s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ł/g,'l'); }
   const integer = "(?:\\d{1,3}(?:[ \\u00a0\\u202f.,'’]\\d{3})+|\\d{1,6})";
   const dec = '('+integer+'\\s*[.,]\\s*\\d{1,3})(?![\\d.,])';
-  const datePattern = /\b(\d{2})[.\/-](\d{2})[.\/-](\d{4}|\d{2})\b/g;
+  const datePattern = /\b(\d{2})[.\/-](\d{2})(?:[\/-]|\. ?)(\d{4}|\d{2})\b/g;
   function localDate(m) {
     const y = m[3].length===2 ? '20'+m[3] : m[3];
     if (y<'2000'||y>'2099') return null;
@@ -57,9 +57,9 @@
     return heads;
   }
   function parse(input) {
-    const lines=String(input||'').slice(0,32000).split(/\r?\n/).map(x=>x.replace(/[\u0000-\u001f\u007f]/g,' ').trim()).filter(Boolean);
+    const lines=String(input||'').slice(0,32000).replace(/\bAS\s*2\+/g,'AS 24').split(/\r?\n/).map(x=>x.replace(/[\u0000-\u001f\u007f]/g,' ').trim()).filter(Boolean);
     const f=lines.map(folded), whole=f.join('\n'), fields={}, warnings=[];
-    const asHeads=f.map((x,i)=>/^as\s*24\s+[\p{L}]/u.test(x)?i:-1).filter(i=>i>=0);
+    const asHeads=f.map((x,i)=>/^as\s*24\s+[\p{L}]/u.test(x)&&!/^as\s*24\s+(?:bonne|have)\b/.test(x)?i:-1).filter(i=>i>=0);
     // Diesel/AdBlue names and AS24 pump product codes are independent evidence.
     // OCR may insert punctuation/spaces or read the letter I as 1/l.
     const fuelTypes=unique(f.flatMap(x=>{
@@ -106,8 +106,10 @@
     if(!fields.localDate) warnings.push('dateUnknown');
     // Odometer is taken only from named fields (never OPT, card, terminal or pump number).
     const odos=[];
-    f.forEach((s,i)=>{
-      const m=s.match(/\b(?:km\s*[:=]|odometer\s+reading\s*[:=]?|(?:stan\s+)?licznika\s*[:=]|kilometerstand\s*[:=]?)\s*(.*)$/);
+    f.forEach((line,i)=>{
+      // OCR may break the label into two rows: "Odometer" / "readi ng : 680224".
+      const s=/^readi\s?ng\b/.test(line)&&/(?<![a-z])odometer$/.test(f[i-1]||'')?'odometer '+line:line;
+      const m=s.match(/(?:\bkm\s*[:=]|(?<![a-z])odometer\s+readi\s?ng\s*[:=]?|\b(?:stan\s+)?licznika\s*[:=]|kilometerstand\s*[:=]?)\s*(.*)$/);
       if(m){
         const raw=(m[1].trim()||f[i+1]||'').replace(/\s*km\s*$/,'').trim();
         const v=integerValue(raw);
@@ -244,6 +246,8 @@
         const i=warnings.indexOf(unknown);if(i>=0)warnings.splice(i,1);
       }
     }
+    const days=unique(valid.map(r=>r.fields.localDate));
+    if(days.length===1){fields.localDate=days[0];const i=warnings.indexOf('dateUnknown');if(i>=0)warnings.splice(i,1);}
     for(const key of ['odometer','total','currency','country']){
       const values=unique(valid.map(r=>r.fields[key]));
       if(values.length>1 || valid.some(r=>(r.warnings.includes(key+'Conflict')||(key==='total'&&r.warnings.includes('totalAmbiguous'))))){

@@ -159,3 +159,19 @@ assert(R.parse('DKV\nBeleg-Nr. TEST001\nDiesel 350,00 L\nBeleg-Nr. TEST002\nGesa
 assert(R.parseCandidates('DKV\nShell Nord\nDiesel 350,00 L',['DKV\nShell Sued\nDiesel 350,00 L']).ambiguous);
 assert.equal(R.parse('Esso\nJan Kowalski 1234\nWX 1234\nTestweg 3\n12345 Teststadt\nDKV').fields.address,'Testweg 3, 12345 Teststadt');
 console.log('Fleet recheck OCR regressions passed');
+// 0.8 field scans of AS24 Meer (synthetic lines; no card, terminal or transaction data).
+{
+const meer=['AS24','AS 24 MEER','AMSTERJAMSTRAAT 7','2321 MEER','Paragon'];
+const scan=a=>a.join('\n');
+const footer=R.parse(scan([...meer,'data: 28.12. 2026 06:47:36','-- Diesel --','*Ilosc L 580,03*','AS24 Bonne route avec AS 24']));
+assert(!footer.ambiguous,'footer slogan is not a second station');
+assert.equal(footer.fields.localDate,'2026-12-28');
+assert.equal(footer.fields.liters,'580.03');
+const plus=R.parse(scan(['AS24','AS 2+ MEER','AMSTERJAMSTRAAT 7','2321 MEER','Paragon','-- Diesel --','*Ilosc L 580,03*']));
+assert.equal(plus.fields.station,'AS 24 MEER');
+assert.equal(plus.fields.country,'BE');
+for(const odo of [['2Odometer readi ng 680224'],['Odometer','readi ng : 680224']])
+  assert.equal(R.parse(scan([...meer,...odo,'--AdBlue --','*Quantity 52,68*'])).fields.odometer,'680224');
+assert.equal(R.parseCandidates(scan([...meer,'data: 28.12.2126','-- Diesel --']),[scan([...meer,'data: 28.12.2026','-- Diesel --'])]).fields.localDate,'2026-12-28');
+console.log('Field scan 0.8 regressions passed');
+}

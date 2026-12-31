@@ -102,6 +102,7 @@ I18n.register("pl", {
     "fuel.estimate": "Spalanie (szacunek)",
     "fuel.count": "Wpisy: {n}",
     "fuel.empty": "Brak tankowań.",
+    "fuel.odometerSuspect": "Przebieg {value} nie pasuje do wpisu z {date}: {other}. Sprawdź paragon. Zapisać mimo to?",
     "fuel.saved": "Tankowanie zapisane.",
     "fuel.deleted": "Tankowanie usunięte.",
     "fuel.deleteConfirm": "Usunąć to tankowanie?",

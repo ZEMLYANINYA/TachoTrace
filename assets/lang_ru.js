@@ -102,6 +102,7 @@ I18n.register("ru", {
     "fuel.estimate": "Расход (оценка)",
     "fuel.count": "Записей: {n}",
     "fuel.empty": "Заправок пока нет.",
+    "fuel.odometerSuspect": "Одометр {value} не сходится с записью за {date}: {other}. Сверь с чеком. Всё равно сохранить?",
     "fuel.saved": "Заправка сохранена.",
     "fuel.deleted": "Заправка удалена.",
     "fuel.deleteConfirm": "Удалить эту заправку?",

@@ -54,3 +54,16 @@ assert(!F.consumption([dateOnly,d,e]).has('c'));
 assert(F.csv([r,dateOnly]).includes('receipt_local_date,'));
 assert(!F.csv([r,dateOnly]).includes('T13:03'));
 console.log('Fuel ledger: all tests passed');
+// Odometer plausibility (advisory).
+{
+  const row=(id,localDate,odometer)=>F.normalize({...base,localDate,odometer},id);
+  const good=row('g','2026-12-01','680224');
+  assert.equal(F.odometerIssue([good],row('n','2026-12-28','687135')),null);
+  assert.equal(F.odometerIssue([good],row('s','2026-12-01','680224')),null);
+  assert.equal(F.odometerIssue([good],row('o','2026-12-01','630224')).id,'g');
+  assert.equal(F.odometerIssue([row('b','2026-12-01','630224')],row('n','2026-12-28','687135')).id,'b');
+  assert.equal(F.odometerIssue([good],row('low','2026-12-28','679000')).id,'g');
+  assert.equal(F.odometerIssue([good],row('early','2026-11-20','681000')).id,'g');
+  assert.equal(F.odometerIssue([good],row('g','2026-12-01','630224')),null); // editing itself
+  console.log('Odometer plausibility tests passed');
+}
