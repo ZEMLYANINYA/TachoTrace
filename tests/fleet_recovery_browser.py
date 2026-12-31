@@ -27,7 +27,8 @@ with sync_playwright() as pw:
     page.reload()
     # Desktop Chrome otherwise shows an external-protocol modal. Substitute
     # only navigation, not the export state, snapshot or restoration logic.
-    page.evaluate("window.mockNativeRequests=0; LedgerRecovery.requestNativeExport=()=>{window.mockNativeRequests++}")
+    page.evaluate("() => { window.mockNativeRequests=0; LedgerRecovery.requestNativeExport=()=>{window.mockNativeRequests++}; }")
+    assert page.evaluate("window.mockNativeRequests")==0
     def controls(tab, container):
         page.locator(f'nav [data-go="{tab}"]').click()
         return (page.locator(container+' [data-recovery-action="export"]'),
@@ -42,10 +43,12 @@ with sync_playwright() as pw:
     expect(page.locator('#picker')).to_be_disabled()
     expect(restore).to_be_disabled()
     out.click(); check_export(DDD,raw_d)
+    assert page.evaluate('window.mockNativeRequests')==1
     page.evaluate("FleetRecovery.exportResult('exportCancelled')")
     expect(restore).to_be_disabled()
     assert page.evaluate('(k)=>localStorage.getItem(k)', DDD)==raw_d
     out.click(); check_export(DDD,raw_d)
+    assert page.evaluate('window.mockNativeRequests')==2
     page.evaluate("FleetRecovery.exportResult('exportSaved')")
     expect(restore).to_be_enabled()
     restore.click()
