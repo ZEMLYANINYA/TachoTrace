@@ -59,6 +59,9 @@
   let pending=null, repairing=false;
   const exported=new Map(), statuses=new Map();
   function refresh(){rerenderAll();}
+  // The actual navigation is isolated from the UI state machine so a desktop
+  // integration test can substitute the Android request boundary.
+  root.LedgerRecovery.requestNativeExport=()=>{location.href='tachotrace://ddd-recovery-export';};
   function panel(container,key,session,onRestored){
     const status=statuses.get(key);
     if(status)container.append(el('p',T('recovery.'+status),'note'));
@@ -76,7 +79,7 @@
       if(pending||repairing)return;
       exported.delete(key);statuses.delete(key);
       pending={key,raw:session.raw,text:exportText(key,session.raw)};
-      refresh();location.href='tachotrace://ddd-recovery-export';
+      refresh();root.LedgerRecovery.requestNativeExport();
     };
     repairBtn.onclick=async()=>{
       if(pending||repairing||!exported.has(key)||exported.get(key)!==session.raw)return;

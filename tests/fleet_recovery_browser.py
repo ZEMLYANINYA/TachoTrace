@@ -25,11 +25,15 @@ with sync_playwright() as pw:
     raw_d=page.evaluate('(key)=>localStorage.getItem(key)',DDD)
     raw_f=page.evaluate('(key)=>localStorage.getItem(key)',FUEL)
     page.reload()
+    # Desktop Chrome otherwise shows an external-protocol modal. Substitute
+    # only navigation, not the export state, snapshot or restoration logic.
+    page.evaluate("window.mockNativeRequests=0; LedgerRecovery.requestNativeExport=()=>{window.mockNativeRequests++}")
     def controls(tab, container):
         page.locator(f'nav [data-go="{tab}"]').click()
         return (page.locator(container+' [data-recovery-action="export"]'),
                 page.locator(container+' [data-recovery-action="restore"]'))
     def check_export(key, raw):
+        page.wait_for_function('FleetRecovery.exportLength()>0')
         text = page.evaluate('FleetRecovery.exportChunk(0,FleetRecovery.exportLength())')
         assert json.loads(text)=={'format':'tachotrace-ledger-recovery-v1','key':key,'raw':raw}
     out, restore = controls('files','#filelist')
@@ -58,6 +62,7 @@ with sync_playwright() as pw:
     expect(page.locator('#fuelSave')).to_be_disabled()
     expect(page.locator('#fuelExport')).to_be_enabled()
     out.click();check_export(FUEL,raw_f)
+    assert page.evaluate('window.mockNativeRequests')==3
     page.evaluate("FleetRecovery.exportResult('exportSaved')")
     restore.click();page.locator('.dialog .primary').click()
     expect(page.locator('#fuelSave')).to_be_enabled()
